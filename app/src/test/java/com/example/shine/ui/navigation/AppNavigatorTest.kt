@@ -114,4 +114,24 @@ class AppNavigatorTest {
         navigator.setBackStack(listOf(Home, ChannelDetail("c-1")))
         assertEquals(listOf(WorkspaceList), navigator.backStack)
     }
+
+    @Test
+    fun navigate_afterAuthTransitionToAuthenticated_allowsChannelDetail() {
+        val stack = mutableStateListOf<NavKey>(SignIn)
+        val navStack = NavBackStack(stack)
+        var currentAuth: AuthState = AuthState.Unauthenticated
+        val navigator = AppNavigator(navStack, authState = { currentAuth })
+
+        // Transition Unauthenticated -> SelectWorkspace -> Authenticated
+        currentAuth = AuthState.SelectWorkspace
+        navigator.resetTo(WorkspaceList)
+
+        currentAuth = AuthState.Authenticated
+        navigator.resetTo(Home)
+
+        // Clicking a channel should push ChannelDetail onto Home
+        navigator.popUntil(Home)
+        navigator.navigate(ChannelDetail("c-1"))
+        assertEquals(listOf(Home, ChannelDetail("c-1")), navigator.backStack)
+    }
 }

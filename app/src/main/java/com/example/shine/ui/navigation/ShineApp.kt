@@ -150,12 +150,10 @@ private fun ShineNavDisplay(
         )
     }
     val backStack = rememberNavBackStack(*initialKeys.toTypedArray())
-    val navigator = remember(backStack) {
-        AppNavigator(
-            backStack = backStack,
-            authState = { authState },
-        )
-    }
+    val navigator = rememberAppNavigator(
+        backStack = backStack,
+        authState = authState,
+    )
 
     LaunchedEffect(authState) {
         when (authState) {

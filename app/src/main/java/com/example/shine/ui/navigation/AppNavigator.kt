@@ -1,8 +1,29 @@
 package com.example.shine.ui.navigation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.example.shine.core.model.AuthState
+
+/**
+ * Remembers an [AppNavigator] bound to [backStack] that always evaluates the latest [authState]
+ * across recompositions instead of capturing a stale initial value.
+ */
+@Composable
+fun rememberAppNavigator(
+    backStack: NavBackStack<NavKey>,
+    authState: AuthState,
+): AppNavigator {
+    val currentAuthState = rememberUpdatedState(authState)
+    return remember(backStack) {
+        AppNavigator(
+            backStack = backStack,
+            authState = { currentAuthState.value },
+        )
+    }
+}
 
 /**
  * State holder that encapsulates backstack operations with route protection guards.
