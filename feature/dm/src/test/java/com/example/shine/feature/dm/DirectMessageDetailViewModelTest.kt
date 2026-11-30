@@ -1,7 +1,7 @@
 package com.example.shine.feature.dm
 
 import app.cash.turbine.test
-import com.example.shine.core.model.DirectMessage
+import com.example.shine.core.testing.data.testDirectMessage
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
@@ -18,9 +18,10 @@ class DirectMessageDetailViewModelTest {
 
     @Test
     fun load_success_showsDirectMessage() = runTest {
+        repository.sendDirectMessages(listOf(DM))
+
         val viewModel = DirectMessageDetailViewModel("1", repository)
         viewModel.uiState.test {
-            assertEquals("1", repository.lastId)
             assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -28,14 +29,11 @@ class DirectMessageDetailViewModelTest {
 
     @Test
     fun dmNull_showsErrorUntilFetched() = runTest {
-        repository.dmFlow.value = null
-        repository.autoUpdateFlowOnGetDirectMessage = false
-
         val viewModel = DirectMessageDetailViewModel("1", repository)
         viewModel.uiState.test {
             assertEquals(DirectMessageDetailUiState.Error(), awaitItem())
 
-            repository.dmFlow.value = DM
+            repository.sendDirectMessages(listOf(DM))
             assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -43,7 +41,8 @@ class DirectMessageDetailViewModelTest {
 
     @Test
     fun offlineFirst_withCachedData_stillShowsDirectMessage() = runTest {
-        repository.dmFlow.value = DM
+        repository.sendDirectMessages(listOf(DM))
+        repository.nextError = RuntimeException("Offline")
 
         val viewModel = DirectMessageDetailViewModel("1", repository)
         viewModel.uiState.test {
@@ -53,11 +52,6 @@ class DirectMessageDetailViewModelTest {
     }
 
     companion object {
-        private val DM = DirectMessage(
-            id = "1",
-            name = "Alice",
-            time = null,
-            type = "direct",
-        )
+        private val DM = testDirectMessage(id = "1", name = "Alice")
     }
 }

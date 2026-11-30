@@ -3,60 +3,73 @@ package com.example.shine.core.data.repository
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.data.source.local.UserLocalDataSource
-import com.example.shine.core.database.dao.DirectMessageDao
-import com.example.shine.core.database.dao.UserDao
+import com.example.shine.core.data.testdoubles.FakeChatApi
+import com.example.shine.core.data.testdoubles.FakeDirectMessageDao
+import com.example.shine.core.data.testdoubles.FakeUserDao
 import com.example.shine.core.database.entity.DirectMessageEntity
 import com.example.shine.core.database.entity.UserEntity
 import com.example.shine.core.datastore.SessionLocalDataSource
+import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.datastore.testSessionLocalDataSource
+import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
-import com.example.shine.core.network.ChatApi
-import com.example.shine.core.network.dto.ChannelDto
 import com.example.shine.core.network.dto.DirectMessageDto
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.test.runTest
-import com.example.shine.core.datastore.SessionManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class DirectMessageRepositoryImplTest {
 
-    private val chatApi = FakeChatApi()
-    private val userDao = FakeUserDao()
-    private val userLocal = UserLocalDataSource(userDao)
-    private val sessionFlow = MutableStateFlow<Session?>(Session("token", user = User("me")))
-    private val sessionLocal = mock(SessionLocalDataSource::class.java).apply {
-        `when`(session).thenReturn(sessionFlow)
-    }
-    private val sessionManager = SessionManager(sessionLocal, CoroutineScope(UnconfinedTestDispatcher()))
-    private val directMessageDao = FakeDirectMessageDao()
+    private lateinit var scope: CoroutineScope
+    private lateinit var chatApi: FakeChatApi
+    private lateinit var userDao: FakeUserDao
+    private lateinit var directMessageDao: FakeDirectMessageDao
+    private lateinit var sessionLocal: SessionLocalDataSource
+    private lateinit var sessionManager: SessionManager
+    private lateinit var repository: DirectMessageRepositoryImpl
 
-    private val repository = DirectMessageRepositoryImpl(
-        chatApi = chatApi,
-        userLocalDataSource = userLocal,
-        sessionManager = sessionManager,
-        directMessageDao = directMessageDao,
-    )
+    @Before
+    fun setUp() {
+        scope = CoroutineScope(UnconfinedTestDispatcher())
+        chatApi = FakeChatApi()
+        userDao = FakeUserDao()
+        directMessageDao = FakeDirectMessageDao()
+        sessionLocal = testSessionLocalDataSource(Session("token", user = User("me")))
+        sessionManager = testSessionManager(scope, sessionLocalDataSource = sessionLocal)
+
+        repository = DirectMessageRepositoryImpl(
+            chatApi = chatApi,
+            userLocalDataSource = UserLocalDataSource(userDao),
+            sessionManager = sessionManager,
+            directMessageDao = directMessageDao,
+        )
+    }
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+    }
 
     @Test
     fun getDirectMessages_success_mapsAndSavesToDao() = runTest {
-        sessionFlow.value = Session("token", user = User("me"))
-        userDao.users.add(UserEntity(id = "user-2", firstName = "Alice", lastName = "Smith"))
-        chatApi.dmsToReturn = listOf(
-            DirectMessageDto(id = "dm-1", name = "Team Alpha", lastActivityAt = 100L),
-            DirectMessageDto(id = "dm-2", recipientIds = listOf("user-2"), lastActivityAt = 200L),
+        userDao.upsertUsers(listOf(UserEntity(id = "user-2", firstName = "Alice", lastName = "Smith")))
+        chatApi.directMessages.addAll(
+            listOf(
+                DirectMessageDto(id = "dm-1", name = "Team Alpha", lastActivityAt = 100L),
+                DirectMessageDto(id = "dm-2", recipientIds = listOf("user-2"), lastActivityAt = 200L),
+            ),
         )
 
         val result = repository.getDirectMessages()
@@ -72,8 +85,8 @@ class DirectMessageRepositoryImplTest {
 
     @Test
     fun getDirectMessages_apiFails_returnsFailure() = runTest {
-        sessionFlow.value = null
-        chatApi.shouldFail = true
+        sessionLocal.clear()
+        chatApi.nextError = AppException(AppErrorEnum.NO_INTERNET)
 
         val result = repository.getDirectMessages()
         assertTrue(result.isFailure)
@@ -83,7 +96,7 @@ class DirectMessageRepositoryImplTest {
     @Test
     fun getDirectMessageFlow_observesSpecificMessage() = runTest {
         directMessageDao.upsertDirectMessage(
-            DirectMessageEntity(id = "dm-1", name = "Team Alpha", time = 100L)
+            DirectMessageEntity(id = "dm-1", name = "Team Alpha", time = 100L),
         )
 
         val message = repository.getDirectMessageFlow("dm-1").first()
@@ -107,94 +120,9 @@ class DirectMessageRepositoryImplTest {
     @Test
     fun clear_clearsDao() = runTest {
         directMessageDao.upsertDirectMessage(
-            DirectMessageEntity(id = "1", name = "DM", time = 10L)
+            DirectMessageEntity(id = "1", name = "DM", time = 10L),
         )
         repository.clear()
         assertTrue(directMessageDao.getDirectMessages().isEmpty())
-    }
-
-    private class FakeDirectMessageDao : DirectMessageDao {
-        private val messagesFlow = MutableStateFlow<List<DirectMessageEntity>>(emptyList())
-
-        override fun observeDirectMessages(): Flow<List<DirectMessageEntity>> = messagesFlow
-
-        override fun observeDirectMessage(id: String): Flow<DirectMessageEntity?> =
-            messagesFlow.map { list -> list.find { it.id == id } }
-
-        override suspend fun getDirectMessages(): List<DirectMessageEntity> = messagesFlow.value
-
-        override suspend fun getDirectMessage(id: String): DirectMessageEntity? =
-            messagesFlow.value.find { it.id == id }
-
-        override suspend fun upsertDirectMessage(message: DirectMessageEntity) {
-            val current = messagesFlow.value.toMutableList()
-            val index = current.indexOfFirst { it.id == message.id }
-            if (index >= 0) {
-                current[index] = message
-            } else {
-                current.add(0, message)
-            }
-            messagesFlow.value = current
-        }
-
-        override suspend fun upsertDirectMessages(messages: List<DirectMessageEntity>) {
-            val current = messagesFlow.value.toMutableList()
-            messages.forEach { msg ->
-                val index = current.indexOfFirst { it.id == msg.id }
-                if (index >= 0) {
-                    current[index] = msg
-                } else {
-                    current.add(msg)
-                }
-            }
-            messagesFlow.value = current
-        }
-
-        override suspend fun deleteDirectMessage(id: String) {
-            messagesFlow.value = messagesFlow.value.filterNot { it.id == id }
-        }
-
-        override suspend fun clearAll() {
-            messagesFlow.value = emptyList()
-        }
-
-        override suspend fun replaceDirectMessages(messages: List<DirectMessageEntity>) {
-            clearAll()
-            upsertDirectMessages(messages)
-        }
-    }
-
-    private class FakeChatApi : ChatApi {
-        var dmsToReturn: List<DirectMessageDto> = emptyList()
-        var shouldFail: Boolean = false
-
-        override suspend fun getChannels(workspaceId: String?): List<ChannelDto> = emptyList()
-
-        override suspend fun createChannel(
-            request: com.example.shine.core.network.dto.CreateChannelRequestDto,
-            workspaceId: String?,
-        ): ChannelDto =
-            ChannelDto(id = "c1", name = request.name)
-
-        override suspend fun getConversation(id: String): ChannelDto = ChannelDto(id = id)
-
-        override suspend fun getDirectMessages(): List<DirectMessageDto> {
-            if (shouldFail) throw AppException(AppErrorEnum.NO_INTERNET)
-            return dmsToReturn
-        }
-    }
-
-    private class FakeUserDao : UserDao {
-        val users = mutableListOf<UserEntity>()
-        override fun observeUsers(): Flow<List<UserEntity>> = flowOf(users)
-        override suspend fun getUsers(): List<UserEntity> = users
-        override suspend fun getUser(id: String): UserEntity? = users.find { it.id == id }
-        override suspend fun upsertUsers(users: List<UserEntity>) {
-            this.users.removeAll { u -> users.any { it.id == u.id } }
-            this.users.addAll(users)
-        }
-        override suspend fun clear() {
-            users.clear()
-        }
     }
 }

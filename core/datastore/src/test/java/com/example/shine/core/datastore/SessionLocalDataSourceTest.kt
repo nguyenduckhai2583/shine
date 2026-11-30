@@ -1,35 +1,25 @@
 package com.example.shine.core.datastore
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.shine.core.datastore.security.CryptoManager
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 
 class SessionLocalDataSourceTest {
 
-    @get:Rule
-    val tempFolder = TemporaryFolder()
-
-    private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -38,7 +28,7 @@ class SessionLocalDataSourceTest {
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var local: SessionLocalDataSource
 
-    private val fakeCryptoManager = object : CryptoManager {
+    private val prefixCryptoManager = object : CryptoManager {
         override fun encrypt(plainText: String): String = "ENC_$plainText"
         override fun decrypt(cipherText: String): String {
             if (!cipherText.startsWith("ENC_")) throw IllegalArgumentException("Bad cipher")
@@ -48,14 +38,8 @@ class SessionLocalDataSourceTest {
 
     @Before
     fun setUp() {
-        val testFile = tempFolder.newFile("test_session.preferences_pb")
-        dataStore = PreferenceDataStoreFactory.create(scope = scope) { testFile }
-        local = SessionLocalDataSource(dataStore, json, fakeCryptoManager)
-    }
-
-    @After
-    fun tearDown() {
-        scope.cancel()
+        dataStore = InMemoryDataStore(emptyPreferences())
+        local = SessionLocalDataSource(dataStore, json, prefixCryptoManager)
     }
 
     @Test

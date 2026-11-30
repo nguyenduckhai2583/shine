@@ -3,24 +3,19 @@ package com.example.shine.core.data.repository
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.data.sync.ChannelSyncScheduler
-import com.example.shine.core.database.dao.ChannelDao
+import com.example.shine.core.data.testdoubles.FakeChannelDao
+import com.example.shine.core.data.testdoubles.FakeChatApi
 import com.example.shine.core.database.entity.ChannelEntity
 import com.example.shine.core.model.SyncStatus
-import com.example.shine.core.network.ChatApi
 import com.example.shine.core.network.dto.ChannelDto
-import com.example.shine.core.network.dto.CreateChannelRequestDto
-import com.example.shine.core.network.dto.DirectMessageDto
-import com.example.shine.core.model.Session
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.shine.core.testing.data.testChannel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 
@@ -45,8 +40,7 @@ class ChannelRepositoryImplTest {
 
     @Test
     fun getChannels_fetchesFromApi_savesToRoom() = runTest {
-        val dto = ChannelDto(id = "c1", name = "General")
-        api.channelsToReturn = listOf(dto)
+        api.channels.add(ChannelDto(id = "c1", name = "General"))
 
         val result = repository.getChannels("ws-1")
         assertTrue(result.isSuccess)
@@ -60,7 +54,8 @@ class ChannelRepositoryImplTest {
 
     @Test
     fun getChannels_apiFails_returnsFailure() = runTest {
-        api.shouldFail = true
+        api.nextError = AppException(AppErrorEnum.SERVER, "Server error")
+
         val result = repository.getChannels("ws-1")
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is AppException)
@@ -68,8 +63,7 @@ class ChannelRepositoryImplTest {
 
     @Test
     fun getChannel_fetchesFromApi_savesToRoom() = runTest {
-        val dto = ChannelDto(id = "c1", name = "General Channel")
-        api.conversationToReturn = dto
+        api.channels.add(ChannelDto(id = "c1", name = "General Channel"))
 
         val result = repository.getChannel("c1", "ws-1")
         assertTrue(result.isSuccess)
@@ -82,7 +76,8 @@ class ChannelRepositoryImplTest {
 
     @Test
     fun getChannel_apiFails_returnsFailure() = runTest {
-        api.shouldFail = true
+        api.nextError = AppException(AppErrorEnum.SERVER, "Server error")
+
         val result = repository.getChannel("c1", "ws-1")
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is AppException)
@@ -102,6 +97,27 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun deleteChannel_removesChannelFromDao() = runTest {
+        dao.upsertChannel(ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "General"))
+
+        val result = repository.deleteChannel("c1")
+        assertTrue(result.isSuccess)
+        assertNull(dao.getChannel("c1"))
+    }
+
+    @Test
+    fun onChannelCreated_upsertsChannelToDao() = runTest {
+        val channel = testChannel(id = "c-realtime", name = "Realtime")
+
+        repository.onChannelCreated(channel, "ws-1")
+
+        val saved = dao.getChannel("c-realtime")
+        assertEquals("c-realtime", saved?.id)
+        assertEquals("Realtime", saved?.name)
+        assertEquals("ws-1", saved?.workspaceId)
+    }
+
+    @Test
     fun getChannelsFlow_emitsFromRoom() = runTest {
         val entity = ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Flow Channel")
         dao.upsertChannel(entity)
@@ -109,6 +125,15 @@ class ChannelRepositoryImplTest {
         val emitted = repository.getChannelsFlow("ws-1").first()
         assertEquals(1, emitted.size)
         assertEquals("Flow Channel", emitted[0].name)
+    }
+
+    @Test
+    fun getChannelFlow_emitsMatchingChannelFromRoom() = runTest {
+        val entity = ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Single Channel")
+        dao.upsertChannel(entity)
+
+        val emitted = repository.getChannelFlow("c1").first()
+        assertEquals("Single Channel", emitted?.name)
     }
 
     @Test
@@ -126,105 +151,12 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun clear_clearsRoom() = runTest {
+    fun clear_clearsRoomAndCancelsSync() = runTest {
         dao.upsertChannel(ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Test"))
+
         repository.clear()
+
         assertTrue(dao.getChannels("ws-1").isEmpty())
         verify(syncScheduler).cancelSync()
-    }
-
-    private class FakeChatApi : ChatApi {
-        var channelsToReturn: List<ChannelDto> = emptyList()
-        var conversationToReturn: ChannelDto? = null
-        var createdChannelToReturn: ChannelDto? = null
-        var shouldFail: Boolean = false
-
-        override suspend fun getChannels(workspaceId: String?): List<ChannelDto> {
-            if (shouldFail) throw AppException(AppErrorEnum.SERVER, "Server error")
-            return channelsToReturn
-        }
-
-        override suspend fun createChannel(request: CreateChannelRequestDto, workspaceId: String?): ChannelDto {
-            if (shouldFail) throw AppException(AppErrorEnum.SERVER, "Server error")
-            return createdChannelToReturn ?: ChannelDto(id = "new_id", name = request.name)
-        }
-
-        override suspend fun getConversation(id: String): ChannelDto {
-            if (shouldFail) throw AppException(AppErrorEnum.SERVER, "Server error")
-            return conversationToReturn ?: ChannelDto(id = id, name = "Conversation $id")
-        }
-
-        override suspend fun getDirectMessages(): List<DirectMessageDto> = emptyList()
-    }
-
-    private class FakeChannelDao : ChannelDao {
-        val channelList = mutableListOf<ChannelEntity>()
-        private val _flow = MutableStateFlow<List<ChannelEntity>>(emptyList())
-
-        override fun observeChannels(workspaceId: String, limit: Int): Flow<List<ChannelEntity>> =
-            _flow.map { list ->
-                val sorted = list.filter { it.workspaceId == workspaceId }.sortedWith(
-                    compareByDescending<ChannelEntity> { it.createdAt }
-                        .thenByDescending { it.lastActivityAt }
-                )
-                if (limit > 0) sorted.take(limit) else sorted
-            }
-
-        override fun observeChannel(idOrLocalId: String): Flow<ChannelEntity?> = error("Not implemented")
-
-        override suspend fun getChannels(workspaceId: String, limit: Int): List<ChannelEntity> {
-            val sorted = channelList.filter { it.workspaceId == workspaceId }.sortedWith(
-                compareByDescending<ChannelEntity> { it.createdAt }
-                    .thenByDescending { it.lastActivityAt }
-            )
-            return if (limit > 0) sorted.take(limit) else sorted
-        }
-
-        override suspend fun getChannel(idOrLocalId: String): ChannelEntity? =
-            channelList.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId }
-
-        override suspend fun getChannelsBySyncStatus(status: SyncStatus): List<ChannelEntity> =
-            channelList.filter { it.syncStatus == status }
-
-        override suspend fun upsertChannel(channel: ChannelEntity) {
-            channelList.removeAll { it.localId == channel.localId }
-            channelList.add(channel)
-            _flow.value = channelList.toList()
-        }
-
-        override suspend fun upsertChannels(channels: List<ChannelEntity>) {
-            channels.forEach { upsertChannel(it) }
-        }
-
-        override suspend fun markSynced(localId: String, serverId: String, status: SyncStatus) {
-            val index = channelList.indexOfFirst { it.localId == localId }
-            if (index >= 0) {
-                channelList[index] = channelList[index].copy(id = serverId, syncStatus = status, syncErrorMessage = null)
-                _flow.value = channelList.toList()
-            }
-        }
-
-        override suspend fun markSyncError(localId: String, errorMessage: String?, status: SyncStatus) {
-            val index = channelList.indexOfFirst { it.localId == localId }
-            if (index >= 0) {
-                channelList[index] = channelList[index].copy(syncStatus = status, syncErrorMessage = errorMessage)
-                _flow.value = channelList.toList()
-            }
-        }
-
-        override suspend fun deleteChannel(idOrLocalId: String) {
-            channelList.removeAll { it.id == idOrLocalId || it.localId == idOrLocalId }
-            _flow.value = channelList.toList()
-        }
-
-        override suspend fun clearSyncedChannels(workspaceId: String, status: SyncStatus) {
-            channelList.removeAll { it.workspaceId == workspaceId && it.syncStatus == status }
-            _flow.value = channelList.toList()
-        }
-
-        override suspend fun clearAll() {
-            channelList.clear()
-            _flow.value = emptyList()
-        }
     }
 }

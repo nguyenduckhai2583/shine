@@ -1,9 +1,10 @@
 package com.example.shine.core.domain
 
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeAuthRepository
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -15,7 +16,7 @@ class SignOutUseCaseTest {
 
     @Before
     fun setUp() {
-        authRepository = FakeAuthRepository()
+        authRepository = FakeAuthRepository(initialSession = testSession())
         useCase = SignOutUseCaseImpl(
             authRepository = authRepository,
             ioDispatcher = testDispatcher,
@@ -25,6 +26,6 @@ class SignOutUseCaseTest {
     @Test
     fun invoke_delegatesSignOutToAuthRepository() = runTest(testDispatcher) {
         useCase()
-        assertTrue(authRepository.signOutCalled)
+        assertNull(authRepository.session.value)
     }
 }

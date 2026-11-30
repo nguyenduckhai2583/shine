@@ -2,15 +2,16 @@ package com.example.shine.feature.channel
 
 import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
-import com.example.shine.core.model.Channel
-import com.example.shine.core.model.Session
+import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.testing.data.testChannel
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,35 +19,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
 
 class ChannelViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val initialChannels = listOf(
-        Channel(
-            id = "1",
-            name = "general",
-            isPrivate = false,
-            isEncrypted = false,
-            isDefault = true,
-            categoryName = null,
-            createdAt = null,
-            lastActivityAt = null,
-        ),
+    private val channelRepository = FakeChannelRepository(
+        initialChannels = listOf(testChannel(id = "1", name = "general")),
     )
-    private val channelRepository = FakeChannelRepository(initialChannels)
-    private val sessionFlow = MutableStateFlow<Session?>(Session(token = "tok", workspaceId = "ws-1"))
+    private lateinit var sessionScope: CoroutineScope
     private lateinit var sessionManager: SessionManager
 
     @Before
     fun setUp() {
-        val sessionLocal = mock(SessionLocalDataSource::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
-        sessionManager = SessionManager(sessionLocal, CoroutineScope(mainDispatcherRule.testDispatcher))
+        sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
+        sessionManager = testSessionManager(
+            scope = sessionScope,
+            initialSession = testSession(token = "tok", workspaceId = "ws-1"),
+        )
+    }
+
+    @After
+    fun tearDown() {
+        sessionScope.cancel()
     }
 
     @Test
@@ -92,7 +88,7 @@ class ChannelViewModelTest {
         viewModel.uiState.test {
             awaitItem() // initial loaded state
 
-            channelRepository.shouldFail = true
+            channelRepository.nextError = Exception("Failed to connect")
             viewModel.refresh()
 
             assertTrue(awaitItem().isRefreshing)
@@ -109,7 +105,7 @@ class ChannelViewModelTest {
         viewModel.uiState.test {
             awaitItem() // initial loaded state
 
-            channelRepository.shouldFail = true
+            channelRepository.nextError = Exception("Failed to connect")
             viewModel.refresh()
 
             assertTrue(awaitItem().isRefreshing)
@@ -139,7 +135,7 @@ class ChannelViewModelTest {
     }
 
     @Test
-    fun deleteChannel_callsRepositoryDelete() = runTest {
+    fun deleteChannel_removesChannelFromState() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
         viewModel.uiState.test {
             awaitItem() // initial loaded state
@@ -147,7 +143,6 @@ class ChannelViewModelTest {
             viewModel.deleteChannel("1")
 
             val updatedState = awaitItem()
-            assertEquals("1", channelRepository.deletedChannelId)
             assertEquals(0, updatedState.channels.size)
             cancelAndIgnoreRemainingEvents()
         }

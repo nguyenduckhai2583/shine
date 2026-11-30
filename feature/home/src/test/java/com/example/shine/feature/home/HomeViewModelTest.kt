@@ -1,17 +1,17 @@
 package com.example.shine.feature.home
 
 import app.cash.turbine.test
-import com.example.shine.core.domain.FakeSignOutUseCase
-import com.example.shine.core.model.Session
-import com.example.shine.core.model.User
-import com.example.shine.core.model.Workspace
-import com.example.shine.core.shortcut.FakeAppShortcutManager
+import com.example.shine.core.domain.SignOutUseCaseImpl
+import com.example.shine.core.testing.data.testSession
+import com.example.shine.core.testing.data.testWorkspace
 import com.example.shine.core.testing.repository.FakeAuthRepository
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.repository.FakeWorkspaceRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import com.example.shine.core.testing.util.FakeAppShortcutManager
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -22,37 +22,23 @@ class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val authRepository = FakeAuthRepository(
-        initialSession = Session(
-            token = "token",
-            refreshToken = "refresh",
-            expireAt = null,
-            user = User(
-                id = "1",
-                email = "jane@example.com",
-                firstName = "Jane",
-                lastName = "Doe",
-                avatarUrl = "https://example.com/avatar.jpg",
-            ),
-            workspaceId = "ws-1",
-        ),
-    )
+    private val authRepository = FakeAuthRepository(initialSession = testSession())
     private val workspaceRepository = FakeWorkspaceRepository(
         initialWorkspaces = listOf(
-            Workspace("ws-1", "Default Workspace", isActive = true, subdomain = "default"),
-            Workspace("ws-2", "Second Workspace", isActive = true, subdomain = "second"),
+            testWorkspace(id = "ws-1", name = "Default Workspace", subdomain = "default"),
+            testWorkspace(id = "ws-2", name = "Second Workspace", subdomain = "second"),
         ),
         initialSelectedId = "ws-1",
     )
     private val userRepository = FakeUserRepository()
     private val shortcutManager = FakeAppShortcutManager()
-    private val signOutUseCase = FakeSignOutUseCase(onSignOut = { authRepository.signedOut = true })
+    private val signOutUseCase = SignOutUseCaseImpl(authRepository, mainDispatcherRule.testDispatcher)
 
     @Before
     fun setUp() {
-        workspaceRepository.onSelectWorkspace = {
-            authRepository.sessionFlow.value = authRepository.sessionFlow.value?.copy(
-                workspaceId = workspaceRepository.selectedIdFlow.value,
+        workspaceRepository.onSelectWorkspace = { workspaceId ->
+            authRepository.setSession(
+                authRepository.session.value?.copy(workspaceId = workspaceId),
             )
         }
     }
@@ -79,7 +65,7 @@ class HomeViewModelTest {
             awaitItem()
             viewModel.selectWorkspace("ws-2")
 
-            assertEquals("ws-2", workspaceRepository.selectedIdFlow.value)
+            assertEquals("ws-2", workspaceRepository.selectedWorkspaceId.value)
             assertEquals(1, userRepository.getChatUsersCalls)
             assertEquals("ws-2", userRepository.lastWorkspaceId)
             assertEquals(1, shortcutManager.removeRecentCalls)
@@ -93,7 +79,7 @@ class HomeViewModelTest {
         var selectedIdDuringPreload: String? = null
         userRepository.onGetChatUsers = {
             chatUsersCalled = true
-            selectedIdDuringPreload = workspaceRepository.selectedIdFlow.value
+            selectedIdDuringPreload = workspaceRepository.selectedWorkspaceId.value
         }
 
         val viewModel = HomeViewModel(authRepository, workspaceRepository, userRepository, shortcutManager, signOutUseCase)
@@ -103,7 +89,7 @@ class HomeViewModelTest {
 
             assertTrue(chatUsersCalled)
             assertEquals("ws-1", selectedIdDuringPreload)
-            assertEquals("ws-2", workspaceRepository.selectedIdFlow.value)
+            assertEquals("ws-2", workspaceRepository.selectedWorkspaceId.value)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -113,8 +99,7 @@ class HomeViewModelTest {
         val viewModel = HomeViewModel(authRepository, workspaceRepository, userRepository, shortcutManager, signOutUseCase)
         viewModel.signOut()
 
-        assertTrue(signOutUseCase.signOutCalled)
-        assertTrue(authRepository.signedOut)
+        assertNull(authRepository.session.value)
         assertEquals(1, shortcutManager.removeAllCalls)
     }
 }

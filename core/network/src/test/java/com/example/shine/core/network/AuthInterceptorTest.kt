@@ -1,8 +1,8 @@
 package com.example.shine.core.network
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.datastore.testSessionLocalDataSource
 import com.example.shine.core.model.Session
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,9 +22,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.Executors
@@ -33,9 +31,6 @@ import java.util.concurrent.atomic.AtomicInteger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthInterceptorTest {
-
-    @get:Rule
-    val tempFolder = TemporaryFolder()
 
     private val server = MockWebServer()
     private val scope = CoroutineScope(UnconfinedTestDispatcher())
@@ -63,13 +58,7 @@ class AuthInterceptorTest {
         }
         server.start()
 
-        local = SessionLocalDataSource(
-            PreferenceDataStoreFactory.create(scope = scope) {
-                tempFolder.newFile("session.preferences_pb")
-            },
-            json,
-            FakeCryptoManager(),
-        )
+        local = testSessionLocalDataSource(json = json)
         val refreshApi = Retrofit.Builder()
             .baseUrl(server.url("/"))
             .client(OkHttpClient())

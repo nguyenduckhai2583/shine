@@ -2,99 +2,67 @@ package com.example.shine.core.testing.repository
 
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.model.Channel
+import com.example.shine.core.testing.data.testChannel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 class FakeChannelRepository(
     initialChannels: List<Channel> = emptyList(),
 ) : ChannelRepository {
 
-    val channelsFlow = MutableStateFlow<List<Channel>>(initialChannels)
-    val channelFlow = MutableStateFlow<Channel?>(null)
+    private val channelsFlow = MutableStateFlow(initialChannels)
+    private var nextId = 1
 
-    var shouldFail: Boolean = false
-    var failureException: Throwable = Exception("Failed to connect")
-    var clearCalled: Boolean = false
+    var nextError: Throwable? = null
     var getChannelsCallCount: Int = 0
-    var deletedChannelId: String? = null
-    var lastId: String? = null
-    var autoUpdateFlowOnGetChannel: Boolean = true
-    val createdChannels = mutableListOf<Channel>()
+        private set
 
-    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> = channelsFlow
-
-    override fun getChannelFlow(id: String): Flow<Channel?> {
-        return combine(channelsFlow, channelFlow) { channels, single ->
-            channels.find { it.id == id } ?: single
-        }
+    fun sendChannels(channels: List<Channel>) {
+        channelsFlow.value = channels
     }
 
-    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> {
-        return channelsFlow.value.take(limit)
-    }
+    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> =
+        channelsFlow.map { channels -> if (limit > 0) channels.take(limit) else channels }
+
+    override fun getChannelFlow(id: String): Flow<Channel?> =
+        channelsFlow.map { channels -> channels.find { it.id == id } }
+
+    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> =
+        channelsFlow.value.take(limit)
 
     override suspend fun getChannels(workspaceId: String): Result<Unit> {
         getChannelsCallCount++
-        if (shouldFail) return Result.failure(failureException)
-        return Result.success(Unit)
+        return nextError?.let { Result.failure(it) } ?: Result.success(Unit)
     }
 
-    override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> {
-        lastId = id
-        if (shouldFail) return Result.failure(failureException)
-        if (autoUpdateFlowOnGetChannel) {
-            val existing = channelsFlow.value.find { it.id == id }
-            if (existing != null) {
-                channelFlow.value = existing
-            } else if (channelFlow.value == null) {
-                channelFlow.value = Channel(
-                    id = id,
-                    name = "general",
-                    isPrivate = false,
-                    isEncrypted = false,
-                    isDefault = true,
-                    categoryName = null,
-                    createdAt = null,
-                    lastActivityAt = null,
-                )
-            }
-        }
-        return Result.success(Unit)
-    }
+    override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> =
+        nextError?.let { Result.failure(it) } ?: Result.success(Unit)
 
     override suspend fun createChannel(name: String, workspaceId: String): Result<Unit> {
-        if (shouldFail) return Result.failure(failureException)
-        val newChannel = Channel(
-            id = "c-${System.currentTimeMillis()}",
+        nextError?.let { return Result.failure(it) }
+        val created = testChannel(
+            id = "channel-${nextId++}",
             name = name,
-            isPrivate = false,
-            isEncrypted = false,
             isDefault = false,
-            categoryName = null,
-            createdAt = System.currentTimeMillis(),
-            lastActivityAt = null,
+            createdAt = nextId.toLong(),
         )
-        createdChannels.add(newChannel)
-        channelsFlow.value += newChannel
+        channelsFlow.update { it + created }
         return Result.success(Unit)
     }
 
     override suspend fun deleteChannel(channelId: String): Result<Unit> {
-        if (shouldFail) return Result.failure(failureException)
-        deletedChannelId = channelId
-        channelsFlow.value = channelsFlow.value.filterNot { it.id == channelId }
+        nextError?.let { return Result.failure(it) }
+        channelsFlow.update { list -> list.filterNot { it.id == channelId } }
         return Result.success(Unit)
     }
 
     override suspend fun onChannelCreated(channel: Channel, workspaceId: String) {
-        createdChannels.add(channel)
-        channelsFlow.value = channelsFlow.value + channel
+        channelsFlow.update { it + channel }
     }
 
     override suspend fun clear() {
-        clearCalled = true
         channelsFlow.value = emptyList()
-        channelFlow.value = null
     }
 }

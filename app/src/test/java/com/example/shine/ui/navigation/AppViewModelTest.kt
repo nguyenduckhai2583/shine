@@ -7,16 +7,20 @@ import com.example.shine.core.common.network.NetworkMonitor
 import com.example.shine.core.data.session.SessionPreloader
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.datastore.testSessionLocalDataSource
+import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Session
-import com.example.shine.core.model.User
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.ui.navigation.deeplink.AppDeepLinkHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,7 +36,7 @@ class AppViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val sessionFlow = MutableStateFlow<Session?>(null)
+    private lateinit var sessionScope: CoroutineScope
     private lateinit var sessionLocal: SessionLocalDataSource
     private lateinit var sessionManager: SessionManager
     private val userRepository = FakeUserRepository()
@@ -42,20 +46,20 @@ class AppViewModelTest {
 
     @Before
     fun setUp() {
-        sessionLocal = mock(SessionLocalDataSource::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
-        sessionManager = SessionManager(sessionLocal, CoroutineScope(mainDispatcherRule.testDispatcher))
+        sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
+        sessionLocal = testSessionLocalDataSource()
+        sessionManager = testSessionManager(sessionScope, sessionLocalDataSource = sessionLocal)
         sessionPreloader = SessionPreloader(userRepository)
+    }
+
+    @After
+    fun tearDown() {
+        sessionScope.cancel()
     }
 
     @Test
     fun activeSession_fetchesUserProfileAndChatUsersOnLaunch() = runTest {
-        val testSession = Session(
-            token = "jwt-token",
-            workspaceId = "workspace-1",
-            user = User(id = "user-1", email = "user@test.com", firstName = "Jane", lastName = "Doe"),
-        )
-        sessionFlow.value = testSession
+        sessionLocal.save(testSession(token = "jwt-token", workspaceId = "workspace-1"))
 
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
@@ -69,8 +73,6 @@ class AppViewModelTest {
 
     @Test
     fun unauthenticated_doesNotFetchUserProfileOrChatUsers() = runTest {
-        sessionFlow.value = null
-
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
         viewModel.authState.test {
@@ -83,8 +85,8 @@ class AppViewModelTest {
 
     @Test
     fun fetchErrors_areCaughtGracefully() = runTest {
-        userRepository.shouldFail = true
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        userRepository.nextError = RuntimeException("Network error")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
 
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
@@ -98,8 +100,6 @@ class AppViewModelTest {
 
     @Test
     fun firstTimeSignIn_fetchesUserProfileAndChatUsers() = runTest {
-        sessionFlow.value = null
-
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
         viewModel.authState.test {
@@ -108,7 +108,7 @@ class AppViewModelTest {
             assertEquals(0, userRepository.getChatUsersCalls)
 
             // User signs in with single workspace
-            sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+            sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
 
             assertEquals(AuthState.Authenticated, awaitItem())
             assertEquals(1, userRepository.getProfileCalls)
@@ -119,7 +119,7 @@ class AppViewModelTest {
 
     @Test
     fun selectWorkspace_fetchesUserProfileAndChatUsersWhenWorkspaceSelected() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = null)
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = null))
 
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
@@ -129,7 +129,7 @@ class AppViewModelTest {
             assertEquals(0, userRepository.getChatUsersCalls)
 
             // User selects a workspace
-            sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-2")
+            sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-2"))
 
             assertEquals(AuthState.Authenticated, awaitItem())
             assertEquals(1, userRepository.getProfileCalls)
@@ -140,7 +140,7 @@ class AppViewModelTest {
 
     @Test
     fun selectWorkspace_doesNotResetSessionPreloader_butLogoutDoes() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
 
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
@@ -149,19 +149,19 @@ class AppViewModelTest {
             assertEquals(1, userRepository.getProfileCalls)
 
             // Switching to select workspace does not reset session preloader
-            sessionFlow.value = Session(token = "jwt-token", workspaceId = null)
+            sessionLocal.save(Session(token = "jwt-token", workspaceId = null))
             assertEquals(AuthState.SelectWorkspace, awaitItem())
 
-            sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-2")
+            sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-2"))
             assertEquals(AuthState.Authenticated, awaitItem())
             assertEquals(1, userRepository.getProfileCalls) // Still 1, not refetched
 
             // Logout resets session preloader
-            sessionFlow.value = null
+            sessionLocal.clear()
             assertEquals(AuthState.Unauthenticated, awaitItem())
 
             // Re-login fetches again
-            sessionFlow.value = Session(token = "new-jwt-token", workspaceId = "ws-1")
+            sessionLocal.save(Session(token = "new-jwt-token", workspaceId = "ws-1"))
             assertEquals(AuthState.Authenticated, awaitItem())
             assertEquals(2, userRepository.getProfileCalls)
             cancelAndIgnoreRemainingEvents()
@@ -170,7 +170,7 @@ class AppViewModelTest {
 
     @Test
     fun handleIntent_profileShortcut_setsDeepLinkBackStack() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
         val intent = mock(Intent::class.java)
         `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(Home, Profile))
@@ -182,7 +182,7 @@ class AppViewModelTest {
 
     @Test
     fun handleIntent_nullIntent_doesNotSetDeepLinkBackStack() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
 
         viewModel.handleIntent(null)
@@ -192,7 +192,7 @@ class AppViewModelTest {
 
     @Test
     fun handleIntent_unhandledIntent_doesNotSetDeepLinkBackStack() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
         val intent = mock(Intent::class.java)
         `when`(deepLinkHandler.handleIntent(intent)).thenReturn(null)
@@ -204,7 +204,7 @@ class AppViewModelTest {
 
     @Test
     fun handleIntent_webUriChannel_setsChannelDetailBackStack() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
         val uri = mock(Uri::class.java)
         val intent = mock(Intent::class.java).apply {
@@ -219,7 +219,7 @@ class AppViewModelTest {
 
     @Test
     fun onDeepLinkConsumed_clearsDeepLinkBackStack() = runTest {
-        sessionFlow.value = Session(token = "jwt-token", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
         val intent = mock(Intent::class.java)
         `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(Home, ChannelDetail("general")))

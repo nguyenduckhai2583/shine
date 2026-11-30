@@ -5,17 +5,16 @@ import com.example.shine.core.common.R
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
-import com.example.shine.core.model.DirectMessage
-import com.example.shine.core.model.Session
+import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.testing.data.testDirectMessage
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,35 +22,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito.`when`
-import org.mockito.Mockito.mock
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DmsViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val initialDms = listOf(
-        DirectMessage(
-            id = "1",
-            name = "Alice",
-            time = 1000L,
-            type = "direct",
-        ),
-    )
+    private val initialDms = listOf(testDirectMessage(id = "1", name = "Alice", time = 1000L))
     private lateinit var dmRepository: FakeDirectMessageRepository
-    private val sessionFlow = MutableStateFlow<Session?>(Session(token = "tok", workspaceId = "ws-1"))
+    private lateinit var sessionScope: CoroutineScope
     private lateinit var sessionManager: SessionManager
 
     @Before
     fun setUp() {
-        dmRepository = FakeDirectMessageRepository(initialDms).apply {
-            failureException = AppException(AppErrorEnum.NO_INTERNET)
-        }
-        val sessionLocal = mock(SessionLocalDataSource::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
-        sessionManager = SessionManager(sessionLocal, CoroutineScope(UnconfinedTestDispatcher()))
+        dmRepository = FakeDirectMessageRepository(initialDms)
+        sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
+        sessionManager = testSessionManager(
+            scope = sessionScope,
+            initialSession = testSession(token = "tok", workspaceId = "ws-1"),
+        )
+    }
+
+    @After
+    fun tearDown() {
+        sessionScope.cancel()
     }
 
     @Test
@@ -62,7 +56,7 @@ class DmsViewModelTest {
 
     @Test
     fun init_whenFlowInitiallyEmpty_maintainsLoadingUntilRemoteFetchCompletes() {
-        dmRepository.dmsFlow.value = emptyList()
+        dmRepository.sendDirectMessages(emptyList())
         val viewModel = DmsViewModel(dmRepository, sessionManager)
 
         assertTrue(viewModel.uiState.value.isLoading)
@@ -107,7 +101,7 @@ class DmsViewModelTest {
         viewModel.uiState.test {
             awaitItem()
 
-            dmRepository.shouldFail = true
+            dmRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
             viewModel.refresh()
 
             assertTrue(awaitItem().isRefreshing)
@@ -120,7 +114,7 @@ class DmsViewModelTest {
 
     @Test
     fun clearUserError_clearsErrorState() = runTest {
-        dmRepository.shouldFail = true
+        dmRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
         val viewModel = DmsViewModel(dmRepository, sessionManager)
         viewModel.uiState.test {
             val errorState = awaitItem()

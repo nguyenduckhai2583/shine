@@ -7,8 +7,10 @@ android {
 }
 
 dependencies {
+    api(projects.core.common)
     api(projects.core.data)
     api(projects.core.model)
+    api(testFixtures(projects.core.datastore))
 
     api(libs.androidx.paging.common)
     api(libs.junit)

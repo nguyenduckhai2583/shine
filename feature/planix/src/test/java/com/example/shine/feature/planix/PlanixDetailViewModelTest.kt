@@ -2,7 +2,7 @@ package com.example.shine.feature.planix
 
 import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.model.Project
+import com.example.shine.core.testing.data.testProject
 import com.example.shine.core.testing.repository.FakePlanixRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
@@ -20,15 +20,8 @@ class PlanixDetailViewModelTest {
 
     @Test
     fun uiState_whenProjectFound_emitsSuccess() = runTest {
-        val expectedProject = Project(
-            id = "proj-1",
-            name = "Mobile App Redesign",
-            prefix = "MAR",
-            status = "ACTIVE",
-            logoUrl = null,
-            leaderName = "John Doe",
-        )
-        planixRepository.projectFlow.value = expectedProject
+        val expectedProject = testProject(id = "proj-1", name = "Mobile App Redesign", prefix = "MAR")
+        planixRepository.sendProjects(listOf(expectedProject))
 
         val viewModel = PlanixDetailViewModel("proj-1", planixRepository)
         viewModel.uiState.test {
@@ -41,7 +34,7 @@ class PlanixDetailViewModelTest {
 
     @Test
     fun uiState_whenProjectNotFound_emitsError() = runTest {
-        planixRepository.projectFlow.value = null
+        planixRepository.sendProjects(emptyList())
 
         val viewModel = PlanixDetailViewModel("proj-999", planixRepository)
         viewModel.uiState.test {

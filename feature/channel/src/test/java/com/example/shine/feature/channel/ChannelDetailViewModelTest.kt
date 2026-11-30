@@ -1,23 +1,22 @@
 package com.example.shine.feature.channel
 
 import app.cash.turbine.test
-import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
-import com.example.shine.core.model.Channel
-import com.example.shine.core.model.Session
-import com.example.shine.core.shortcut.FakeAppShortcutManager
+import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.testing.data.testChannel
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import com.example.shine.core.testing.util.FakeAppShortcutManager
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito.`when`
-import org.mockito.Mockito.mock
 
 class ChannelDetailViewModelTest {
 
@@ -26,29 +25,29 @@ class ChannelDetailViewModelTest {
 
     private val repository = FakeChannelRepository()
     private val shortcutManager = FakeAppShortcutManager()
-    private val sessionFlow = MutableStateFlow<Session?>(
-        Session(
-            token = "token",
-            refreshToken = "refresh",
-            expireAt = null,
-            user = null,
-            workspaceId = "ws-1",
-        ),
-    )
+    private lateinit var sessionScope: CoroutineScope
     private lateinit var sessionManager: SessionManager
 
     @Before
     fun setUp() {
-        val sessionLocal = mock(SessionLocalDataSource::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
-        sessionManager = SessionManager(sessionLocal, CoroutineScope(mainDispatcherRule.testDispatcher))
+        sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
+        sessionManager = testSessionManager(
+            scope = sessionScope,
+            initialSession = testSession(workspaceId = "ws-1"),
+        )
+    }
+
+    @After
+    fun tearDown() {
+        sessionScope.cancel()
     }
 
     @Test
     fun load_success_showsChannelAndUpdatesShortcut() = runTest {
+        repository.sendChannels(listOf(CHANNEL))
+
         val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
         viewModel.uiState.test {
-            assertEquals("1", repository.lastId)
             assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
             assertEquals("1", shortcutManager.lastUpdatedChannelId)
             assertEquals("general", shortcutManager.lastUpdatedChannelName)
@@ -58,15 +57,12 @@ class ChannelDetailViewModelTest {
 
     @Test
     fun channelNull_showsErrorUntilFetched() = runTest {
-        repository.channelFlow.value = null
-        repository.autoUpdateFlowOnGetChannel = false
-
         val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
         viewModel.uiState.test {
             assertEquals(ChannelDetailUiState.Error(), awaitItem())
             assertNull(shortcutManager.lastUpdatedChannelId)
 
-            repository.channelFlow.value = CHANNEL
+            repository.sendChannels(listOf(CHANNEL))
 
             assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
             assertEquals("1", shortcutManager.lastUpdatedChannelId)
@@ -77,7 +73,8 @@ class ChannelDetailViewModelTest {
 
     @Test
     fun offlineFirst_withCachedData_stillShowsChannel() = runTest {
-        repository.channelFlow.value = CHANNEL
+        repository.sendChannels(listOf(CHANNEL))
+        repository.nextError = RuntimeException("Offline")
 
         val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
         viewModel.uiState.test {
@@ -88,15 +85,6 @@ class ChannelDetailViewModelTest {
     }
 
     companion object {
-        private val CHANNEL = Channel(
-            id = "1",
-            name = "general",
-            isPrivate = false,
-            isEncrypted = false,
-            isDefault = true,
-            categoryName = null,
-            createdAt = null,
-            lastActivityAt = null,
-        )
+        private val CHANNEL = testChannel(id = "1", name = "general")
     }
 }

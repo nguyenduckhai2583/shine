@@ -1,44 +1,45 @@
 package com.example.shine.core.data.session
 
 import com.example.shine.core.data.sync.ChannelSyncScheduler
-import com.example.shine.core.database.ShineDatabase
+import com.example.shine.core.data.testdoubles.FakeShineDatabase
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.datastore.testSessionLocalDataSource
+import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.Session
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
-import org.mockito.Mockito.`when`
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionCleanerTest {
 
-    private val sessionFlow = MutableStateFlow<Session?>(null)
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private lateinit var testScope: CoroutineScope
     private lateinit var sessionLocal: SessionLocalDataSource
     private lateinit var sessionManager: SessionManager
-    private lateinit var database: ShineDatabase
-    private lateinit var inMemoryDatabase: ShineDatabase
+    private lateinit var database: FakeShineDatabase
+    private lateinit var inMemoryDatabase: FakeShineDatabase
     private lateinit var channelSyncScheduler: ChannelSyncScheduler
     private lateinit var sessionCleaner: SessionCleaner
 
-    private val testDispatcher = UnconfinedTestDispatcher()
-    private val testScope = CoroutineScope(testDispatcher)
-
     @Before
     fun setUp() {
-        sessionLocal = mock(SessionLocalDataSource::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
-        sessionManager = SessionManager(sessionLocal, testScope)
+        testScope = CoroutineScope(testDispatcher)
+        sessionLocal = testSessionLocalDataSource()
+        sessionManager = testSessionManager(testScope, sessionLocalDataSource = sessionLocal)
 
-        database = mock(ShineDatabase::class.java)
-        inMemoryDatabase = mock(ShineDatabase::class.java)
+        database = FakeShineDatabase()
+        inMemoryDatabase = FakeShineDatabase()
         channelSyncScheduler = mock(ChannelSyncScheduler::class.java)
 
         sessionCleaner = SessionCleaner(
@@ -51,36 +52,42 @@ class SessionCleanerTest {
         )
     }
 
+    @After
+    fun tearDown() {
+        testScope.cancel()
+    }
+
     @Test
     fun initialSignIn_doesNotTriggerCleanup() = runTest(testDispatcher) {
         sessionCleaner.start()
-        sessionFlow.value = Session(token = "token-1", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "token-1", workspaceId = "ws-1"))
 
         verify(channelSyncScheduler, never()).cancelSync()
-        verify(database, never()).clearAll()
+        assertEquals(0, database.clearAllCount)
+        assertEquals(0, inMemoryDatabase.clearAllCount)
     }
 
     @Test
     fun logout_triggersAutomaticCleanup() = runTest(testDispatcher) {
         sessionCleaner.start()
-        sessionFlow.value = Session(token = "token-1", workspaceId = "ws-1")
+        sessionLocal.save(Session(token = "token-1", workspaceId = "ws-1"))
 
-        sessionFlow.value = null
+        sessionLocal.clear()
 
         verify(channelSyncScheduler).cancelSync()
-        verify(database).clearAll()
-        verify(inMemoryDatabase).clearAll()
+        assertEquals(1, database.clearAllCount)
+        assertEquals(1, inMemoryDatabase.clearAllCount)
     }
 
     @Test
     fun logoutFromSelectWorkspace_triggersAutomaticCleanup() = runTest(testDispatcher) {
         sessionCleaner.start()
-        sessionFlow.value = Session(token = "token-1", workspaceId = null)
+        sessionLocal.save(Session(token = "token-1", workspaceId = null))
 
-        sessionFlow.value = null
+        sessionLocal.clear()
 
         verify(channelSyncScheduler).cancelSync()
-        verify(database).clearAll()
-        verify(inMemoryDatabase).clearAll()
+        assertEquals(1, database.clearAllCount)
+        assertEquals(1, inMemoryDatabase.clearAllCount)
     }
 }

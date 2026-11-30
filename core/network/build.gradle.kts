@@ -33,6 +33,7 @@ dependencies {
         exclude(group = "org.json", module = "json")
     }
 
+    testImplementation(testFixtures(projects.core.datastore))
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.androidx.datastore.preferences)
 }

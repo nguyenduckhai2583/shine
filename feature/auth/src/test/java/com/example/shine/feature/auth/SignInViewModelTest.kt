@@ -33,7 +33,7 @@ class SignInViewModelTest {
 
         viewModel.signIn("a@b.com")
 
-        assertEquals("a@b.com", repository.lastEmail)
+        assertEquals("a@b.com", repository.session.value?.user?.email)
         assertEquals("token", repository.session.value?.token)
         assertNull(viewModel.uiState.value.errorMessage)
     }

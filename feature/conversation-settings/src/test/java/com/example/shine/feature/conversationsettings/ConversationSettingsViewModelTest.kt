@@ -2,15 +2,12 @@ package com.example.shine.feature.conversationsettings
 
 import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.data.repository.ConversationSettingRepository
-import com.example.shine.core.model.Channel
-import com.example.shine.core.model.ConversationSetting
-import com.example.shine.core.model.DirectMessage
+import com.example.shine.core.testing.data.testChannel
+import com.example.shine.core.testing.data.testDirectMessage
 import com.example.shine.core.testing.repository.FakeChannelRepository
+import com.example.shine.core.testing.repository.FakeConversationSettingRepository
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,28 +22,10 @@ class ConversationSettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val channelRepository = FakeChannelRepository(
-        initialChannels = listOf(
-            Channel(
-                id = "channel-1",
-                name = "general",
-                isPrivate = false,
-                isEncrypted = false,
-                isDefault = true,
-                categoryName = null,
-                createdAt = null,
-                lastActivityAt = null,
-            ),
-        ),
+        initialChannels = listOf(testChannel(id = "channel-1", name = "general")),
     )
     private val directMessageRepository = FakeDirectMessageRepository(
-        initialDms = listOf(
-            DirectMessage(
-                id = "dm-1",
-                name = "Alice Smith",
-                time = null,
-                type = "direct",
-            ),
-        ),
+        initialDms = listOf(testDirectMessage(id = "dm-1", name = "Alice Smith")),
     )
     private val settingRepository = FakeConversationSettingRepository()
 
@@ -114,19 +93,6 @@ class ConversationSettingsViewModelTest {
             viewModel.setNotificationEnabled(true)
             assertTrue(awaitItem().isNotificationEnabled)
             cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    private class FakeConversationSettingRepository : ConversationSettingRepository {
-        private val settings = mutableMapOf<String, MutableStateFlow<ConversationSetting?>>()
-
-        override fun getConversationSettingFlow(conversationId: String): Flow<ConversationSetting?> =
-            settings.getOrPut(conversationId) { MutableStateFlow(null) }
-
-        override suspend fun setNotificationEnabled(conversationId: String, enabled: Boolean): Result<Unit> {
-            val flow = settings.getOrPut(conversationId) { MutableStateFlow(null) }
-            flow.value = ConversationSetting(conversationId, enabled)
-            return Result.success(Unit)
         }
     }
 }

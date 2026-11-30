@@ -3,45 +3,45 @@ package com.example.shine.core.testing.repository
 import android.net.Uri
 import com.example.shine.core.data.repository.UserRepository
 import com.example.shine.core.model.User
+import com.example.shine.core.testing.data.testUser
 
-class FakeUserRepository : UserRepository {
-    var getProfileCalls: Int = 0
-    var getChatUsersCalls: Int = 0
-    var lastWorkspaceId: String? = null
+class FakeUserRepository(
+    initialUser: User = testUser(),
+) : UserRepository {
+    var currentUser: User = initialUser
+        private set
+    var nextError: Throwable? = null
     var onGetChatUsers: (() -> Unit)? = null
+
+    private var nextAvatarId = 1
+
+    var getProfileCalls: Int = 0
+        private set
+    var getChatUsersCalls: Int = 0
+        private set
+    var lastWorkspaceId: String? = null
+        private set
     var lastUpdatedUri: Uri? = null
-    var shouldFail: Boolean = false
-    var failureException: Throwable = RuntimeException("Network error")
-    var clearCalled: Boolean = false
-    var updatedUser: User = User(
-        id = "1",
-        email = "jane@example.com",
-        firstName = "Jane",
-        lastName = "Doe",
-        avatarUrl = "https://example.com/new_avatar.jpg",
-    )
+        private set
 
     override suspend fun getProfile(): Result<Unit> {
         getProfileCalls++
-        if (shouldFail) return Result.failure(failureException)
-        return Result.success(Unit)
+        return nextError?.let { Result.failure(it) } ?: Result.success(Unit)
     }
 
     override suspend fun getChatUsers(workspaceId: String?): Result<Unit> {
         getChatUsersCalls++
         lastWorkspaceId = workspaceId
         onGetChatUsers?.invoke()
-        if (shouldFail) return Result.failure(failureException)
-        return Result.success(Unit)
+        return nextError?.let { Result.failure(it) } ?: Result.success(Unit)
     }
 
     override suspend fun updateAvatar(uri: Uri): Result<User> {
         lastUpdatedUri = uri
-        if (shouldFail) return Result.failure(failureException)
-        return Result.success(updatedUser)
+        nextError?.let { return Result.failure(it) }
+        currentUser = currentUser.copy(avatarUrl = "https://example.com/avatar-${nextAvatarId++}.jpg")
+        return Result.success(currentUser)
     }
 
-    override suspend fun clear() {
-        clearCalled = true
-    }
+    override suspend fun clear() = Unit
 }

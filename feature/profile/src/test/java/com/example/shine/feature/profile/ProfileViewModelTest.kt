@@ -3,8 +3,7 @@ package com.example.shine.feature.profile
 import android.net.Uri
 import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.model.Session
-import com.example.shine.core.model.User
+import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeAuthRepository
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
@@ -20,23 +19,8 @@ class ProfileViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val initialSession = Session(
-        token = "token",
-        refreshToken = "refresh",
-        expireAt = null,
-        user = User(
-            id = "1",
-            email = "jane@example.com",
-            firstName = "Jane",
-            lastName = "Doe",
-            avatarUrl = "https://example.com/avatar.jpg",
-        ),
-        workspaceId = "ws-1",
-    )
-    private val authRepository = FakeAuthRepository(initialSession)
-    private val userRepository = FakeUserRepository().apply {
-        failureException = RuntimeException("Network upload failed")
-    }
+    private val authRepository = FakeAuthRepository(initialSession = testSession())
+    private val userRepository = FakeUserRepository()
 
     @Test
     fun init_observesUserSessionDisplayNameAndAvatar() = runTest {
@@ -71,7 +55,7 @@ class ProfileViewModelTest {
 
     @Test
     fun onAvatarSelected_failure_setsErrorMessageAndClearsUploading() = runTest {
-        userRepository.shouldFail = true
+        userRepository.nextError = RuntimeException("Network upload failed")
         val viewModel = ProfileViewModel(authRepository, userRepository)
         viewModel.uiState.test {
             awaitItem() // initial state

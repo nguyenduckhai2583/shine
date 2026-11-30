@@ -7,6 +7,10 @@ plugins {
 
 android {
     namespace = "com.example.shine.core.datastore"
+
+    testFixtures {
+        enable = true
+    }
 }
 
 dependencies {
@@ -16,4 +20,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
+
+    testFixturesApi(projects.core.model)
+    testFixturesApi(libs.androidx.datastore.preferences)
+    testFixturesApi(libs.kotlinx.serialization.json)
 }
