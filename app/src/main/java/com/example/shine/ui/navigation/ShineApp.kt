@@ -46,6 +46,8 @@ import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorat
 import androidx.navigation3.ui.NavDisplay
 import com.example.shine.R
 import com.example.shine.core.model.AuthState
+import com.example.shine.feature.alarm.AlarmRoute
+import com.example.shine.feature.alarm.AlarmViewModel
 import com.example.shine.feature.auth.SignInRoute
 import com.example.shine.feature.auth.SignInViewModel
 import com.example.shine.feature.camera.CameraRoute
@@ -241,6 +243,10 @@ private fun ShineNavDisplay(
                         navigator.popUntil(Home)
                         navigator.navigate(Profile)
                     },
+                    onAlarmClick = {
+                        navigator.popUntil(Home)
+                        navigator.navigate(AlarmList)
+                    },
                     onTabSelected = {
                         navigator.popUntil(Home)
                     },
@@ -330,6 +336,15 @@ private fun ShineNavDisplay(
                     onOpenCamera = {
                         navigator.navigate(CameraCapture(resultKey = "profile_avatar"))
                     },
+                )
+            }
+            entry<AlarmList>(
+                metadata = ListDetailSceneStrategy.detailPane(),
+            ) {
+                val viewModel = hiltViewModel<AlarmViewModel>()
+                AlarmRoute(
+                    viewModel = viewModel,
+                    onBack = detailOnBack,
                 )
             }
             entry<CameraCapture> { key ->

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 class TimeFormatterTest {
 
@@ -58,5 +59,12 @@ class TimeFormatterTest {
         val seconds = 1_700_000_000L
         val expected = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(seconds * 1000))
         assertEquals(expected, TimeFormatter.formatDateTime(seconds))
+    }
+
+    @Test
+    fun formatClockTime_formatsWithLeadingZeros() {
+        assertEquals("00:05", TimeFormatter.formatClockTime(0, 5, Locale.US))
+        assertEquals("07:30", TimeFormatter.formatClockTime(7, 30, Locale.US))
+        assertEquals("23:59", TimeFormatter.formatClockTime(23, 59, Locale.US))
     }
 }

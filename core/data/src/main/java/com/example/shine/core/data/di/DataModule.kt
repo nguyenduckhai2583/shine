@@ -1,5 +1,7 @@
 package com.example.shine.core.data.di
 
+import com.example.shine.core.data.repository.AlarmRepository
+import com.example.shine.core.data.repository.AlarmRepositoryImpl
 import com.example.shine.core.data.repository.AuthRepository
 import com.example.shine.core.data.repository.AuthRepositoryImpl
 import com.example.shine.core.data.repository.ChannelRepository
@@ -28,6 +30,9 @@ import dagger.multibindings.Multibinds
 @InstallIn(SingletonComponent::class)
 @Suppress("unused")
 abstract class DataModule {
+
+    @Binds
+    abstract fun bindAlarmRepository(impl: AlarmRepositoryImpl): AlarmRepository
 
     @Binds
     abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository

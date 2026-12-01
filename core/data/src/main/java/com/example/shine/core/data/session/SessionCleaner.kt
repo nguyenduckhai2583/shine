@@ -2,6 +2,7 @@ package com.example.shine.core.data.session
 
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
+import com.example.shine.core.data.alarm.AlarmScheduler
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.database.ShineDatabase
 import com.example.shine.core.database.di.InMemoryDatabase
@@ -26,6 +27,7 @@ class SessionCleaner @Inject constructor(
     private val database: ShineDatabase,
     @InMemoryDatabase private val inMemoryDatabase: ShineDatabase,
     private val channelSyncScheduler: ChannelSyncScheduler,
+    private val alarmScheduler: AlarmScheduler,
     @ApplicationScope private val scope: CoroutineScope,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -46,8 +48,11 @@ class SessionCleaner @Inject constructor(
         }
     }
 
-    fun performCleanup() {
+    suspend fun performCleanup() {
         channelSyncScheduler.cancelSync()
+        database.alarmDao().getAllAlarms().forEach { alarm ->
+            alarmScheduler.cancel(alarm.id)
+        }
         database.clearAll()
         inMemoryDatabase.clearAll()
     }

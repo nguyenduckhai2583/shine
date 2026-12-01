@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,10 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.shine.feature.home.HomeUiState
+import com.example.shine.feature.home.R
 
 @Composable
 fun SettingsContent(
@@ -41,6 +44,7 @@ fun SettingsContent(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
+    onAlarmClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -123,6 +127,27 @@ fun SettingsContent(
             },
             headlineContent = { Text("Planix") },
             supportingContent = { Text("Manage Planix projects and tasks") },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+
+        ListItem(
+            modifier = Modifier.clickable(onClick = onAlarmClick),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Alarm,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = { Text(stringResource(R.string.settings_alarms_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_alarms_subtitle)) },
             trailingContent = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,

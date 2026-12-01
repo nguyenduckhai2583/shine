@@ -28,4 +28,9 @@ class AppPermissionTest {
         assertTrue(permissions.contains(Manifest.permission.CAMERA))
         assertTrue(permissions.contains(Manifest.permission.RECORD_AUDIO))
     }
+
+    @Test
+    fun postNotifications_belowApi33_isEmpty() {
+        assertTrue(AppPermission.PostNotifications.manifestPermissions.isEmpty())
+    }
 }

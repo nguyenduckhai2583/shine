@@ -37,4 +37,13 @@
     <string name="shortcut_profile_short">Trang cá nhân</string>
     <string name="shortcut_profile_long">Xem trang cá nhân</string>
     <string name="shortcut_recent_channel_long">Mở kênh %1$s</string>
+
+    <!-- Alarms -->
+    <string name="alarm_notification_channel_name">Alarms</string>
+    <string name="alarm_notification_channel_description">Notifications for active ringing alarms</string>
+    <string name="alarm_default_label">Alarm</string>
+    <string name="alarm_action_dismiss">Dismiss</string>
+    <string name="alarm_action_snooze">Snooze</string>
+    <string name="alarm_action_snooze_minutes">Snooze (%1$d min)</string>
+    <string name="alarm_ringing_subtitle">Alarm is ringing</string>
 </resources>

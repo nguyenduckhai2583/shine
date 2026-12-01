@@ -123,6 +123,7 @@ dependencies {
     implementation(projects.feature.home)
     implementation(projects.feature.dm)
     implementation(projects.feature.conversationSettings)
+    implementation(projects.feature.alarm)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

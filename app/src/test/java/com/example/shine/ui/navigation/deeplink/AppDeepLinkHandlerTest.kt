@@ -3,7 +3,9 @@ package com.example.shine.ui.navigation.deeplink
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.shortcut.AppShortcutManager
+import com.example.shine.ui.navigation.AlarmList
 import com.example.shine.ui.navigation.ChannelDetail
 import com.example.shine.ui.navigation.DirectMessageDetail
 import com.example.shine.ui.navigation.Home
@@ -118,6 +120,7 @@ class AppDeepLinkHandlerTest {
             DeepLinkModule.provideDmDeepLinkMatcher(),
             DeepLinkModule.provideDmWithMessageDeepLinkMatcher(),
             DeepLinkModule.provideShortcutDeepLinkMatcher(),
+            DeepLinkModule.provideAlarmDeepLinkMatcher(),
         )
         handler = AppDeepLinkHandler(matchers)
     }
@@ -196,6 +199,19 @@ class AppDeepLinkHandlerTest {
 
         assertNotNull(backStack)
         assertEquals(listOf(Home, ChannelDetail("channel-123")), backStack)
+    }
+
+    @Test
+    fun handleIntent_openAlarmsExtra_returnsSyntheticBackStack() {
+        val intent = mock(Intent::class.java)
+        val bundle = mock(Bundle::class.java)
+        `when`(bundle.getBoolean(AlarmConstants.EXTRA_OPEN_ALARMS, false)).thenReturn(true)
+        `when`(intent.extras).thenReturn(bundle)
+
+        val backStack = handler.handleIntent(intent)
+
+        assertNotNull(backStack)
+        assertEquals(listOf(Home, AlarmList), backStack)
     }
 
     @Test

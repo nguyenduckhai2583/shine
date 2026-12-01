@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +30,13 @@ enum class AppPermission(val manifestPermissions: List<String>) {
     Camera(listOf(Manifest.permission.CAMERA)),
     RecordAudio(listOf(Manifest.permission.RECORD_AUDIO)),
     Video(listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)),
+    PostNotifications(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            emptyList()
+        },
+    ),
 }
 
 sealed interface PermissionStatus {

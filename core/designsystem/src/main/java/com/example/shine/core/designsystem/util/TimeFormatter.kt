@@ -1,7 +1,10 @@
 package com.example.shine.core.designsystem.util
 
 import java.text.DateFormat
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.Locale
 
 object TimeFormatter {
 
@@ -25,4 +28,13 @@ object TimeFormatter {
         return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
             .format(Date(seconds * 1000))
     }
+
+    private val clockTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    fun formatClockTime(
+        hour: Int,
+        minute: Int,
+        locale: Locale = Locale.getDefault(),
+    ): String = LocalTime.of(hour, minute)
+        .format(clockTimeFormatter.withLocale(locale))
 }

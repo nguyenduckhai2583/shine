@@ -1,12 +1,16 @@
 package com.example.shine.core.data.session
 
 import com.example.shine.core.data.sync.ChannelSyncScheduler
+import com.example.shine.core.data.testdoubles.FakeAlarmDao
+import com.example.shine.core.data.testdoubles.FakeAlarmScheduler
 import com.example.shine.core.data.testdoubles.FakeShineDatabase
+import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.datastore.testSessionLocalDataSource
 import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.Session
+import com.example.shine.core.testing.data.testAlarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -29,6 +33,8 @@ class SessionCleanerTest {
     private lateinit var sessionManager: SessionManager
     private lateinit var database: FakeShineDatabase
     private lateinit var inMemoryDatabase: FakeShineDatabase
+    private lateinit var alarmDao: FakeAlarmDao
+    private lateinit var alarmScheduler: FakeAlarmScheduler
     private lateinit var channelSyncScheduler: ChannelSyncScheduler
     private lateinit var sessionCleaner: SessionCleaner
 
@@ -38,7 +44,9 @@ class SessionCleanerTest {
         sessionLocal = testSessionLocalDataSource()
         sessionManager = testSessionManager(testScope, sessionLocalDataSource = sessionLocal)
 
-        database = FakeShineDatabase()
+        alarmDao = FakeAlarmDao()
+        alarmScheduler = FakeAlarmScheduler()
+        database = FakeShineDatabase(alarmDao = alarmDao)
         inMemoryDatabase = FakeShineDatabase()
         channelSyncScheduler = mock(ChannelSyncScheduler::class.java)
 
@@ -47,6 +55,7 @@ class SessionCleanerTest {
             database = database,
             inMemoryDatabase = inMemoryDatabase,
             channelSyncScheduler = channelSyncScheduler,
+            alarmScheduler = alarmScheduler,
             scope = testScope,
             ioDispatcher = testDispatcher,
         )
@@ -69,24 +78,28 @@ class SessionCleanerTest {
 
     @Test
     fun logout_triggersAutomaticCleanup() = runTest(testDispatcher) {
+        alarmDao.upsertAlarm(testAlarm(id = "alarm-42").toEntity())
         sessionCleaner.start()
         sessionLocal.save(Session(token = "token-1", workspaceId = "ws-1"))
 
         sessionLocal.clear()
 
         verify(channelSyncScheduler).cancelSync()
+        assertEquals(listOf("alarm-42"), alarmScheduler.cancelledAlarmIds)
         assertEquals(1, database.clearAllCount)
         assertEquals(1, inMemoryDatabase.clearAllCount)
     }
 
     @Test
     fun logoutFromSelectWorkspace_triggersAutomaticCleanup() = runTest(testDispatcher) {
+        alarmDao.upsertAlarm(testAlarm(id = "alarm-42").toEntity())
         sessionCleaner.start()
         sessionLocal.save(Session(token = "token-1", workspaceId = null))
 
         sessionLocal.clear()
 
         verify(channelSyncScheduler).cancelSync()
+        assertEquals(listOf("alarm-42"), alarmScheduler.cancelledAlarmIds)
         assertEquals(1, database.clearAllCount)
         assertEquals(1, inMemoryDatabase.clearAllCount)
     }

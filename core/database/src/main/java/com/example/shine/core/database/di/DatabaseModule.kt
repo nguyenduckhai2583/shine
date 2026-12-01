@@ -3,6 +3,7 @@ package com.example.shine.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.example.shine.core.database.ShineDatabase
+import com.example.shine.core.database.dao.AlarmDao
 import com.example.shine.core.database.dao.ChannelDao
 import com.example.shine.core.database.dao.ConversationSettingDao
 import com.example.shine.core.database.dao.DirectMessageDao
@@ -91,4 +92,9 @@ object DatabaseModule {
     fun provideConversationSettingDao(
         @LocalDatabase database: ShineDatabase,
     ): ConversationSettingDao = database.conversationSettingDao()
+
+    @Provides
+    fun provideAlarmDao(
+        @LocalDatabase database: ShineDatabase,
+    ): AlarmDao = database.alarmDao()
 }

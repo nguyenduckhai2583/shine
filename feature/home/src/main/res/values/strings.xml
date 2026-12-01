@@ -1,2 +1,4 @@
 <resources>
+    <string name="settings_alarms_title">Alarms</string>
+    <string name="settings_alarms_subtitle">Manage local alarms and reminders</string>
 </resources>

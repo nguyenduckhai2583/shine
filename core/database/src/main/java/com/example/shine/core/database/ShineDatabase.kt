@@ -3,6 +3,7 @@ package com.example.shine.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
+import com.example.shine.core.database.dao.AlarmDao
 import com.example.shine.core.database.dao.ChannelDao
 import com.example.shine.core.database.dao.ConversationSettingDao
 import com.example.shine.core.database.dao.DirectMessageDao
@@ -10,6 +11,7 @@ import com.example.shine.core.database.dao.ProjectDao
 import com.example.shine.core.database.dao.ProjectRemoteKeyDao
 import com.example.shine.core.database.dao.UserDao
 import com.example.shine.core.database.dao.WorkspaceDao
+import com.example.shine.core.database.entity.AlarmEntity
 import com.example.shine.core.database.entity.ChannelEntity
 import com.example.shine.core.database.entity.ConversationSettingEntity
 import com.example.shine.core.database.entity.DirectMessageEntity
@@ -27,8 +29,9 @@ import com.example.shine.core.database.entity.WorkspaceEntity
         ChannelEntity::class,
         DirectMessageEntity::class,
         ConversationSettingEntity::class,
+        AlarmEntity::class,
     ],
-    version = 8,
+    version = 10,
     exportSchema = false,
 )
 abstract class ShineDatabase : RoomDatabase() {
@@ -39,6 +42,7 @@ abstract class ShineDatabase : RoomDatabase() {
     abstract fun channelDao(): ChannelDao
     abstract fun directMessageDao(): DirectMessageDao
     abstract fun conversationSettingDao(): ConversationSettingDao
+    abstract fun alarmDao(): AlarmDao
 
     open suspend fun <R> runTransaction(block: suspend () -> R): R =
         withTransaction(block)

@@ -63,4 +63,11 @@ object DeepLinkModule {
         ShortcutDeepLinkMatcher().withBackStack { matchResult ->
             listOf(Home, matchResult.key)
         }
+
+    @IntoSet
+    @Provides
+    fun provideAlarmDeepLinkMatcher(): BackStackMatcher<*, NavKey> =
+        AlarmDeepLinkMatcher().withBackStack { matchResult ->
+            listOf(Home, matchResult.key)
+        }
 }

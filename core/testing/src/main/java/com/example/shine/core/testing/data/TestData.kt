@@ -1,5 +1,6 @@
 package com.example.shine.core.testing.data
 
+import com.example.shine.core.model.Alarm
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Project
@@ -7,6 +8,7 @@ import com.example.shine.core.model.Session
 import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.model.User
 import com.example.shine.core.model.Workspace
+import java.time.DayOfWeek
 
 fun testUser(
     id: String = "user-1",
@@ -100,4 +102,20 @@ fun testProject(
     status = status,
     logoUrl = logoUrl,
     leaderName = leaderName,
+)
+
+fun testAlarm(
+    id: String = "alarm-1",
+    hour: Int = 7,
+    minute: Int = 30,
+    label: String = "Morning Standup",
+    isEnabled: Boolean = true,
+    repeatDays: Set<DayOfWeek> = emptySet(),
+) = Alarm(
+    id = id,
+    hour = hour,
+    minute = minute,
+    label = label,
+    isEnabled = isEnabled,
+    repeatDays = repeatDays,
 )
