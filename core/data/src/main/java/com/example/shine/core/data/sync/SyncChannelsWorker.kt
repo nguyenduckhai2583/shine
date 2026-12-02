@@ -6,6 +6,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.R
 import com.example.shine.core.database.dao.ChannelDao
 import com.example.shine.core.database.entity.ChannelEntity
@@ -41,7 +42,7 @@ class SyncChannelsWorker @AssistedInject constructor(
         val anySuccess = results.any { it is SyncResult.Success }
         if (anySuccess) {
             syncListeners.forEach { listener ->
-                runCatching { listener.onChannelsSynced(appContext) }
+                suspendRunCatching { listener.onChannelsSynced(appContext) }
             }
         }
 
@@ -49,8 +50,8 @@ class SyncChannelsWorker @AssistedInject constructor(
         if (hasRetry) Result.retry() else Result.success()
     }
 
-    private suspend fun syncChannel(channel: ChannelEntity): SyncResult {
-        return try {
+    private suspend fun syncChannel(channel: ChannelEntity): SyncResult =
+        suspendRunCatching {
             val request = CreateChannelRequestDto(
                 name = channel.name,
                 isPrivate = channel.isPrivate,
@@ -61,13 +62,12 @@ class SyncChannelsWorker @AssistedInject constructor(
                 workspaceId = channel.workspaceId,
             )
             channelDao.markSynced(localId = channel.localId, serverId = response.id)
-            SyncResult.Success
-        } catch (e: Exception) {
-            resolveSyncFailure(channel.localId, e)
-        }
-    }
+        }.fold(
+            onSuccess = { SyncResult.Success },
+            onFailure = { error -> resolveSyncFailure(channel.localId, error) },
+        )
 
-    private suspend fun resolveSyncFailure(localId: String, error: Exception): SyncResult {
+    private suspend fun resolveSyncFailure(localId: String, error: Throwable): SyncResult {
         return if (error.isTransientError()) {
             SyncResult.Retry
         } else {
@@ -81,7 +81,7 @@ class SyncChannelsWorker @AssistedInject constructor(
         }
     }
 
-    private fun Exception.isTransientError(): Boolean = when (this) {
+    private fun Throwable.isTransientError(): Boolean = when (this) {
         is IOException -> true
         is AppException -> when (type) {
             AppErrorEnum.NO_INTERNET,

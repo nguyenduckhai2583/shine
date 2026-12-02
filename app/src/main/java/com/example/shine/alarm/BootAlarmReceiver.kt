@@ -6,9 +6,9 @@ import android.content.Intent
 import android.util.Log
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -41,11 +41,11 @@ class BootAlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                alarmRepository.rescheduleAllEnabledAlarms()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to reschedule alarms on action=${intent.action}", e)
+                suspendRunCatching {
+                    alarmRepository.rescheduleAllEnabledAlarms()
+                }.onFailure { error ->
+                    Log.e(TAG, "Failed to reschedule alarms on action=${intent.action}", error)
+                }
             } finally {
                 pendingResult.finish()
             }

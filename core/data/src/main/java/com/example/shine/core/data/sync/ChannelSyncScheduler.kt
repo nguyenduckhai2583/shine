@@ -33,7 +33,7 @@ class ChannelSyncScheduler @Inject constructor(
 
         workManager.enqueueUniqueWork(
             SyncChannelsWorker.UNIQUE_WORK_NAME,
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
             request,
         )
     }

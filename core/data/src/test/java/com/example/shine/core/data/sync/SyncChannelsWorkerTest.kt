@@ -10,8 +10,10 @@ import com.example.shine.core.data.testdoubles.FakeChannelDao
 import com.example.shine.core.data.testdoubles.FakeChatApi
 import com.example.shine.core.database.entity.ChannelEntity
 import com.example.shine.core.model.SyncStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
@@ -113,5 +115,28 @@ class SyncChannelsWorkerTest {
         val errored = channelDao.getChannel("local-1")
         assertEquals(SyncStatus.ERROR, errored?.syncStatus)
         assertEquals("Invalid channel name", errored?.syncErrorMessage)
+    }
+
+    @Test
+    fun doWork_cancellationException_rethrowsWithoutMarkingError() = runTest {
+        channelDao.upsertChannel(
+            ChannelEntity(
+                localId = "local-1",
+                workspaceId = "ws-1",
+                name = "Engineering",
+                syncStatus = SyncStatus.PENDING,
+            ),
+        )
+        chatApi.nextError = CancellationException("Worker cancelled")
+
+        var caughtCancellation = false
+        try {
+            createWorker().doWork()
+        } catch (_: CancellationException) {
+            caughtCancellation = true
+        }
+
+        assertTrue(caughtCancellation)
+        assertEquals(SyncStatus.PENDING, channelDao.getChannel("local-1")?.syncStatus)
     }
 }

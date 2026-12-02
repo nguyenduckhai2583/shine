@@ -7,9 +7,9 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -55,15 +55,15 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                val alarm = alarmRepository.handleAlarmTriggered(alarmId, isSnooze) ?: return@launch
-                ContextCompat.startForegroundService(
-                    context,
-                    AlarmRingingService.startIntent(context, alarm.toRingingInfo()),
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to handle triggered alarm id=$alarmId", e)
+                suspendRunCatching {
+                    val alarm = alarmRepository.handleAlarmTriggered(alarmId, isSnooze) ?: return@suspendRunCatching
+                    ContextCompat.startForegroundService(
+                        context,
+                        AlarmRingingService.startIntent(context, alarm.toRingingInfo()),
+                    )
+                }.onFailure { error ->
+                    Log.e(TAG, "Failed to handle triggered alarm id=$alarmId", error)
+                }
             } finally {
                 pendingResult.finish()
             }
@@ -87,11 +87,11 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                alarmRepository.snoozeAlarm(alarmId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to snooze alarm id=$alarmId", e)
+                suspendRunCatching {
+                    alarmRepository.snoozeAlarm(alarmId)
+                }.onFailure { error ->
+                    Log.e(TAG, "Failed to snooze alarm id=$alarmId", error)
+                }
             } finally {
                 pendingResult.finish()
             }

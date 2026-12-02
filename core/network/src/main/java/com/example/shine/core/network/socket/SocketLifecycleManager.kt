@@ -3,11 +3,11 @@ package com.example.shine.core.network.socket
 import android.util.Log
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
-import com.example.shine.core.common.util.AppLifecycleMonitor
 import com.example.shine.core.common.network.NetworkMonitor
+import com.example.shine.core.common.util.AppLifecycleMonitor
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.model.Session
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -78,12 +78,10 @@ class SocketLifecycleManager @Inject constructor(
         eventsJob = scope.launch(ioDispatcher) {
             socketService.events.collect { event ->
                 mediators.forEach { mediator ->
-                    try {
+                    suspendRunCatching {
                         mediator.handleEvent(event)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e(TAG, "❌ [SOCKET] Mediator error [${mediator::class.simpleName}]: ${e.message}", e)
+                    }.onFailure { error ->
+                        Log.e(TAG, "❌ [SOCKET] Mediator error [${mediator::class.simpleName}]: ${error.message}", error)
                     }
                 }
             }
