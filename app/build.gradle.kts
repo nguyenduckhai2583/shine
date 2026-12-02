@@ -114,6 +114,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.domain)
     implementation(projects.core.designsystem)
+    implementation(projects.core.payment)
     implementation(projects.feature.auth)
     implementation(projects.feature.planix)
     implementation(projects.feature.workspace)
@@ -124,6 +125,7 @@ dependencies {
     implementation(projects.feature.dm)
     implementation(projects.feature.conversationSettings)
     implementation(projects.feature.alarm)
+    implementation(projects.feature.payment)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

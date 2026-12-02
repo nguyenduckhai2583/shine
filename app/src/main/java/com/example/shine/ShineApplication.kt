@@ -6,6 +6,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraXConfig
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.example.shine.core.data.payment.PaymentLifecycleManager
 import com.example.shine.core.data.session.SessionCleaner
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.network.TokenRefreshScheduler
@@ -27,6 +28,9 @@ class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Pr
     lateinit var socketLifecycleManager: SocketLifecycleManager
 
     @Inject
+    lateinit var paymentLifecycleManager: PaymentLifecycleManager
+
+    @Inject
     lateinit var channelSyncScheduler: ChannelSyncScheduler
 
     @Inject
@@ -45,6 +49,7 @@ class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Pr
         sessionCleaner.start()
         tokenRefreshScheduler.start()
         socketLifecycleManager.start()
+        paymentLifecycleManager.start()
         channelSyncScheduler.scheduleDailySync()
         channelsWidgetSyncManager.start()
     }

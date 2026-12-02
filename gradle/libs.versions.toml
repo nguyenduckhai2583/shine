@@ -28,6 +28,7 @@ hiltWork = "1.2.0"
 glance = "1.2.0"
 media3 = "1.11.1"
 turbine = "1.2.1"
+playBilling = "9.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -84,6 +85,7 @@ androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", 
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 socket-io-client = { group = "io.socket", name = "socket.io-client", version.ref = "socketIo" }
+play-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "playBilling" }
 
 # Dependencies cho build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }

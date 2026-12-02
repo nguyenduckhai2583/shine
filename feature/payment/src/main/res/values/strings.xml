@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_purchase_success">Purchase completed (%1$s).</string>
+    <string name="payment_purchase_pending">Payment is pending confirmation for %1$s. Access will be granted once completed.</string>
+    <string name="payment_error_billing_unavailable">Google Play Billing is unavailable on this device or account.</string>
+    <string name="payment_error_product_unavailable">This plan or item is currently unavailable for your account.</string>
+    <string name="payment_error_transaction_failed">Unable to complete the transaction. Please try again.</string>
+</resources>

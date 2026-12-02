@@ -10,6 +10,8 @@ import com.example.shine.core.data.repository.ConversationSettingRepository
 import com.example.shine.core.data.repository.ConversationSettingRepositoryImpl
 import com.example.shine.core.data.repository.DirectMessageRepository
 import com.example.shine.core.data.repository.DirectMessageRepositoryImpl
+import com.example.shine.core.data.repository.PaymentRepository
+import com.example.shine.core.data.repository.PaymentRepositoryImpl
 import com.example.shine.core.data.repository.PlanixRepository
 import com.example.shine.core.data.repository.PlanixRepositoryImpl
 import com.example.shine.core.data.repository.UserRepository
@@ -54,6 +56,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindUserRepository(impl: UserRepositoryImpl): UserRepository
+
+    @Binds
+    abstract fun bindPaymentRepository(impl: PaymentRepositoryImpl): PaymentRepository
 
     @Binds
     @IntoSet
