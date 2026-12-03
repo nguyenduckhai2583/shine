@@ -24,6 +24,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.network)
     implementation(projects.core.payment)
+    implementation(projects.core.location)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.paging.runtime)

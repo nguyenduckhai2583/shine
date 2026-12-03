@@ -36,12 +36,16 @@ class AppNavigatorTest {
         // When Unauthenticated, cannot navigate to Authenticated or SelectWorkspace keys
         navigator.navigate(Home)
         assertEquals(listOf(SignIn), navigator.backStack)
+        navigator.navigate(Map)
+        assertEquals(listOf(SignIn), navigator.backStack)
         navigator.navigate(WorkspaceList)
         assertEquals(listOf(SignIn), navigator.backStack)
 
         // When SelectWorkspace, cannot navigate to Authenticated keys
         authState = AuthState.SelectWorkspace
         navigator.navigate(Home)
+        assertEquals(listOf(SignIn), navigator.backStack)
+        navigator.navigate(Map)
         assertEquals(listOf(SignIn), navigator.backStack)
 
         // When Authenticated, can navigate to Authenticated keys
@@ -50,6 +54,8 @@ class AppNavigatorTest {
         assertEquals(listOf(SignIn, Home), navigator.backStack)
         navigator.navigate(Profile)
         assertEquals(listOf(SignIn, Home, Profile), navigator.backStack)
+        navigator.navigate(Map)
+        assertEquals(listOf(SignIn, Home, Profile, Map), navigator.backStack)
     }
 
     @Test

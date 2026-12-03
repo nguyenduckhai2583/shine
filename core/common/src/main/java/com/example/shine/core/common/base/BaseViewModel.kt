@@ -3,8 +3,6 @@ package com.example.shine.core.common.base
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.shine.core.common.R
-import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.common.ui.toUiText
 import kotlinx.coroutines.Job
@@ -33,11 +31,7 @@ abstract class BaseViewModel : ViewModel() {
             task()
                 .onSuccess(onSuccess)
                 .onFailure { error ->
-                    val message = when (error) {
-                        is AppException -> error.toUiText()
-                        else -> error.message?.let { UiText(it) } ?: UiText(R.string.error_unknown)
-                    }
-                    onError(message)
+                    onError(error.toUiText())
                 }
         } finally {
             onComplete()

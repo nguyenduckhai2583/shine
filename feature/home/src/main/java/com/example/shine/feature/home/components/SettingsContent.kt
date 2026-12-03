@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ fun SettingsContent(
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
+    onMapClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -148,6 +150,27 @@ fun SettingsContent(
             },
             headlineContent = { Text(stringResource(R.string.settings_alarms_title)) },
             supportingContent = { Text(stringResource(R.string.settings_alarms_subtitle)) },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+
+        ListItem(
+            modifier = Modifier.clickable(onClick = onMapClick),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Map,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = { Text(stringResource(R.string.settings_map_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_map_subtitle)) },
             trailingContent = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,

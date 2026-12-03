@@ -55,6 +55,9 @@ data object Profile : AuthenticatedNavKey
 data object AlarmList : AuthenticatedNavKey
 
 @Serializable
+data object Map : AuthenticatedNavKey
+
+@Serializable
 data class CameraCapture(
     val resultKey: String,
     val modes: List<CameraCaptureMode> = listOf(CameraCaptureMode.PHOTO),

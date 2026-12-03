@@ -38,6 +38,11 @@ sealed interface UiText {
 fun AppException.toUiText(): UiText =
     errorMessage?.let { UiText.Raw(it) } ?: UiText.Resource(type.toStringRes())
 
+fun Throwable.toUiText(): UiText = when (this) {
+    is AppException -> toUiText()
+    else -> message?.takeIf { it.isNotBlank() }?.let { UiText(it) } ?: UiText(R.string.error_unknown)
+}
+
 @StringRes
 fun AppErrorEnum.toStringRes(): Int = when (this) {
     AppErrorEnum.NO_INTERNET -> R.string.error_no_internet

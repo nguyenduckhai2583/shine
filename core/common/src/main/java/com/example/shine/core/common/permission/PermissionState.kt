@@ -26,10 +26,20 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
-enum class AppPermission(val manifestPermissions: List<String>) {
+enum class AppPermission(
+    val manifestPermissions: List<String>,
+    val requireAll: Boolean = true,
+) {
     Camera(listOf(Manifest.permission.CAMERA)),
     RecordAudio(listOf(Manifest.permission.RECORD_AUDIO)),
     Video(listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)),
+    Location(
+        manifestPermissions = listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ),
+        requireAll = false,
+    ),
     PostNotifications(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             listOf(Manifest.permission.POST_NOTIFICATIONS)
@@ -115,8 +125,17 @@ class PermissionState internal constructor(
         return PermissionStatus.Idle
     }
 
-    private fun isGranted(): Boolean = permission.manifestPermissions.all { perm ->
-        ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED
+    private fun isGranted(): Boolean {
+        val permissions = permission.manifestPermissions
+        return permissions.isEmpty() || if (permission.requireAll) {
+            permissions.all { perm ->
+                ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED
+            }
+        } else {
+            permissions.any { perm ->
+                ContextCompat.checkSelfPermission(activity, perm) == PackageManager.PERMISSION_GRANTED
+            }
+        }
     }
 }
 

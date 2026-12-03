@@ -65,6 +65,8 @@ import com.example.shine.feature.dm.DmsRoute
 import com.example.shine.feature.home.HomeRoute
 import com.example.shine.feature.home.HomeViewModel
 import com.example.shine.feature.home.components.HomeDetailPlaceholder
+import com.example.shine.feature.map.MapRoute
+import com.example.shine.feature.map.MapViewModel
 import com.example.shine.feature.planix.PlanixDetailPlaceholder
 import com.example.shine.feature.planix.PlanixDetailRoute
 import com.example.shine.feature.planix.PlanixDetailViewModel
@@ -247,6 +249,10 @@ private fun ShineNavDisplay(
                         navigator.popUntil(Home)
                         navigator.navigate(AlarmList)
                     },
+                    onMapClick = {
+                        navigator.popUntil(Home)
+                        navigator.navigate(Map)
+                    },
                     onTabSelected = {
                         navigator.popUntil(Home)
                     },
@@ -343,6 +349,15 @@ private fun ShineNavDisplay(
             ) {
                 val viewModel = hiltViewModel<AlarmViewModel>()
                 AlarmRoute(
+                    viewModel = viewModel,
+                    onBack = detailOnBack,
+                )
+            }
+            entry<Map>(
+                metadata = ListDetailSceneStrategy.detailPane(),
+            ) {
+                val viewModel = hiltViewModel<MapViewModel>()
+                MapRoute(
                     viewModel = viewModel,
                     onBack = detailOnBack,
                 )

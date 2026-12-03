@@ -2,6 +2,7 @@ package com.example.shine.core.common.permission
 
 import android.Manifest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,5 +33,14 @@ class AppPermissionTest {
     @Test
     fun postNotifications_belowApi33_isEmpty() {
         assertTrue(AppPermission.PostNotifications.manifestPermissions.isEmpty())
+    }
+
+    @Test
+    fun location_containsFineAndCoarseAndDoesNotRequireAll() {
+        val permissions = AppPermission.Location.manifestPermissions
+        assertEquals(2, permissions.size)
+        assertTrue(permissions.contains(Manifest.permission.ACCESS_FINE_LOCATION))
+        assertTrue(permissions.contains(Manifest.permission.ACCESS_COARSE_LOCATION))
+        assertFalse(AppPermission.Location.requireAll)
     }
 }

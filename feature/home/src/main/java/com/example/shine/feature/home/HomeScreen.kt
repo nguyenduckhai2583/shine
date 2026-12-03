@@ -48,6 +48,7 @@ fun HomeRoute(
     onPlanixClick: () -> Unit,
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
+    onMapClick: () -> Unit = {},
     onTabSelected: (HomeTab) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +66,7 @@ fun HomeRoute(
         onPlanixClick = onPlanixClick,
         onProfileClick = onProfileClick,
         onAlarmClick = onAlarmClick,
+        onMapClick = onMapClick,
         onSignOut = viewModel::signOut,
         onSelectWorkspace = viewModel::selectWorkspace,
         channelsContent = channelsContent,
@@ -85,6 +87,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
+    onMapClick: () -> Unit = {},
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -164,6 +167,7 @@ fun HomeScreen(
                                     onSignOut = onSignOut,
                                     onProfileClick = onProfileClick,
                                     onAlarmClick = onAlarmClick,
+                                    onMapClick = onMapClick,
                                 )
                             }
                         }

@@ -50,6 +50,7 @@ android {
         val manifestKeys = setOf(
             "APP_NAME",
             "DEEP_LINK_HOST",
+            "MAPS_API_KEY",
         )
 
         listOf("dev", "prod").forEach { envName ->
@@ -63,9 +64,7 @@ android {
                 }
 
                 for (key in manifestKeys) {
-                    env.getProperty(key)?.let { value ->
-                        manifestPlaceholders[key] = value
-                    }
+                    manifestPlaceholders[key] = env.getProperty(key).orEmpty()
                 }
 
                 for ((key, value) in env) {
@@ -115,6 +114,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.designsystem)
     implementation(projects.core.payment)
+    implementation(projects.core.location)
     implementation(projects.feature.auth)
     implementation(projects.feature.planix)
     implementation(projects.feature.workspace)
@@ -126,6 +126,7 @@ dependencies {
     implementation(projects.feature.conversationSettings)
     implementation(projects.feature.alarm)
     implementation(projects.feature.payment)
+    implementation(projects.feature.map)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

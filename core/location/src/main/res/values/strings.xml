@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_notification_channel_name">Location tracking</string>
+    <string name="location_notification_channel_description">Ongoing notification while viewing live location on the map</string>
+    <string name="location_notification_title">Live location active</string>
+    <string name="location_notification_message">Shine is using your location</string>
+</resources>

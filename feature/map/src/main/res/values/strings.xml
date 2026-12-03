@@ -1,0 +1,16 @@
+<resources>
+    <string name="map_title">Map</string>
+    <string name="map_recenter">Recenter on my location</string>
+    <string name="map_user_marker_title">You are here</string>
+    <string name="map_permission_title">Location permission required</string>
+    <string name="map_permission_settings_message">Location permission was denied permanently. Please enable location access in app settings.</string>
+    <string name="map_open_settings_button">Open Settings</string>
+    <string name="map_location_disabled_title">Location services are turned off</string>
+    <string name="map_location_disabled_message">Turn on device location to see your position on the map.</string>
+    <string name="map_turn_on_location_button">Turn on Location</string>
+    <string name="map_foreground_active">Foreground tracking active</string>
+    <string name="map_precision_precise">Precise</string>
+    <string name="map_precision_approximate">Approximate</string>
+    <string name="map_accuracy_format">±%1$d m</string>
+    <string name="map_coordinates_format">%1$.6f, %2$.6f</string>
+</resources>
