@@ -2,39 +2,8 @@
     <string name="app_name">Shine</string>
 
     <string name="error_no_internet">No internet connection</string>
-    <string name="error_server">Something went wrong on the server</string>
-    <string name="error_unknown">Something went wrong</string>
-    <string name="channel_created_success">Channel \"%1$s\" created successfully</string>
-    <string name="channel_create_failed">Failed to create channel</string>
-    <string name="channel_error_dialog_title">Failed to create channel</string>
-    <string name="channel_error_dialog_default_message">An error occurred while creating channel \"#%1$s\". Would you like to retry or delete it?</string>
-    <string name="action_retry">Retry</string>
-    <string name="action_delete">Delete</string>
-
-    <!-- Deep link hosts -->
-    <string name="app_deep_link_host_bare" translatable="false">employer.dev.hodfords.uk</string>
-    <string name="app_deep_link_host_wildcard" translatable="false">*.employer.dev.hodfords.uk</string>
-
-    <string name="camera_permission_title">Camera access required</string>
-    <string name="camera_permission_description">Please allow camera access in Settings to take photos and videos.</string>
-    <string name="camera_permission_settings">Open Settings</string>
-    <string name="camera_mode_photo">PHOTO</string>
-    <string name="camera_mode_video">VIDEO</string>
-    <string name="camera_retake">Retake</string>
-    <string name="camera_use">Use</string>
-    <string name="camera_use_photo">Use Photo</string>
-    <string name="camera_use_video">Use Video</string>
-
-    <!-- Glance Widget -->
-    <string name="widget_channels_title">Shine Channels</string>
-    <string name="widget_channels_description">Display recent Shine channels</string>
-    <string name="widget_welcome_shine">Welcome Shine</string>
-    <string name="widget_tap_to_sign_in">Tap to sign in</string>
-    <string name="widget_no_channels">No channels yet</string>
-    <string name="widget_refresh">Refresh</string>
 
     <!-- App Shortcuts -->
     <string name="shortcut_profile_short">Trang cá nhân</string>
     <string name="shortcut_profile_long">Xem trang cá nhân</string>
-    <string name="shortcut_recent_channel_long">Mở kênh %1$s</string>
 </resources>

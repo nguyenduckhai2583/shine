@@ -22,9 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,41 +38,18 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.shine.R
 import com.example.shine.core.model.AuthState
-import com.example.shine.feature.alarm.AlarmRoute
-import com.example.shine.feature.alarm.AlarmViewModel
-import com.example.shine.feature.auth.SignInRoute
-import com.example.shine.feature.auth.SignInViewModel
-import com.example.shine.feature.camera.CameraRoute
-import com.example.shine.feature.camera.CameraViewModel
-import com.example.shine.feature.camera.CaptureMediaPreviewRoute
-import com.example.shine.feature.channel.ChannelDetailRoute
-import com.example.shine.feature.channel.ChannelDetailViewModel
-import com.example.shine.feature.channel.ChannelsRoute
-import com.example.shine.feature.conversationsettings.ConversationSettingsRoute
-import com.example.shine.feature.conversationsettings.ConversationSettingsViewModel
-import com.example.shine.feature.conversationsettings.ConversationType
-import com.example.shine.feature.dm.DirectMessageDetailRoute
-import com.example.shine.feature.dm.DirectMessageDetailViewModel
-import com.example.shine.feature.dm.DmsRoute
-import com.example.shine.feature.home.HomeRoute
-import com.example.shine.feature.home.HomeViewModel
-import com.example.shine.feature.home.components.HomeDetailPlaceholder
-import com.example.shine.feature.map.MapRoute
-import com.example.shine.feature.map.MapViewModel
-import com.example.shine.feature.planix.PlanixDetailPlaceholder
-import com.example.shine.feature.planix.PlanixDetailRoute
-import com.example.shine.feature.planix.PlanixDetailViewModel
-import com.example.shine.feature.planix.PlanixListRoute
-import com.example.shine.feature.planix.PlanixListViewModel
-import com.example.shine.feature.profile.ProfileRoute
-import com.example.shine.feature.profile.ProfileViewModel
-import com.example.shine.feature.workspace.WorkspaceListRoute
-import com.example.shine.feature.workspace.WorkspaceListViewModel
+import com.example.shine.core.navigation.AuthenticatedNavKey
+import com.example.shine.core.navigation.EntryProviderInstaller
+import com.example.shine.core.navigation.SelectWorkspaceNavKey
+import com.example.shine.core.navigation.UnauthenticatedNavKey
+import com.example.shine.core.navigation.rememberAppNavigator
+import com.example.shine.feature.auth.api.SignInNavKey
+import com.example.shine.feature.home.api.HomeNavKey
+import com.example.shine.feature.workspace.api.WorkspaceListNavKey
 
 @Composable
 fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
@@ -89,6 +63,7 @@ fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
                 authState = authState,
                 deepLinkBackStack = deepLinkBackStack,
                 onDeepLinkConsumed = viewModel::onDeepLinkConsumed,
+                entryProviderInstallers = viewModel.entryProviderInstallers,
             )
         }
 
@@ -136,6 +111,7 @@ private fun ShineNavDisplay(
     authState: AuthState,
     deepLinkBackStack: List<NavKey>?,
     onDeepLinkConsumed: () -> Unit,
+    entryProviderInstallers: Set<EntryProviderInstaller>,
 ) {
     val initialKeys = remember {
         deepLinkBackStack?.filter { key ->
@@ -147,10 +123,10 @@ private fun ShineNavDisplay(
             }
         }?.takeIf { it.isNotEmpty() } ?: listOf(
             when (authState) {
-                AuthState.Authenticated -> Home
-                AuthState.SelectWorkspace -> WorkspaceList
-                else -> SignIn
-            }
+                AuthState.Authenticated -> HomeNavKey
+                AuthState.SelectWorkspace -> WorkspaceListNavKey
+                else -> SignInNavKey
+            },
         )
     }
     val backStack = rememberNavBackStack(*initialKeys.toTypedArray())
@@ -161,11 +137,11 @@ private fun ShineNavDisplay(
 
     LaunchedEffect(authState) {
         when (authState) {
-            AuthState.Unauthenticated -> navigator.resetTo(SignIn)
-            AuthState.SelectWorkspace -> navigator.resetTo(WorkspaceList)
+            AuthState.Unauthenticated -> navigator.resetTo(SignInNavKey)
+            AuthState.SelectWorkspace -> navigator.resetTo(WorkspaceListNavKey)
             AuthState.Authenticated -> {
                 if (navigator.currentKey !is AuthenticatedNavKey) {
-                    navigator.resetTo(Home)
+                    navigator.resetTo(HomeNavKey)
                 }
             }
             AuthState.Initializing -> Unit
@@ -180,16 +156,6 @@ private fun ShineNavDisplay(
     }
 
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
-    val isTwoPane =
-        calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
-    val detailOnBack: (() -> Unit)? = if (isTwoPane) null else { { navigator.pop() } }
-
-    val selectedChannelId =
-        (navigator.backStack.lastOrNull { it is ChannelDetail } as? ChannelDetail)?.channelId
-    val selectedDmId =
-        (navigator.backStack.lastOrNull { it is DirectMessageDetail } as? DirectMessageDetail)?.dmId
-    val selectedProjectId =
-        (navigator.backStack.lastOrNull { it is PlanixDetail } as? PlanixDetail)?.projectId
 
     NavDisplay(
         backStack = navigator.backStack,
@@ -201,195 +167,8 @@ private fun ShineNavDisplay(
             rememberResultEventBusNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            entry<SignIn> {
-                val viewModel = hiltViewModel<SignInViewModel>()
-                SignInRoute(viewModel = viewModel)
-            }
-            entry<WorkspaceList> {
-                val viewModel = hiltViewModel<WorkspaceListViewModel>()
-                WorkspaceListRoute(viewModel = viewModel)
-            }
-            entry<Home>(
-                metadata = ListDetailSceneStrategy.listPane(
-                    detailPlaceholder = {
-                        HomeDetailPlaceholder()
-                    },
-                ),
-            ) {
-                val viewModel = hiltViewModel<HomeViewModel>()
-                HomeRoute(
-                    viewModel = viewModel,
-                    channelsContent = {
-                        ChannelsRoute(
-                            selectedChannelId = selectedChannelId,
-                            onChannelClick = { channel ->
-                                navigator.popUntil(Home)
-                                navigator.navigate(ChannelDetail(channel.id))
-                            },
-                        )
-                    },
-                    dmsContent = {
-                        DmsRoute(
-                            selectedDmId = selectedDmId,
-                            onDmClick = { dm ->
-                                navigator.popUntil(Home)
-                                navigator.navigate(DirectMessageDetail(dm.id))
-                            },
-                        )
-                    },
-                    onPlanixClick = {
-                        navigator.popUntil(Home)
-                        navigator.navigate(PlanixList)
-                    },
-                    onProfileClick = {
-                        navigator.popUntil(Home)
-                        navigator.navigate(Profile)
-                    },
-                    onAlarmClick = {
-                        navigator.popUntil(Home)
-                        navigator.navigate(AlarmList)
-                    },
-                    onMapClick = {
-                        navigator.popUntil(Home)
-                        navigator.navigate(Map)
-                    },
-                    onTabSelected = {
-                        navigator.popUntil(Home)
-                    },
-                )
-            }
-            entry<ChannelDetail>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) { key ->
-                val viewModel =
-                    hiltViewModel<ChannelDetailViewModel, ChannelDetailViewModel.Factory>(
-                        creationCallback = { factory -> factory.create(key.channelId) },
-                    )
-                ChannelDetailRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                    onNavigateToSettings = {
-                        navigator.navigate(ConversationSettings(key.channelId, ConversationType.CHANNEL))
-                    },
-                )
-            }
-            entry<DirectMessageDetail>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) { key ->
-                val viewModel =
-                    hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
-                        creationCallback = { factory -> factory.create(key.dmId) },
-                    )
-                DirectMessageDetailRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                    onNavigateToSettings = {
-                        navigator.navigate(ConversationSettings(key.dmId, ConversationType.DM))
-                    },
-                )
-            }
-            entry<ConversationSettings>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) { key ->
-                val viewModel =
-                    hiltViewModel<ConversationSettingsViewModel, ConversationSettingsViewModel.Factory>(
-                        creationCallback = { factory ->
-                            factory.create(
-                                key.conversationId,
-                                key.type
-                            )
-                        },
-                    )
-                ConversationSettingsRoute(
-                    viewModel = viewModel,
-                    onBack = { navigator.pop() },
-                )
-            }
-            entry<PlanixList>(
-                metadata = ListDetailSceneStrategy.listPane(
-                    detailPlaceholder = { PlanixDetailPlaceholder() },
-                ),
-            ) {
-                val viewModel = hiltViewModel<PlanixListViewModel>()
-                PlanixListRoute(
-                    viewModel = viewModel,
-                    selectedProjectId = selectedProjectId,
-                    onBack = { navigator.popUntil(Home) },
-                    onProjectClick = { project ->
-                        navigator.popUntil(PlanixList)
-                        navigator.navigate(PlanixDetail(project.id))
-                    },
-                )
-            }
-            entry<PlanixDetail>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) { key ->
-                val viewModel = hiltViewModel<PlanixDetailViewModel, PlanixDetailViewModel.Factory>(
-                    creationCallback = { factory -> factory.create(key.projectId) },
-                )
-                PlanixDetailRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                )
-            }
-            entry<Profile>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) {
-                val viewModel = hiltViewModel<ProfileViewModel>()
-                ProfileRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                    onOpenCamera = {
-                        navigator.navigate(CameraCapture(resultKey = "profile_avatar"))
-                    },
-                )
-            }
-            entry<AlarmList>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) {
-                val viewModel = hiltViewModel<AlarmViewModel>()
-                AlarmRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                )
-            }
-            entry<Map>(
-                metadata = ListDetailSceneStrategy.detailPane(),
-            ) {
-                val viewModel = hiltViewModel<MapViewModel>()
-                MapRoute(
-                    viewModel = viewModel,
-                    onBack = detailOnBack,
-                )
-            }
-            entry<CameraCapture> { key ->
-                val viewModel = hiltViewModel<CameraViewModel>()
-                CameraRoute(
-                    viewModel = viewModel,
-                    allowedModes = key.modes.toSet(),
-                    onMediaCaptured = { media ->
-                        navigator.navigate(
-                            CaptureMediaPreview(
-                                media = media,
-                                resultKey = key.resultKey,
-                            )
-                        )
-                    },
-                    onClose = { navigator.pop() },
-                )
-            }
-            entry<CaptureMediaPreview> { key ->
-                val resultBus = LocalResultEventBus.current
-                CaptureMediaPreviewRoute(
-                    media = key.media,
-                    onRetake = { navigator.pop() },
-                    onConfirm = { confirmedMedia ->
-                        if (key.resultKey.isNotBlank()) {
-                            resultBus.sendResult(key.resultKey, confirmedMedia.uri)
-                        }
-                        navigator.removeAll { it is CaptureMediaPreview || it is CameraCapture }
-                    },
-                )
+            entryProviderInstallers.forEach { installer ->
+                installer.install(this, navigator)
             }
         },
     )

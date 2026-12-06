@@ -45,23 +45,35 @@ Shine/
 │   ├── network/                   # Retrofit APIs, DTOs & Mappers, OkHttp Interceptors, Socket.IO engine, NetworkModule
 │   ├── data/                      # Repository (interfaces & impls), Paging (PlanixRemoteMediator), Sync (Worker & Scheduler), DataModule
 │   ├── domain/                    # Use Cases (SignOutUseCase), Domain Interactors & Coordinators, DomainModule
-│   └── designsystem/              # Design system, Theme, Components, Icons
-├── feature/
-│   ├── auth/                      # Authentication (SignIn)
-│   ├── camera/                    # Camera capture & Media preview
-│   ├── channel/                   # Channels list, creation & details
-│   ├── dm/                        # Direct messages list & details
-│   ├── home/                      # Dashboard container, drawer, settings
-│   ├── planix/                    # Planix / Project management
-│   ├── profile/                   # User profile & avatar update
-│   └── workspace/                 # Workspace selection & management
+│   ├── designsystem/              # Design system, Theme, Components, Icons
+│   ├── navigation/                # Navigation 3 core (NavKeyMarkers, AppNavigator, EntryProviderInstaller, DeepLinkConfig, AppDeepLinkMatcher, AppDeepLinkHandler)
+│   ├── shortcut/                  # Dynamic App Shortcuts (AppShortcutManager, ShortcutTrampolineActivity, ShortcutModule)
+│   ├── widget/                    # Glance AppWidget (ChannelsGlanceWidget, ChannelsWidgetSyncManager, ChannelsWidgetRefreshWorker)
+│   ├── alarm/                     # AlarmManager scheduler, notifications & ringing engine
+│   ├── location/                  # FusedLocation / GPS tracking
+│   ├── payment/                   # Google Play Billing wrapper
+│   └── testing/                   # Shared test fakes, rules (MainDispatcherRule, MockUriRule) & fixtures
+├── feature/                       # Mỗi feature tách thành :api (NavKeys, DeepLink contracts) & :impl (UI, ViewModel, NavigationModule)
+│   ├── alarm/{api,impl}           # Alarm list & configuration
+│   ├── auth/{api,impl}            # Authentication (SignIn)
+│   ├── camera/{api,impl}          # Camera capture & Media preview
+│   ├── channel/{api,impl}         # Channels list, creation & details
+│   ├── conversation-settings/{api,impl} # Channel & DM settings
+│   ├── dm/{api,impl}              # Direct messages list & details
+│   ├── home/{api,impl}            # Dashboard container, drawer, settings & HomeTabContentProvider map
+│   ├── map/{api,impl}             # Map & location view
+│   ├── payment/{api,impl}         # Subscription / payment flow
+│   ├── planix/{api,impl}          # Planix / Project management
+│   ├── profile/{api,impl}         # User profile & avatar update
+│   └── workspace/{api,impl}       # Workspace selection & management
 └── app/
     ├── src/main/java/com/example/shine/
     │   ├── ShineApplication.kt    # Application class, @HiltAndroidApp
     │   ├── MainActivity.kt        # Single Activity, Compose & Deep Links
-    │   ├── core/                  # App-level di (ShortcutModule, WidgetSyncListenerModule) & shortcuts
-    │   ├── ui/                    # Root navigation & app scaffold
-    │   └── widget/                # Glance AppWidget & sync managers
+    │   ├── core/di/               # AppNavigationModule (provides DeepLinkConfig from BuildConfig)
+    │   └── ui/navigation/         # Thin composition root (ShineApp, AppViewModel)
+    ├── src/dev/res/xml/           # Flavor-specific shortcuts.xml (com.example.shine.dev)
+    └── src/prod/res/xml/          # Flavor-specific shortcuts.xml (com.example.shine)
 ```
 
 ---
@@ -75,31 +87,33 @@ Shine/
   - Mọi sự kiện từ người dùng (User Actions) gửi tới ViewModel thông qua các public method.
   - Sử dụng Stateless Composable cho UI rendering và Stateful Composable (Route) để liên kết ViewModel.
 
-### 4.2. Quản lý Điều hướng (Jetpack Navigation 3)
+### 4.2. Quản lý Điều hướng (Jetpack Navigation 3 — Now in Android `:api`/`:impl` Pattern)
 > [!IMPORTANT]
-> Dự án sử dụng **Jetpack Navigation 3** (không dùng NavHostController / Navigation 2 XML / chuỗi String route cũ).
+> Dự án sử dụng **Jetpack Navigation 3** (không dùng NavHostController / Navigation 2 XML / chuỗi String route cũ), tách mỗi feature thành `:feature:<name>:api` (`shine.android.feature.api`) và `:feature:<name>:impl` (`shine.android.feature.impl`).
 
-- **Khai báo NavKey:** Đặt trong `ui/navigation/NavKeys.kt` của module `:app`, kế thừa `androidx.navigation3.runtime.NavKey` và có annotation `@Serializable`.
+- **Khai báo NavKey & Contracts (`:feature:<name>:api`):** Mỗi feature khai báo `NavKey` kế thừa marker interface từ `:core:navigation` (`UnauthenticatedNavKey`, `SelectWorkspaceNavKey`, `AuthenticatedNavKey`) cùng annotation `@Serializable`, và các deep link URI builder/pattern (ví dụ `ChannelDeepLinks`, `DmDeepLinks`).
   ```kotlin
   @Serializable
-  data object Home : NavKey
+  data object HomeNavKey : AuthenticatedNavKey
 
   @Serializable
-  data class ChannelDetail(val channelId: String) : NavKey
+  data class ChannelDetailNavKey(val channelId: String) : AuthenticatedNavKey
   ```
-- **Quản lý BackStack:** Sử dụng `rememberNavBackStack(...)`, `NavDisplay(...)`, phối hợp với decorators:
-  - `rememberSaveableStateHolderNavEntryDecorator()`
-  - `rememberViewModelStoreNavEntryDecorator()`
-  - `rememberResultEventBusNavEntryDecorator()`
-- **Quản lý luồng xác thực và Khởi tạo ViewModel:** Trong `ShineApp.kt`, ứng dụng sử dụng một `NavDisplay` duy nhất kết hợp `LaunchedEffect(authState)` để tự động điều hướng và làm sạch `backStack` giữa các trạng thái `Unauthenticated` (SignIn), `SelectWorkspace`, và `Authenticated` (Home). Tầng `:app` đóng vai trò **Orchestrator** duy nhất:
-  - Giữ toàn bộ `entryProvider { ... }`.
-  - Khởi tạo `hiltViewModel()` trực tiếp ngay tại từng `entry<Key> { ... }` rồi truyền vào `Route(viewModel = viewModel, ...)`. Điều này bảo đảm ViewModel được gắn chính xác vào vòng đời của từng `NavEntry` và giải phóng tự động khi entry được pop khỏi backstack.
-  - Các feature module hoàn toàn tinh gọn: chỉ cung cấp `Stateless Screen` và `Stateful Route(viewModel)`, không phải bọc thêm các entry provider hay phụ thuộc vào logic điều hướng của app.
-- **Kiến trúc DeepLink (Chuẩn AndroidX Navigation 3):**
-  - Sử dụng `UriDeepLinkMatcher` / `AppDeepLinkMatcher` và `BackStackMatcher<*, NavKey>`.
-  - Đăng ký matcher độc lập qua Dagger Hilt Multibindings `@IntoSet` trong `DeepLinkModule`.
-  - Tự động dựng synthetic back stack với `.withBackStack { matchResult -> listOf(Home, matchResult.key) }`.
-  - Điều phối tập trung qua `AppDeepLinkHandler` (hỗ trợ cả Web URL lẫn App Shortcuts via Intent Extras).
+- **Quản lý BackStack & Composition Root (`:app`):**
+  - `ShineApp.kt` sử dụng một `NavDisplay` duy nhất với `rememberNavBackStack(...)`, `rememberAppNavigator(...)`, và decorators:
+    - `rememberSaveableStateHolderNavEntryDecorator()`
+    - `rememberViewModelStoreNavEntryDecorator()`
+    - `rememberResultEventBusNavEntryDecorator()`
+  - `AppViewModel` inject `Set<@JvmSuppressWildcards EntryProviderInstaller>` do các module `:feature:*:impl` đóng góp qua Hilt `@IntoSet`; `ShineApp` chỉ cần gọi `entryProviderInstallers.forEach { it.install(this, navigator) }` và điều phối Auth Guard bằng `LaunchedEffect(authState)`.
+- **Đóng gói điều hướng trong từng Feature (`:feature:<name>:impl`):**
+  - Mỗi feature `:impl` cung cấp `<Feature>NavigationModule` (`@Module @InstallIn(SingletonComponent::class)`) đóng góp:
+    - `@Provides @IntoSet fun provide*Entry(): EntryProviderInstaller` — tự đăng ký `entry<*NavKey>` và khởi tạo `hiltViewModel()` gắn đúng vòng đời `NavEntry`.
+    - (Nếu có tab trong Home) `@Provides @IntoMap @HomeTabKey(HomeTab.*) fun provide*TabContent(): HomeTabContentProvider` để `:feature:home:impl` render tab mà không phụ thuộc trực tiếp vào feature khác.
+  - Các feature chỉ được phụ thuộc vào `:feature:<other>:api` của nhau, **tuyệt đối không** phụ thuộc chéo vào `:feature:<other>:impl`.
+- **Kiến trúc DeepLink (Phi tập trung theo từng Feature):**
+  - `:app` chỉ cung cấp `DeepLinkConfig(BuildConfig.DEEP_LINK_HOST)` trong `AppNavigationModule` và khai báo `<intent-filter>` trong `AndroidManifest.xml`.
+  - Mỗi feature `:impl` tự đăng ký `BackStackMatcher<*, NavKey>` của mình qua Hilt `@IntoSet` (dùng `AppDeepLinkMatcher` / `UriDeepLinkMatcher` / custom `DeepLinkMatcher` với `.withBackStack { listOf<NavKey>(HomeNavKey, it.key) }`).
+  - `AppDeepLinkHandler` trong `:core:navigation` nhận `Set<@JvmSuppressWildcards BackStackMatcher<*, NavKey>>` qua Hilt và khớp cả Web URL, internal URI (`shine://alarms`, `shine://home`), lẫn App Shortcuts via Intent Extras.
   - `AppNavigator.setBackStack(...)` phối hợp với `AuthState.Authenticated` để đảm bảo Auth Guard trước khi hiển thị màn hình đích.
 
 ### 4.3. Quản lý Phiên (Session) & Xác thực

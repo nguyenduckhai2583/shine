@@ -22,21 +22,26 @@ import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Workspace
+import com.example.shine.core.navigation.AppNavigator
 import com.example.shine.feature.channel.ChannelDetailScreen
 import com.example.shine.feature.channel.ChannelDetailUiState
-import com.example.shine.feature.channel.ChannelsContent
 import com.example.shine.feature.channel.ChannelUiState
+import com.example.shine.feature.channel.ChannelsContent
+import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.dm.DirectMessageDetailScreen
 import com.example.shine.feature.dm.DirectMessageDetailUiState
 import com.example.shine.feature.dm.DmsContent
 import com.example.shine.feature.dm.DmsUiState
+import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
 import com.example.shine.feature.home.HomeScreen
 import com.example.shine.feature.home.HomeTab
 import com.example.shine.feature.home.HomeUiState
+import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.home.components.HomeDetailPlaceholder
 import com.example.shine.feature.profile.ProfileScreen
 import com.example.shine.feature.profile.ProfileUiState
 import com.example.shine.feature.profile.UploadState
+import com.example.shine.feature.profile.api.ProfileNavKey
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -103,8 +108,10 @@ fun MockListDetailNavDisplay(
     val isTwoPane = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
     val detailOnBack: (() -> Unit)? = if (isTwoPane) null else { { navigator.pop() } }
 
-    val selectedChannelId = (navigator.backStack.lastOrNull { it is ChannelDetail } as? ChannelDetail)?.channelId
-    val selectedDmId = (navigator.backStack.lastOrNull { it is DirectMessageDetail } as? DirectMessageDetail)?.dmId
+    val selectedChannelId =
+        (navigator.backStack.lastOrNull { it is ChannelDetailNavKey } as? ChannelDetailNavKey)?.channelId
+    val selectedDmId =
+        (navigator.backStack.lastOrNull { it is DirectMessageDetailNavKey } as? DirectMessageDetailNavKey)?.dmId
 
     NavDisplay(
         backStack = navigator.backStack,
@@ -112,7 +119,7 @@ fun MockListDetailNavDisplay(
         sceneStrategies = listOf(listDetailStrategy),
         modifier = modifier.fillMaxSize(),
         entryProvider = entryProvider {
-            entry<Home>(
+            entry<HomeNavKey>(
                 metadata = ListDetailSceneStrategy.listPane(
                     detailPlaceholder = { HomeDetailPlaceholder() },
                 ),
@@ -129,13 +136,13 @@ fun MockListDetailNavDisplay(
                     onSelectTab = { tab ->
                         if (selectedTab != tab) {
                             selectedTab = tab
-                            navigator.popUntil(Home)
+                            navigator.popUntil(HomeNavKey)
                         }
                     },
                     onPlanixClick = {},
                     onProfileClick = {
-                        navigator.popUntil(Home)
-                        navigator.navigate(Profile)
+                        navigator.popUntil(HomeNavKey)
+                        navigator.navigate(ProfileNavKey)
                     },
                     onSignOut = {},
                     onSelectWorkspace = {},
@@ -144,8 +151,8 @@ fun MockListDetailNavDisplay(
                             uiState = ChannelUiState(channels = mockChannels),
                             selectedChannelId = selectedChannelId,
                             onChannelClick = { channel ->
-                                navigator.popUntil(Home)
-                                navigator.navigate(ChannelDetail(channel.id))
+                                navigator.popUntil(HomeNavKey)
+                                navigator.navigate(ChannelDetailNavKey(channel.id))
                             },
                             onRefresh = {},
                         )
@@ -155,15 +162,15 @@ fun MockListDetailNavDisplay(
                             uiState = DmsUiState(dms = mockDms),
                             selectedDmId = selectedDmId,
                             onDmClick = { dm ->
-                                navigator.popUntil(Home)
-                                navigator.navigate(DirectMessageDetail(dm.id))
+                                navigator.popUntil(HomeNavKey)
+                                navigator.navigate(DirectMessageDetailNavKey(dm.id))
                             },
                             onRefresh = {},
                         )
                     },
                 )
             }
-            entry<ChannelDetail>(
+            entry<ChannelDetailNavKey>(
                 metadata = ListDetailSceneStrategy.detailPane(),
             ) { key ->
                 val selectedChannel = mockChannels.find { it.id == key.channelId }
@@ -182,7 +189,7 @@ fun MockListDetailNavDisplay(
                     onBack = detailOnBack,
                 )
             }
-            entry<DirectMessageDetail>(
+            entry<DirectMessageDetailNavKey>(
                 metadata = ListDetailSceneStrategy.detailPane(),
             ) { key ->
                 val selectedDm = mockDms.find { it.id == key.dmId }
@@ -199,7 +206,7 @@ fun MockListDetailNavDisplay(
                     onBack = detailOnBack,
                 )
             }
-            entry<Profile>(
+            entry<ProfileNavKey>(
                 metadata = ListDetailSceneStrategy.detailPane(),
             ) {
                 ProfileScreen(
@@ -225,7 +232,7 @@ fun MockListDetailNavDisplay(
 @Composable
 private fun ListDetailInitialPreview() {
     ShineTheme(dynamicColor = false) {
-        MockListDetailNavDisplay(initialKeys = listOf(Home))
+        MockListDetailNavDisplay(initialKeys = listOf(HomeNavKey))
     }
 }
 
@@ -238,7 +245,7 @@ private fun ListDetailInitialPreview() {
 @Composable
 private fun ListDetailSelectedPreview() {
     ShineTheme(dynamicColor = false) {
-        MockListDetailNavDisplay(initialKeys = listOf(Home, ChannelDetail("1")))
+        MockListDetailNavDisplay(initialKeys = listOf(HomeNavKey, ChannelDetailNavKey("1")))
     }
 }
 
@@ -251,7 +258,7 @@ private fun ListDetailSelectedPreview() {
 @Composable
 private fun ListDetailDmInitialPreview() {
     ShineTheme(dynamicColor = false) {
-        MockListDetailNavDisplay(initialKeys = listOf(Home), initialTab = HomeTab.Dms)
+        MockListDetailNavDisplay(initialKeys = listOf(HomeNavKey), initialTab = HomeTab.Dms)
     }
 }
 
@@ -265,7 +272,7 @@ private fun ListDetailDmInitialPreview() {
 private fun ListDetailDmSelectedPreview() {
     ShineTheme(dynamicColor = false) {
         MockListDetailNavDisplay(
-            initialKeys = listOf(Home, DirectMessageDetail("1")),
+            initialKeys = listOf(HomeNavKey, DirectMessageDetailNavKey("1")),
             initialTab = HomeTab.Dms,
         )
     }
@@ -281,7 +288,7 @@ private fun ListDetailDmSelectedPreview() {
 private fun ListDetailProfileSelectedPreview() {
     ShineTheme(dynamicColor = false) {
         MockListDetailNavDisplay(
-            initialKeys = listOf(Home, Profile),
+            initialKeys = listOf(HomeNavKey, ProfileNavKey),
             initialTab = HomeTab.Settings,
         )
     }

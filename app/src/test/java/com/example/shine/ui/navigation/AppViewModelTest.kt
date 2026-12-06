@@ -11,10 +11,13 @@ import com.example.shine.core.datastore.testSessionLocalDataSource
 import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Session
+import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import com.example.shine.ui.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.feature.channel.api.ChannelDetailNavKey
+import com.example.shine.feature.home.api.HomeNavKey
+import com.example.shine.feature.profile.api.ProfileNavKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -28,8 +31,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 
 class AppViewModelTest {
 
@@ -57,11 +60,19 @@ class AppViewModelTest {
         sessionScope.cancel()
     }
 
+    private fun createViewModel() = AppViewModel(
+        sessionManager = sessionManager,
+        sessionPreloader = sessionPreloader,
+        deepLinkHandler = deepLinkHandler,
+        networkMonitor = networkMonitor,
+        entryProviderInstallers = emptySet(),
+    )
+
     @Test
     fun activeSession_fetchesUserProfileAndChatUsersOnLaunch() = runTest {
         sessionLocal.save(testSession(token = "jwt-token", workspaceId = "workspace-1"))
 
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.Authenticated, awaitItem())
@@ -73,7 +84,7 @@ class AppViewModelTest {
 
     @Test
     fun unauthenticated_doesNotFetchUserProfileOrChatUsers() = runTest {
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.Unauthenticated, awaitItem())
@@ -88,7 +99,7 @@ class AppViewModelTest {
         userRepository.nextError = RuntimeException("Network error")
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
 
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.Authenticated, awaitItem())
@@ -100,7 +111,7 @@ class AppViewModelTest {
 
     @Test
     fun firstTimeSignIn_fetchesUserProfileAndChatUsers() = runTest {
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.Unauthenticated, awaitItem())
@@ -121,7 +132,7 @@ class AppViewModelTest {
     fun selectWorkspace_fetchesUserProfileAndChatUsersWhenWorkspaceSelected() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = null))
 
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.SelectWorkspace, awaitItem())
@@ -142,7 +153,7 @@ class AppViewModelTest {
     fun selectWorkspace_doesNotResetSessionPreloader_butLogoutDoes() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
 
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.authState.test {
             assertEquals(AuthState.Authenticated, awaitItem())
@@ -171,19 +182,19 @@ class AppViewModelTest {
     @Test
     fun handleIntent_profileShortcut_setsDeepLinkBackStack() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(Home, Profile))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ProfileNavKey))
 
         viewModel.handleIntent(intent)
 
-        assertEquals(listOf(Home, Profile), viewModel.deepLinkBackStack.value)
+        assertEquals(listOf(HomeNavKey, ProfileNavKey), viewModel.deepLinkBackStack.value)
     }
 
     @Test
     fun handleIntent_nullIntent_doesNotSetDeepLinkBackStack() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
 
         viewModel.handleIntent(null)
 
@@ -193,7 +204,7 @@ class AppViewModelTest {
     @Test
     fun handleIntent_unhandledIntent_doesNotSetDeepLinkBackStack() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
         `when`(deepLinkHandler.handleIntent(intent)).thenReturn(null)
 
@@ -205,27 +216,27 @@ class AppViewModelTest {
     @Test
     fun handleIntent_webUriChannel_setsChannelDetailBackStack() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
         val uri = mock(Uri::class.java)
         val intent = mock(Intent::class.java).apply {
             `when`(data).thenReturn(uri)
         }
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(Home, ChannelDetail("c1")))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ChannelDetailNavKey("c1")))
 
         viewModel.handleIntent(intent)
 
-        assertEquals(listOf(Home, ChannelDetail("c1")), viewModel.deepLinkBackStack.value)
+        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("c1")), viewModel.deepLinkBackStack.value)
     }
 
     @Test
     fun onDeepLinkConsumed_clearsDeepLinkBackStack() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(Home, ChannelDetail("general")))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ChannelDetailNavKey("general")))
 
         viewModel.handleIntent(intent)
-        assertEquals(listOf(Home, ChannelDetail("general")), viewModel.deepLinkBackStack.value)
+        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("general")), viewModel.deepLinkBackStack.value)
 
         viewModel.onDeepLinkConsumed()
         assertNull(viewModel.deepLinkBackStack.value)
@@ -233,7 +244,7 @@ class AppViewModelTest {
 
     @Test
     fun isOffline_tracksNetworkStatus() = runTest {
-        val viewModel = AppViewModel(sessionManager, sessionPreloader, deepLinkHandler, networkMonitor)
+        val viewModel = createViewModel()
         viewModel.isOffline.test {
             assertFalse(awaitItem())
 

@@ -44,5 +44,13 @@ gradlePlugin {
             id = "shine.android.test"
             implementationClass = "AndroidTestConventionPlugin"
         }
+        register("androidFeatureApi") {
+            id = "shine.android.feature.api"
+            implementationClass = "AndroidFeatureApiConventionPlugin"
+        }
+        register("androidFeatureImpl") {
+            id = "shine.android.feature.impl"
+            implementationClass = "AndroidFeatureImplConventionPlugin"
+        }
     }
 }

@@ -8,7 +8,8 @@ import com.example.shine.core.common.network.NetworkMonitor
 import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.data.session.SessionPreloader
 import com.example.shine.core.model.AuthState
-import com.example.shine.ui.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.EntryProviderInstaller
+import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +26,7 @@ class AppViewModel @Inject constructor(
     private val sessionPreloader: SessionPreloader,
     private val deepLinkHandler: AppDeepLinkHandler,
     networkMonitor: NetworkMonitor,
+    val entryProviderInstallers: Set<@JvmSuppressWildcards EntryProviderInstaller>,
 ) : BaseViewModel() {
 
     val authState: StateFlow<AuthState> = sessionManager.authState

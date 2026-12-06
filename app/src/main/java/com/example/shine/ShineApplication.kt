@@ -11,7 +11,7 @@ import com.example.shine.core.data.session.SessionCleaner
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.network.TokenRefreshScheduler
 import com.example.shine.core.network.socket.SocketLifecycleManager
-import com.example.shine.widget.ChannelsWidgetSyncManager
+import com.example.shine.core.widget.ChannelsWidgetSyncManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

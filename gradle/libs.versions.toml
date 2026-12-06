@@ -116,3 +116,5 @@ shine-android-application-compose = { id = "shine.android.application.compose" }
 shine-hilt = { id = "shine.hilt" }
 shine-jvm-library = { id = "shine.jvm.library" }
 shine-android-test = { id = "shine.android.test" }
+shine-android-feature-api = { id = "shine.android.feature.api" }
+shine-android-feature-impl = { id = "shine.android.feature.impl" }

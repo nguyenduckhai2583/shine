@@ -11,10 +11,12 @@ dependencies {
     api(projects.core.data)
     api(projects.core.location)
     api(projects.core.model)
+    api(projects.core.shortcut)
     api(testFixtures(projects.core.datastore))
 
     api(libs.androidx.paging.common)
     api(libs.junit)
     api(libs.kotlinx.coroutines.test)
     api(libs.turbine)
+    implementation(libs.mockito.core)
 }

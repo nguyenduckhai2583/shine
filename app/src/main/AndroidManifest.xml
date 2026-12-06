@@ -57,18 +57,19 @@
                     android:host="alarms" />
             </intent-filter>
 
+            <!-- Opened internally by :core:widget and :core:shortcut without referencing MainActivity. Not BROWSABLE. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="shine"
+                    android:host="home" />
+            </intent-filter>
+
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-
-        <activity
-            android:name=".ui.shortcut.ShortcutTrampolineActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:noHistory="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -90,18 +91,6 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
-
-        <receiver
-            android:name=".widget.ChannelsGlanceWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_channels_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/channels_widget_info" />
-        </receiver>
     </application>
 
 </manifest>
