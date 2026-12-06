@@ -202,16 +202,19 @@ class AppDeepLinkHandlerTest {
     }
 
     @Test
-    fun handleIntent_openAlarmsExtra_returnsSyntheticBackStack() {
-        val intent = mock(Intent::class.java)
-        val bundle = mock(Bundle::class.java)
-        `when`(bundle.getBoolean(AlarmConstants.EXTRA_OPEN_ALARMS, false)).thenReturn(true)
-        `when`(intent.extras).thenReturn(bundle)
+    fun handleIntent_openAlarmsUri_returnsSyntheticBackStack() {
+        val intent = createViewIntent(AlarmConstants.OPEN_ALARMS_URI)
 
         val backStack = handler.handleIntent(intent)
 
         assertNotNull(backStack)
         assertEquals(listOf(Home, AlarmList), backStack)
+    }
+
+    @Test
+    fun handleIntent_alarmDataUriUsedByRingingComponents_returnsNull() {
+        assertNull(handler.handleIntent(createViewIntent("shine://alarm/alarm-1")))
+        assertNull(handler.handleIntent(createViewIntent("${AlarmConstants.OPEN_ALARMS_URI}/alarm-1")))
     }
 
     @Test

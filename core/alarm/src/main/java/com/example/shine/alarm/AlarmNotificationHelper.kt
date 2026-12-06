@@ -6,8 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
-import com.example.shine.R
+import com.example.shine.core.alarm.R
 import com.example.shine.core.designsystem.util.TimeFormatter
+import com.example.shine.core.model.Alarm
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,48 +38,63 @@ class AlarmNotificationHelper @Inject constructor(
         notificationManager.createNotificationChannel(channel)
     }
 
-    fun buildRingingNotification(info: RingingAlarmInfo): Notification {
+    /**
+     * Notification used to call `startForeground()` right away, before the alarm has been
+     * loaded from the database. It only needs the id: the full-screen activity loads the
+     * alarm details by itself. This is the only notification carrying the full-screen intent.
+     */
+    fun buildInitialRingingNotification(alarmId: String): Notification =
+        baseRingingNotification(alarmId)
+            .setContentTitle(context.getString(R.string.alarm_default_label))
+            .setContentText(context.getString(R.string.alarm_ringing_subtitle))
+            .setFullScreenIntent(activityPendingIntent(alarmId), true)
+            .build()
+
+    /** Replaces the initial notification with the alarm's label and time. */
+    fun updateRingingNotification(alarm: Alarm) {
+        val notification = baseRingingNotification(alarm.id)
+            .setContentTitle(alarm.label.ifBlank { context.getString(R.string.alarm_default_label) })
+            .setContentText(TimeFormatter.formatClockTime(alarm.hour, alarm.minute))
+            .build()
+        notificationManager.notify(AlarmConstants.RINGING_NOTIFICATION_ID, notification)
+    }
+
+    private fun baseRingingNotification(alarmId: String): NotificationCompat.Builder {
         ensureNotificationChannel()
-
-        val displayTime = TimeFormatter.formatClockTime(info.hour, info.minute)
-        val displayTitle = info.label.ifBlank { context.getString(R.string.alarm_default_label) }
-
-        val fullScreenPendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            AlarmRingingActivity.createIntent(context, info),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
 
         val dismissPendingIntent = PendingIntent.getBroadcast(
             context,
             1,
-            AlarmReceiver.stopIntent(context, info.alarmId),
+            AlarmReceiver.stopIntent(context, alarmId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         val snoozePendingIntent = PendingIntent.getBroadcast(
             context,
             2,
-            AlarmReceiver.snoozeIntent(context, info.alarmId),
+            AlarmReceiver.snoozeIntent(context, alarmId),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
         return NotificationCompat.Builder(context, AlarmConstants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_alarm_notification)
-            .setContentTitle(displayTitle)
-            .setContentText(displayTime)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
-            .setContentIntent(fullScreenPendingIntent)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(activityPendingIntent(alarmId))
             .addAction(0, context.getString(R.string.alarm_action_snooze), snoozePendingIntent)
             .addAction(0, context.getString(R.string.alarm_action_dismiss), dismissPendingIntent)
-            .build()
     }
+
+    private fun activityPendingIntent(alarmId: String): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        AlarmRingingActivity.createIntent(context, alarmId),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     fun cancelRingingNotification() {
         notificationManager.cancel(AlarmConstants.RINGING_NOTIFICATION_ID)

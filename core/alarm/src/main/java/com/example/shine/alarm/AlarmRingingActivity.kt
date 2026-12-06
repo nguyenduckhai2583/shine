@@ -1,13 +1,16 @@
 package com.example.shine.alarm
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -36,10 +39,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -48,48 +49,59 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.shine.R
+import com.example.shine.core.alarm.R
 import com.example.shine.core.data.alarm.AlarmScheduler
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.designsystem.util.TimeFormatter
+import com.example.shine.core.model.Alarm
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class AlarmRingingActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var ringingStateHolder: AlarmRingingStateHolder
+    private val viewModel: AlarmRingingViewModel by viewModels()
 
-    private var fallbackInfo by mutableStateOf<RingingAlarmInfo?>(null)
+    // The service broadcasts this when it stops ringing (dismiss, snooze, auto-stop...).
+    private val ringingStoppedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            finishAndRemoveTask()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableLockScreenDisplay()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        fallbackInfo = intent.toRingingInfo()
+        ContextCompat.registerReceiver(
+            this,
+            ringingStoppedReceiver,
+            IntentFilter(AlarmConstants.ACTION_RINGING_STOPPED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        viewModel.loadAlarm(intent.alarmId())
 
         setContent {
             ShineTheme {
-                val activeInfo by ringingStateHolder.ringingAlarm.collectAsStateWithLifecycle()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-                SideEffect {
-                    if (activeInfo == null) {
+                LaunchedEffect(uiState.isAlarmMissing) {
+                    if (uiState.isAlarmMissing) {
                         finishAndRemoveTask()
                     }
                 }
 
-                val displayInfo = activeInfo ?: fallbackInfo ?: return@ShineTheme
+                val alarm = uiState.alarm ?: return@ShineTheme
                 AlarmRingingScreen(
-                    info = displayInfo,
+                    alarm = alarm,
                     onSnooze = {
-                        sendBroadcast(AlarmReceiver.snoozeIntent(this, displayInfo.alarmId))
+                        sendBroadcast(AlarmReceiver.snoozeIntent(this, alarm.id))
                         finishAndRemoveTask()
                     },
                     onDismiss = {
-                        sendBroadcast(AlarmReceiver.stopIntent(this, displayInfo.alarmId))
+                        sendBroadcast(AlarmReceiver.stopIntent(this, alarm.id))
                         finishAndRemoveTask()
                     },
                 )
@@ -100,7 +112,12 @@ class AlarmRingingActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        fallbackInfo = intent.toRingingInfo()
+        viewModel.loadAlarm(intent.alarmId())
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(ringingStoppedReceiver)
+        super.onDestroy()
     }
 
     private fun enableLockScreenDisplay() {
@@ -118,19 +135,22 @@ class AlarmRingingActivity : ComponentActivity() {
     }
 
     companion object {
-        fun createIntent(context: Context, info: RingingAlarmInfo): Intent =
+        fun createIntent(context: Context, alarmId: String): Intent =
             Intent(context, AlarmRingingActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_NO_USER_ACTION
-                data = AlarmConstants.alarmDataUri(info.alarmId)
-                putRingingInfo(info)
+                data = AlarmConstants.alarmDataUri(alarmId)
+                putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
+
+        private fun Intent.alarmId(): String =
+            getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
     }
 }
 
 @Composable
 private fun AlarmRingingScreen(
-    info: RingingAlarmInfo,
+    alarm: Alarm,
     onSnooze: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -146,11 +166,11 @@ private fun AlarmRingingScreen(
     )
 
     val formattedTime = TimeFormatter.formatClockTime(
-        hour = info.hour,
-        minute = info.minute,
+        hour = alarm.hour,
+        minute = alarm.minute,
         locale = LocalLocale.current.platformLocale,
     )
-    val displayLabel = info.label.ifBlank { stringResource(R.string.alarm_default_label) }
+    val displayLabel = alarm.label.ifBlank { stringResource(R.string.alarm_default_label) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),

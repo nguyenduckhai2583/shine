@@ -115,6 +115,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.payment)
     implementation(projects.core.location)
+    implementation(projects.core.alarm)
     implementation(projects.feature.auth)
     implementation(projects.feature.planix)
     implementation(projects.feature.workspace)

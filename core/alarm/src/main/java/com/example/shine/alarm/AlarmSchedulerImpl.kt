@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.example.shine.MainActivity
+import androidx.core.net.toUri
 import com.example.shine.core.data.alarm.AlarmScheduler
 import com.example.shine.core.data.alarm.AlarmTimeCalculator
 import com.example.shine.core.model.Alarm
@@ -61,12 +61,14 @@ class AlarmSchedulerImpl @Inject constructor(
 
     private fun scheduleAtMillis(triggerAtMillis: Long, pendingIntent: PendingIntent) {
         if (canScheduleExactAlarms()) {
+            // Opens the alarm list via the app's deep link handling; setPackage keeps the
+            // implicit intent from being resolved by any other application.
             val showIntent = PendingIntent.getActivity(
                 context,
                 0,
-                Intent(context, MainActivity::class.java).apply {
+                Intent(Intent.ACTION_VIEW, AlarmConstants.OPEN_ALARMS_URI.toUri()).apply {
+                    setPackage(context.packageName)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(AlarmConstants.EXTRA_OPEN_ALARMS, true)
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

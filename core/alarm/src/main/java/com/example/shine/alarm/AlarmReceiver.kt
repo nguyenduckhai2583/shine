@@ -22,9 +22,6 @@ class AlarmReceiver : BroadcastReceiver() {
     lateinit var alarmRepository: AlarmRepository
 
     @Inject
-    lateinit var ringingStateHolder: AlarmRingingStateHolder
-
-    @Inject
     lateinit var notificationHelper: AlarmNotificationHelper
 
     @Inject
@@ -38,48 +35,44 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             AlarmConstants.ACTION_ALARM_TRIGGERED ->
-                handleAlarmTriggered(context, intent, isSnooze = false)
+                startRinging(context, intent, isSnooze = false)
+
             AlarmConstants.ACTION_ALARM_SNOOZE_TRIGGERED ->
-                handleAlarmTriggered(context, intent, isSnooze = true)
+                startRinging(context, intent, isSnooze = true)
+
             AlarmConstants.ACTION_STOP_ALARM ->
                 handleStopAlarm(context)
+
             AlarmConstants.ACTION_SNOOZE_ALARM ->
                 handleSnoozeAlarm(context, intent)
         }
     }
 
-    private fun handleAlarmTriggered(context: Context, intent: Intent, isSnooze: Boolean) {
+    /**
+     * Only forwards the alarm id: the service loads the alarm and handles the trigger itself,
+     * so no database work happens inside this broadcast.
+     */
+    private fun startRinging(context: Context, intent: Intent, isSnooze: Boolean) {
         val alarmId = intent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
         if (alarmId.isBlank()) return
 
-        val pendingResult = goAsync()
-        applicationScope.launch(ioDispatcher) {
-            try {
-                suspendRunCatching {
-                    val alarm = alarmRepository.handleAlarmTriggered(alarmId, isSnooze) ?: return@suspendRunCatching
-                    ContextCompat.startForegroundService(
-                        context,
-                        AlarmRingingService.startIntent(context, alarm.toRingingInfo()),
-                    )
-                }.onFailure { error ->
-                    Log.e(TAG, "Failed to handle triggered alarm id=$alarmId", error)
-                }
-            } finally {
-                pendingResult.finish()
-            }
+        runCatching {
+            ContextCompat.startForegroundService(
+                context,
+                AlarmRingingService.startIntent(context, alarmId, isSnooze),
+            )
+        }.onFailure { error ->
+            Log.e(TAG, "Failed to start ringing service for alarm id=$alarmId", error)
         }
     }
 
     private fun handleStopAlarm(context: Context) {
-        ringingStateHolder.clear()
         context.stopService(Intent(context, AlarmRingingService::class.java))
         notificationHelper.cancelRingingNotification()
     }
 
     private fun handleSnoozeAlarm(context: Context, intent: Intent) {
-        val alarmId = intent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID)
-            ?.takeIf { it.isNotBlank() }
-            ?: ringingStateHolder.ringingAlarm.value?.alarmId.orEmpty()
+        val alarmId = intent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
 
         handleStopAlarm(context)
         if (alarmId.isBlank()) return
@@ -87,11 +80,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                suspendRunCatching {
-                    alarmRepository.snoozeAlarm(alarmId)
-                }.onFailure { error ->
-                    Log.e(TAG, "Failed to snooze alarm id=$alarmId", error)
-                }
+                suspendRunCatching { alarmRepository.snoozeAlarm(alarmId) }
             } finally {
                 pendingResult.finish()
             }
