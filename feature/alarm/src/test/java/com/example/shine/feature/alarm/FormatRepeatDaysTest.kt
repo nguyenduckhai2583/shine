@@ -1,6 +1,7 @@
 package com.example.shine.feature.alarm
 
 import com.example.shine.core.common.ui.UiText
+import com.example.shine.feature.alarm.components.formatRepeatDays
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.DayOfWeek

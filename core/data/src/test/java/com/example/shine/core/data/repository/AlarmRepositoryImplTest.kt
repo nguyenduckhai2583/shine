@@ -171,4 +171,13 @@ class AlarmRepositoryImplTest {
 
         assertEquals(listOf(first.id, second.id), alarmScheduler.cancelledAlarmIds)
     }
+
+    @Test
+    fun canScheduleExactAlarms_delegatesToAlarmScheduler() {
+        alarmScheduler.canScheduleExactAlarmsResult = false
+        assertFalse(repository.canScheduleExactAlarms())
+
+        alarmScheduler.canScheduleExactAlarmsResult = true
+        assertTrue(repository.canScheduleExactAlarms())
+    }
 }

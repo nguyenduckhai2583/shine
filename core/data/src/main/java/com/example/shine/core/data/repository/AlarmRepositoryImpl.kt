@@ -17,6 +17,9 @@ class AlarmRepositoryImpl @Inject constructor(
     private val alarmScheduler: AlarmScheduler,
 ) : AlarmRepository {
 
+    override fun canScheduleExactAlarms(): Boolean =
+        alarmScheduler.canScheduleExactAlarms()
+
     override fun observeAlarms(): Flow<List<Alarm>> =
         alarmDao.observeAllAlarms().map { entities ->
             entities.map { it.toDomain() }

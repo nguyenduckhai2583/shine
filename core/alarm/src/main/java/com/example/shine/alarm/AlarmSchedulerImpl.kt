@@ -21,7 +21,7 @@ class AlarmSchedulerImpl @Inject constructor(
     private val alarmManager: AlarmManager
         get() = context.getSystemService(AlarmManager::class.java)
 
-    private fun canScheduleExactAlarms(): Boolean =
+    override fun canScheduleExactAlarms(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
     override fun schedule(alarm: Alarm) {

@@ -15,12 +15,15 @@ class FakeAlarmRepository(
         initialAlarms.associateBy { it.id },
     )
 
+    var canScheduleExactAlarmsResult: Boolean = true
     var nextError: Throwable? = null
     var rescheduleCalls: Int = 0
         private set
     var cancelAllCalls: Int = 0
         private set
     val snoozedAlarmIds = mutableListOf<Pair<String, Int>>()
+
+    override fun canScheduleExactAlarms(): Boolean = canScheduleExactAlarmsResult
 
     override fun observeAlarms(): Flow<List<Alarm>> =
         alarmsFlow.map { map ->

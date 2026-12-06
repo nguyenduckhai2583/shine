@@ -18,22 +18,31 @@ class AlarmViewModel @Inject constructor(
     private val alarmRepository: AlarmRepository,
 ) : BaseViewModel() {
 
+    private val canScheduleExactAlarms = MutableStateFlow(alarmRepository.canScheduleExactAlarms())
     private val message = MutableStateFlow<UiText?>(null)
 
     val uiState: StateFlow<AlarmUiState> = combine(
         alarmRepository.observeAlarms(),
+        canScheduleExactAlarms,
         message,
-    ) { alarms, currentMessage ->
+    ) { alarms, canScheduleExact, currentMessage ->
         AlarmUiState(
             alarms = alarms,
             isLoading = false,
+            canScheduleExactAlarms = canScheduleExact,
             message = currentMessage,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = AlarmUiState(),
+        initialValue = AlarmUiState(
+            canScheduleExactAlarms = canScheduleExactAlarms.value,
+        ),
     )
+
+    fun refreshExactAlarmPermission() {
+        canScheduleExactAlarms.value = alarmRepository.canScheduleExactAlarms()
+    }
 
     fun saveAlarm(alarm: Alarm) {
         val normalizedAlarm = alarm.copy(

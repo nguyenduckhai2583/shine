@@ -6,5 +6,6 @@ import com.example.shine.core.model.Alarm
 data class AlarmUiState(
     val alarms: List<Alarm> = emptyList(),
     val isLoading: Boolean = true,
+    val canScheduleExactAlarms: Boolean = true,
     val message: UiText? = null,
 )

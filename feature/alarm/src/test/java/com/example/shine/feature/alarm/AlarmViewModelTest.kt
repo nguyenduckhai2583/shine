@@ -183,4 +183,22 @@ class AlarmViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun refreshExactAlarmPermission_updatesUiStateFromRepository() = runTest {
+        alarmRepository.canScheduleExactAlarmsResult = false
+        val viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            val initial = awaitItem()
+            assertFalse(initial.canScheduleExactAlarms)
+
+            alarmRepository.canScheduleExactAlarmsResult = true
+            viewModel.refreshExactAlarmPermission()
+
+            val updated = awaitItem()
+            assertTrue(updated.canScheduleExactAlarms)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

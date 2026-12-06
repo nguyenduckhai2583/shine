@@ -157,3 +157,18 @@ fun Context.openAppSettings() {
     }
     startActivity(intent)
 }
+
+fun Context.openExactAlarmSettings() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+        data = Uri.fromParts("package", packageName, null)
+        if (this@openExactAlarmSettings !is Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    runCatching {
+        startActivity(intent)
+    }.onFailure {
+        openAppSettings()
+    }
+}

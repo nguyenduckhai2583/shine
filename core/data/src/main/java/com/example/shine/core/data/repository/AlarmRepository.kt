@@ -5,6 +5,7 @@ import com.example.shine.core.model.Alarm
 import kotlinx.coroutines.flow.Flow
 
 interface AlarmRepository {
+    fun canScheduleExactAlarms(): Boolean
     fun observeAlarms(): Flow<List<Alarm>>
     suspend fun getAlarmById(id: String): Alarm?
     suspend fun saveAlarm(alarm: Alarm): Result<Alarm>
