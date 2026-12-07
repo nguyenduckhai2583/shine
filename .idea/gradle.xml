@@ -75,6 +75,9 @@
             <option value="$PROJECT_DIR$/feature/profile" />
             <option value="$PROJECT_DIR$/feature/profile/api" />
             <option value="$PROJECT_DIR$/feature/profile/impl" />
+            <option value="$PROJECT_DIR$/feature/share" />
+            <option value="$PROJECT_DIR$/feature/share/api" />
+            <option value="$PROJECT_DIR$/feature/share/impl" />
             <option value="$PROJECT_DIR$/feature/workspace" />
             <option value="$PROJECT_DIR$/feature/workspace/api" />
             <option value="$PROJECT_DIR$/feature/workspace/impl" />

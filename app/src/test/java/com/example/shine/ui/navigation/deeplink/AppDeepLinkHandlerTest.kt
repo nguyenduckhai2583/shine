@@ -16,6 +16,9 @@ import com.example.shine.feature.dm.navigation.DmNavigationModule
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
 import com.example.shine.feature.profile.navigation.ProfileNavigationModule
+import com.example.shine.feature.share.api.ShareNavKey
+import com.example.shine.feature.share.navigation.ShareNavigationModule
+import android.net.Uri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -44,8 +47,9 @@ class AppDeepLinkHandlerTest {
             DmNavigationModule.provideDmWithMessageDeepLinkMatcher(config),
             ProfileNavigationModule.provideProfileShortcutMatcher(),
             AlarmNavigationModule.provideAlarmDeepLinkMatcher(),
+            ShareNavigationModule.provideShareMatcher(),
         )
-        handler = AppDeepLinkHandler(matchers)
+        handler = AppDeepLinkHandler(matchers = matchers)
     }
 
     private fun createViewIntent(url: String?): Intent = mockUriRule.createViewIntent(url)
@@ -153,5 +157,70 @@ class AppDeepLinkHandlerTest {
     @Test
     fun handleIntent_nullIntent_returnsNull() {
         assertNull(handler.handleIntent(null))
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun handleIntent_shareSingleImage_returnsShareBackStack() {
+        val uriString = "content://media/external/images/42"
+        val mockUri = mockUriRule.createMockUri(uriString)
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(mockUri)
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND)
+            `when`(type).thenReturn("image/jpeg")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        val backStack = handler.handleIntent(intent)
+
+        assertEquals(
+            listOf(HomeNavKey, ShareNavKey(listOf(uriString))),
+            backStack,
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun handleIntent_shareMultipleImages_returnsShareBackStack() {
+        val uri1 = "content://media/external/images/1"
+        val uri2 = "content://media/external/images/2"
+        val mockUris = arrayListOf(
+            mockUriRule.createMockUri(uri1),
+            mockUriRule.createMockUri(uri2),
+        )
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getParcelableArrayList<Uri>(Intent.EXTRA_STREAM)).thenReturn(mockUris)
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND_MULTIPLE)
+            `when`(type).thenReturn("image/*")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        val backStack = handler.handleIntent(intent)
+
+        assertEquals(
+            listOf(HomeNavKey, ShareNavKey(listOf(uri1, uri2))),
+            backStack,
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun handleIntent_shareImageLaunchedFromHistory_returnsNull() {
+        val mockUri = mockUriRule.createMockUri("content://media/external/images/99")
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(mockUri)
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(flags).thenReturn(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+            `when`(action).thenReturn(Intent.ACTION_SEND)
+            `when`(type).thenReturn("image/png")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        assertNull(handler.handleIntent(intent))
     }
 }

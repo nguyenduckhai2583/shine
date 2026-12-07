@@ -143,6 +143,8 @@ dependencies {
     implementation(projects.feature.payment.impl)
     implementation(projects.feature.map.api)
     implementation(projects.feature.map.impl)
+    implementation(projects.feature.share.api)
+    implementation(projects.feature.share.impl)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

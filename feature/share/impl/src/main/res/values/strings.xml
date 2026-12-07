@@ -1,0 +1,12 @@
+<resources>
+    <string name="share_title">Share to Shine</string>
+    <string name="share_search_placeholder">Search channels and direct messages</string>
+    <string name="share_section_recent">Recent</string>
+    <string name="share_section_search_results">Search results (%1$d)</string>
+    <string name="share_empty_conversations">No conversations</string>
+    <string name="share_empty_search_results">No results for \"%1$s\"</string>
+    <string name="share_image_preview_description">Shared image</string>
+    <string name="share_image_load_error_description">Failed to load image</string>
+    <string name="share_channel_label">Channel</string>
+    <string name="share_dm_label">Direct Message</string>
+</resources>
