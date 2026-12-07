@@ -4,8 +4,8 @@ import android.content.Intent
 import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.network.NetworkMonitor
-import com.example.shine.core.data.session.SessionPreloader
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.SessionPreloader
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
@@ -22,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AppViewModel @Inject constructor(
-    sessionManager: SessionManager,
+    private val sessionManager: SessionManager,
     private val sessionPreloader: SessionPreloader,
     private val deepLinkHandler: AppDeepLinkHandler,
     networkMonitor: NetworkMonitor,
@@ -46,7 +46,11 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             authState.collect { state ->
                 when (state) {
-                    AuthState.Authenticated -> sessionPreloader.preloadIfNeeded()
+                    AuthState.Authenticated -> {
+                        sessionManager.currentWorkspaceId()?.let { workspaceId ->
+                            sessionPreloader.preloadIfNeeded(workspaceId)
+                        }
+                    }
                     AuthState.Unauthenticated -> sessionPreloader.reset()
                     AuthState.SelectWorkspace,
                     AuthState.Initializing -> Unit

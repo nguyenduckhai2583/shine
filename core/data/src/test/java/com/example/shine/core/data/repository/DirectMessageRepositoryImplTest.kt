@@ -9,9 +9,9 @@ import com.example.shine.core.data.testdoubles.FakeUserDao
 import com.example.shine.core.database.entity.DirectMessageEntity
 import com.example.shine.core.database.entity.UserEntity
 import com.example.shine.core.datastore.SessionLocalDataSource
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.datastore.testSessionLocalDataSource
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User

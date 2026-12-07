@@ -1,6 +1,7 @@
-package com.example.shine.core.datastore
+package com.example.shine.core.session
 
 import com.example.shine.core.common.di.ApplicationScope
+import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Session
 import kotlinx.coroutines.CoroutineScope

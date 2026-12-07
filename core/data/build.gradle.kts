@@ -20,6 +20,7 @@ android {
 dependencies {
     api(projects.core.model)
     api(projects.core.datastore)
+    api(projects.core.session)
     implementation(projects.core.common)
     implementation(projects.core.database)
     implementation(projects.core.network)

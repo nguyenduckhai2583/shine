@@ -7,8 +7,8 @@ import androidx.camera.core.CameraXConfig
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.example.shine.core.data.payment.PaymentLifecycleManager
-import com.example.shine.core.data.session.SessionCleaner
 import com.example.shine.core.data.sync.ChannelSyncScheduler
+import com.example.shine.core.session.SessionCleaner
 import com.example.shine.core.network.TokenRefreshScheduler
 import com.example.shine.core.network.socket.SocketLifecycleManager
 import com.example.shine.core.widget.ChannelsWidgetSyncManager

@@ -5,8 +5,8 @@ import com.example.shine.core.common.R
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.datastore.SessionManager
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testDirectMessage
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository

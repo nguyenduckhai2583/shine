@@ -12,7 +12,9 @@ dependencies {
     api(projects.core.location)
     api(projects.core.model)
     api(projects.core.shortcut)
+    api(projects.core.session)
     api(testFixtures(projects.core.datastore))
+    api(testFixtures(projects.core.session))
 
     api(libs.androidx.paging.common)
     api(libs.junit)

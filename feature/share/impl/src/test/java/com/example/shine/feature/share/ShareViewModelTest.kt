@@ -1,8 +1,8 @@
 package com.example.shine.feature.share
 
 import app.cash.turbine.test
-import com.example.shine.core.datastore.SessionManager
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.testing.data.testChannel

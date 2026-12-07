@@ -3,7 +3,7 @@ package com.example.shine.core.data.repository
 import android.app.Activity
 import com.example.shine.core.data.testdoubles.FakePaymentApi
 import com.example.shine.core.data.testdoubles.FakePaymentEngine
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.BillingUpdate
 import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentError

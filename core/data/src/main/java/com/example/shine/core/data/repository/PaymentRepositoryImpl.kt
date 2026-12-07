@@ -3,7 +3,7 @@ package com.example.shine.core.data.repository
 import android.app.Activity
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.BillingUpdate
 import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentError

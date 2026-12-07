@@ -5,7 +5,7 @@ import com.example.shine.core.common.R
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.data.repository.ChannelRepository
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.Channel
 import com.example.shine.core.shortcut.AppShortcutManager
 import dagger.assisted.Assisted

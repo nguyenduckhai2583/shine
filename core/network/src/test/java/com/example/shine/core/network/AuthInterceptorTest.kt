@@ -1,8 +1,8 @@
 package com.example.shine.core.network
 
 import com.example.shine.core.datastore.SessionLocalDataSource
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.datastore.testSessionLocalDataSource
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.Session
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi

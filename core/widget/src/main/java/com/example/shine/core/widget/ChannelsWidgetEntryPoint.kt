@@ -1,7 +1,7 @@
 package com.example.shine.core.widget
 
 import com.example.shine.core.data.repository.ChannelRepository
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn

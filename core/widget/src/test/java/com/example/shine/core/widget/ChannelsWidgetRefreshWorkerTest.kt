@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.example.shine.core.datastore.SessionLocalDataSource
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.datastore.testSessionLocalDataSource
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule

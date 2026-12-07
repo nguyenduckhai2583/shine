@@ -5,7 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.shine.core.data.repository.ChannelRepository
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.isSignedIn
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject

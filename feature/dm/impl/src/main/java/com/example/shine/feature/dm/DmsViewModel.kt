@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.data.repository.DirectMessageRepository
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.DirectMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi

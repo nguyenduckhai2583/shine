@@ -5,7 +5,7 @@ import com.example.shine.core.data.source.local.UserLocalDataSource
 import com.example.shine.core.database.dao.DirectMessageDao
 import com.example.shine.core.database.entity.toDomain
 import com.example.shine.core.database.entity.toEntity
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.network.ChatApi
 import com.example.shine.core.network.dto.toDomain

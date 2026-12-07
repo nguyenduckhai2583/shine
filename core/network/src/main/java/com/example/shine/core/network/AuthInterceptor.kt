@@ -1,6 +1,6 @@
 package com.example.shine.core.network
 
-import com.example.shine.core.datastore.SessionManager
+import com.example.shine.core.session.SessionManager
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response

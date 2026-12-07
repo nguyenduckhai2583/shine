@@ -4,11 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import app.cash.turbine.test
 import com.example.shine.core.common.network.NetworkMonitor
-import com.example.shine.core.data.session.SessionPreloader
+import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.datastore.SessionLocalDataSource
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.datastore.testSessionLocalDataSource
-import com.example.shine.core.datastore.testSessionManager
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.SessionPreloader
+import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Session
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
@@ -54,7 +55,10 @@ class AppViewModelTest {
         sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
         sessionLocal = testSessionLocalDataSource()
         sessionManager = testSessionManager(sessionScope, sessionLocalDataSource = sessionLocal)
-        sessionPreloader = SessionPreloader(userRepository)
+        sessionPreloader = SessionPreloader(
+            tasks = setOf(UserSessionPreloadTask(userRepository)),
+            scope = sessionScope,
+        )
     }
 
     @After

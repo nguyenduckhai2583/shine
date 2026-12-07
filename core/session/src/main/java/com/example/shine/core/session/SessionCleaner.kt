@@ -1,12 +1,7 @@
-package com.example.shine.core.data.session
+package com.example.shine.core.session
 
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
-import com.example.shine.core.data.alarm.AlarmScheduler
-import com.example.shine.core.data.sync.ChannelSyncScheduler
-import com.example.shine.core.database.ShineDatabase
-import com.example.shine.core.database.di.InMemoryDatabase
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.model.AuthState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -17,17 +12,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Ensures data integrity across the entire application lifecycle.
- * Automatically cleans up local databases, in-memory caches, and background sync workers
- * when the user session is invalidated (transitions to [AuthState.Unauthenticated]).
+ * Observes session invalidation ([AuthState.Authenticated]/[AuthState.SelectWorkspace] -> [AuthState.Unauthenticated])
+ * and executes all registered [SessionCleanupTask]s.
  */
 @Singleton
 class SessionCleaner @Inject constructor(
     private val sessionManager: SessionManager,
-    private val database: ShineDatabase,
-    @InMemoryDatabase private val inMemoryDatabase: ShineDatabase,
-    private val channelSyncScheduler: ChannelSyncScheduler,
-    private val alarmScheduler: AlarmScheduler,
+    private val cleanupTasks: Set<@JvmSuppressWildcards SessionCleanupTask>,
     @ApplicationScope private val scope: CoroutineScope,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -49,11 +40,8 @@ class SessionCleaner @Inject constructor(
     }
 
     suspend fun performCleanup() {
-        channelSyncScheduler.cancelSync()
-        database.alarmDao().getAllAlarms().forEach { alarm ->
-            alarmScheduler.cancel(alarm.id)
+        cleanupTasks.forEach { task ->
+            runCatching { task.cleanUp() }
         }
-        database.clearAll()
-        inMemoryDatabase.clearAll()
     }
 }

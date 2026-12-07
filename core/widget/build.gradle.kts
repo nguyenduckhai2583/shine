@@ -12,7 +12,7 @@ android {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
-    implementation(projects.core.datastore)
+    implementation(projects.core.session)
     implementation(projects.core.data)
     implementation(projects.core.navigation)
     implementation(projects.feature.channel.api)
