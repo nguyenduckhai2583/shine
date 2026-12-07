@@ -4,7 +4,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.BackStackMatcher
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
 import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.EntryProviderInstaller
@@ -76,7 +76,7 @@ object DmNavigationModule {
     @Provides
     fun provideDmDeepLinkMatcher(
         config: DeepLinkConfig,
-    ): BackStackMatcher<*, NavKey> =
+    ): DeepLinkMatcher<NavKey, *> =
         AppDeepLinkMatcher(
             baseHost = config.host,
             uriPattern = DeepLinkUri(DmDeepLinks.dmPattern(config.host)),
@@ -89,7 +89,7 @@ object DmNavigationModule {
     @Provides
     fun provideDmWithMessageDeepLinkMatcher(
         config: DeepLinkConfig,
-    ): BackStackMatcher<*, NavKey> =
+    ): DeepLinkMatcher<NavKey, *> =
         AppDeepLinkMatcher(
             baseHost = config.host,
             uriPattern = DeepLinkUri(DmDeepLinks.dmWithMessagePattern(config.host)),

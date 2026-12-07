@@ -1,7 +1,7 @@
 package com.example.shine.core.navigation.di
 
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.BackStackMatcher
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import com.example.shine.core.navigation.EntryProviderInstaller
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -16,5 +16,5 @@ abstract class NavigationModule {
     abstract fun bindEntryProviderInstallers(): Set<@JvmSuppressWildcards EntryProviderInstaller>
 
     @Multibinds
-    abstract fun bindDeepLinkMatchers(): Set<@JvmSuppressWildcards BackStackMatcher<*, NavKey>>
+    abstract fun bindDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>>
 }

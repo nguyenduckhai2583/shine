@@ -15,7 +15,6 @@ dependencies {
     implementation(projects.core.navigation)
 
     implementation(projects.feature.share.api)
-    implementation(projects.feature.home.api)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.compose)

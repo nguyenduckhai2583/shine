@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
@@ -39,7 +40,7 @@ class ChannelDeepLinkMatcherTest {
     fun handleIntent_channelUrl_returnsHomeAndChannelDetail() {
         val intent = mockUriRule.createViewIntent("https://test.hodfords.uk/chat/channels/chan-123")
         assertEquals(
-            listOf(HomeNavKey, ChannelDetailNavKey("chan-123")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("chan-123"))),
             handler.handleIntent(intent),
         )
     }
@@ -48,7 +49,7 @@ class ChannelDeepLinkMatcherTest {
     fun handleIntent_channelUrlWithSubdomainAndTrailingSlash_returnsHomeAndChannelDetail() {
         val intent = mockUriRule.createViewIntent("https://acme.test.hodfords.uk/chat/channels/chan-123/")
         assertEquals(
-            listOf(HomeNavKey, ChannelDetailNavKey("chan-123")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("chan-123"))),
             handler.handleIntent(intent),
         )
     }
@@ -57,7 +58,7 @@ class ChannelDeepLinkMatcherTest {
     fun handleIntent_channelWithMessageUrl_returnsHomeAndChannelDetail() {
         val intent = mockUriRule.createViewIntent("https://acme.test.hodfords.uk/chat/channels/chan-123/msg-999")
         assertEquals(
-            listOf(HomeNavKey, ChannelDetailNavKey("chan-123")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("chan-123"))),
             handler.handleIntent(intent),
         )
     }
@@ -70,7 +71,7 @@ class ChannelDeepLinkMatcherTest {
         `when`(intent.extras).thenReturn(bundle)
 
         assertEquals(
-            listOf(HomeNavKey, ChannelDetailNavKey("chan-42")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("chan-42"))),
             handler.handleIntent(intent),
         )
     }

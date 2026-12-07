@@ -5,6 +5,7 @@ import android.os.Bundle
 import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.alarm.api.AlarmListNavKey
@@ -58,40 +59,40 @@ class AppDeepLinkHandlerTest {
     fun handleIntent_validChannelDeepLinkOnBareHost_returnsSyntheticBackStack() {
         val url = "https://$testHost/chat/channels/general-123"
         val intent = createViewIntent(url)
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("general-123")), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("general-123"))), result)
     }
 
     @Test
     fun handleIntent_validChannelDeepLinkWithSubdomain_returnsSyntheticBackStack() {
         val url = "https://diginex.$testHost/chat/channels/team-dev"
         val intent = createViewIntent(url)
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("team-dev")), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("team-dev"))), result)
     }
 
     @Test
     fun handleIntent_validChannelDeepLinkWithMessageId_returnsSyntheticBackStack() {
         val url = "https://diginex.$testHost/chat/channels/team-dev/msg-999"
         val intent = createViewIntent(url)
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("team-dev")), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("team-dev"))), result)
     }
 
     @Test
     fun handleIntent_validDmDeepLink_returnsSyntheticBackStack() {
         val url = "https://$testHost/chat/direct-messages/dm-456"
         val intent = createViewIntent(url)
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-456")), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-456"))), result)
     }
 
     @Test
@@ -102,10 +103,10 @@ class AppDeepLinkHandlerTest {
             .thenReturn(AppShortcutManager.ACTION_OPEN_PROFILE)
         `when`(intent.extras).thenReturn(bundle)
 
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, ProfileNavKey), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, ProfileNavKey)), result)
     }
 
     @Test
@@ -115,20 +116,20 @@ class AppDeepLinkHandlerTest {
         `when`(bundle.getString(AppShortcutManager.EXTRA_CHANNEL_ID)).thenReturn("channel-123")
         `when`(intent.extras).thenReturn(bundle)
 
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("channel-123")), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("channel-123"))), result)
     }
 
     @Test
     fun handleIntent_openAlarmsUri_returnsSyntheticBackStack() {
         val intent = createViewIntent(AlarmConstants.OPEN_ALARMS_URI)
 
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
-        assertNotNull(backStack)
-        assertEquals(listOf(HomeNavKey, AlarmListNavKey), backStack)
+        assertNotNull(result)
+        assertEquals(DeepLinkResult.Replace(listOf(HomeNavKey, AlarmListNavKey)), result)
     }
 
     @Test
@@ -161,7 +162,7 @@ class AppDeepLinkHandlerTest {
 
     @Suppress("DEPRECATION")
     @Test
-    fun handleIntent_shareSingleImage_returnsShareBackStack() {
+    fun handleIntent_shareSingleImage_returnsPushShareKey() {
         val uriString = "content://media/external/images/42"
         val mockUri = mockUriRule.createMockUri(uriString)
         val bundle = mock(Bundle::class.java).apply {
@@ -173,17 +174,17 @@ class AppDeepLinkHandlerTest {
             `when`(extras).thenReturn(bundle)
         }
 
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uriString))),
-            backStack,
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uriString)))),
+            result,
         )
     }
 
     @Suppress("DEPRECATION")
     @Test
-    fun handleIntent_shareMultipleImages_returnsShareBackStack() {
+    fun handleIntent_shareMultipleImages_returnsPushShareKey() {
         val uri1 = "content://media/external/images/1"
         val uri2 = "content://media/external/images/2"
         val mockUris = arrayListOf(
@@ -199,11 +200,11 @@ class AppDeepLinkHandlerTest {
             `when`(extras).thenReturn(bundle)
         }
 
-        val backStack = handler.handleIntent(intent)
+        val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uri1, uri2))),
-            backStack,
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uri1, uri2)))),
+            result,
         )
     }
 

@@ -12,12 +12,14 @@ import com.example.shine.core.datastore.testSessionManager
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Session
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
+import com.example.shine.feature.share.api.ShareNavKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -180,29 +182,30 @@ class AppViewModelTest {
     }
 
     @Test
-    fun handleIntent_profileShortcut_setsDeepLinkBackStack() = runTest {
+    fun handleIntent_profileShortcut_setsReplaceResult() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ProfileNavKey))
+        val expected = DeepLinkResult.Replace(listOf(HomeNavKey, ProfileNavKey))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(expected)
 
         viewModel.handleIntent(intent)
 
-        assertEquals(listOf(HomeNavKey, ProfileNavKey), viewModel.deepLinkBackStack.value)
+        assertEquals(expected, viewModel.deepLinkResult.value)
     }
 
     @Test
-    fun handleIntent_nullIntent_doesNotSetDeepLinkBackStack() = runTest {
+    fun handleIntent_nullIntent_doesNotSetDeepLinkResult() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = createViewModel()
 
         viewModel.handleIntent(null)
 
-        assertNull(viewModel.deepLinkBackStack.value)
+        assertNull(viewModel.deepLinkResult.value)
     }
 
     @Test
-    fun handleIntent_unhandledIntent_doesNotSetDeepLinkBackStack() = runTest {
+    fun handleIntent_unhandledIntent_doesNotSetDeepLinkResult() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
@@ -210,36 +213,51 @@ class AppViewModelTest {
 
         viewModel.handleIntent(intent)
 
-        assertNull(viewModel.deepLinkBackStack.value)
+        assertNull(viewModel.deepLinkResult.value)
     }
 
     @Test
-    fun handleIntent_webUriChannel_setsChannelDetailBackStack() = runTest {
+    fun handleIntent_webUriChannel_setsReplaceResult() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = createViewModel()
         val uri = mock(Uri::class.java)
         val intent = mock(Intent::class.java).apply {
             `when`(data).thenReturn(uri)
         }
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ChannelDetailNavKey("c1")))
+        val expected = DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("c1")))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(expected)
 
         viewModel.handleIntent(intent)
 
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("c1")), viewModel.deepLinkBackStack.value)
+        assertEquals(expected, viewModel.deepLinkResult.value)
     }
 
     @Test
-    fun onDeepLinkConsumed_clearsDeepLinkBackStack() = runTest {
+    fun handleIntent_shareImage_setsPushResult() = runTest {
         sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
         val viewModel = createViewModel()
         val intent = mock(Intent::class.java)
-        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(listOf(HomeNavKey, ChannelDetailNavKey("general")))
+        val expected = DeepLinkResult.Push(listOf(ShareNavKey(listOf("content://media/external/images/1"))))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(expected)
 
         viewModel.handleIntent(intent)
-        assertEquals(listOf(HomeNavKey, ChannelDetailNavKey("general")), viewModel.deepLinkBackStack.value)
+
+        assertEquals(expected, viewModel.deepLinkResult.value)
+    }
+
+    @Test
+    fun onDeepLinkConsumed_clearsDeepLinkResult() = runTest {
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-1"))
+        val viewModel = createViewModel()
+        val intent = mock(Intent::class.java)
+        val expected = DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("general")))
+        `when`(deepLinkHandler.handleIntent(intent)).thenReturn(expected)
+
+        viewModel.handleIntent(intent)
+        assertEquals(expected, viewModel.deepLinkResult.value)
 
         viewModel.onDeepLinkConsumed()
-        assertNull(viewModel.deepLinkBackStack.value)
+        assertNull(viewModel.deepLinkResult.value)
     }
 
     @Test

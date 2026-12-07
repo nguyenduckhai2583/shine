@@ -32,28 +32,28 @@ class AppDeepLinkMatcherTest {
         ).withBackStack<TestItem, NavKey> { result ->
             listOf(TestHome, result.key)
         }
-        return AppDeepLinkHandler(setOf(matcher))
+        return AppDeepLinkHandler(matchers = setOf(matcher))
     }
 
     @Test
     fun handleIntent_bareHost_matches() {
         val handler = createHandler()
-        val backStack = handler.handleIntent(mockUriRule.createViewIntent("https://$baseHost/items/42"))
-        assertEquals(listOf(TestHome, TestItem("42")), backStack)
+        val result = handler.handleIntent(mockUriRule.createViewIntent("https://$baseHost/items/42"))
+        assertEquals(DeepLinkResult.Replace(listOf(TestHome, TestItem("42"))), result)
     }
 
     @Test
     fun handleIntent_wildcardSubdomain_matches() {
         val handler = createHandler()
-        val backStack = handler.handleIntent(mockUriRule.createViewIntent("https://tenant.$baseHost/items/42"))
-        assertEquals(listOf(TestHome, TestItem("42")), backStack)
+        val result = handler.handleIntent(mockUriRule.createViewIntent("https://tenant.$baseHost/items/42"))
+        assertEquals(DeepLinkResult.Replace(listOf(TestHome, TestItem("42"))), result)
     }
 
     @Test
     fun handleIntent_trailingSlash_matches() {
         val handler = createHandler()
-        val backStack = handler.handleIntent(mockUriRule.createViewIntent("https://$baseHost/items/42/"))
-        assertEquals(listOf(TestHome, TestItem("42")), backStack)
+        val result = handler.handleIntent(mockUriRule.createViewIntent("https://$baseHost/items/42/"))
+        assertEquals(DeepLinkResult.Replace(listOf(TestHome, TestItem("42"))), result)
     }
 
     @Test

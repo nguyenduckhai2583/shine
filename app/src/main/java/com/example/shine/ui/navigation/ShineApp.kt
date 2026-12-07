@@ -44,8 +44,7 @@ import com.example.shine.R
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.AuthenticatedNavKey
 import com.example.shine.core.navigation.EntryProviderInstaller
-import com.example.shine.core.navigation.SelectWorkspaceNavKey
-import com.example.shine.core.navigation.UnauthenticatedNavKey
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.navigation.rememberAppNavigator
 import com.example.shine.feature.auth.api.SignInNavKey
 import com.example.shine.feature.home.api.HomeNavKey
@@ -54,14 +53,14 @@ import com.example.shine.feature.workspace.api.WorkspaceListNavKey
 @Composable
 fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
-    val deepLinkBackStack by viewModel.deepLinkBackStack.collectAsStateWithLifecycle()
+    val deepLinkResult by viewModel.deepLinkResult.collectAsStateWithLifecycle()
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (authState != AuthState.Initializing) {
             ShineNavDisplay(
                 authState = authState,
-                deepLinkBackStack = deepLinkBackStack,
+                deepLinkResult = deepLinkResult,
                 onDeepLinkConsumed = viewModel::onDeepLinkConsumed,
                 entryProviderInstallers = viewModel.entryProviderInstallers,
             )
@@ -109,27 +108,18 @@ fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
 @Composable
 private fun ShineNavDisplay(
     authState: AuthState,
-    deepLinkBackStack: List<NavKey>?,
+    deepLinkResult: DeepLinkResult?,
     onDeepLinkConsumed: () -> Unit,
     entryProviderInstallers: Set<EntryProviderInstaller>,
 ) {
-    val initialKeys = remember {
-        deepLinkBackStack?.filter { key ->
-            when (authState) {
-                AuthState.Authenticated -> key is AuthenticatedNavKey
-                AuthState.SelectWorkspace -> key is SelectWorkspaceNavKey
-                AuthState.Unauthenticated -> key is UnauthenticatedNavKey
-                AuthState.Initializing -> false
-            }
-        }?.takeIf { it.isNotEmpty() } ?: listOf(
-            when (authState) {
-                AuthState.Authenticated -> HomeNavKey
-                AuthState.SelectWorkspace -> WorkspaceListNavKey
-                else -> SignInNavKey
-            },
-        )
+    val initialKey = remember {
+        when (authState) {
+            AuthState.Authenticated -> HomeNavKey
+            AuthState.SelectWorkspace -> WorkspaceListNavKey
+            else -> SignInNavKey
+        }
     }
-    val backStack = rememberNavBackStack(*initialKeys.toTypedArray())
+    val backStack = rememberNavBackStack(initialKey)
     val navigator = rememberAppNavigator(
         backStack = backStack,
         authState = authState,
@@ -148,11 +138,13 @@ private fun ShineNavDisplay(
         }
     }
 
-    LaunchedEffect(deepLinkBackStack) {
-        if (!deepLinkBackStack.isNullOrEmpty()) {
-            navigator.setBackStack(deepLinkBackStack)
-            onDeepLinkConsumed()
+    LaunchedEffect(deepLinkResult) {
+        val result = deepLinkResult ?: return@LaunchedEffect
+        when (result) {
+            is DeepLinkResult.Replace -> navigator.setBackStack(result.keys)
+            is DeepLinkResult.Push -> result.keys.forEach { navigator.navigate(it) }
         }
+        onDeepLinkConsumed()
     }
 
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()

@@ -51,7 +51,25 @@ class AppDeepLinkHandlerUnitTest {
     }
 
     @Test
-    fun handleIntent_forwardsClipDataToDeepLinkRequestExtras() {
+    fun handleIntent_backStackMatcher_returnsReplaceResult() {
+        val uriMatcher = AppDeepLinkMatcher(
+            baseHost = baseHost,
+            uriPattern = DeepLinkUri("https://$baseHost/items/{id}"),
+            serializer = TestDeepLinkDest.serializer(),
+        ).withBackStack<TestDeepLinkDest, NavKey> { result ->
+            listOf(TestHome, result.key)
+        }
+        val handler = AppDeepLinkHandler(matchers = setOf(uriMatcher))
+        val intent = mockUriRule.createViewIntent("https://$baseHost/items/42")
+
+        assertEquals(
+            DeepLinkResult.Replace(listOf(TestHome, TestDeepLinkDest("42"))),
+            handler.handleIntent(intent),
+        )
+    }
+
+    @Test
+    fun handleIntent_plainMatcher_forwardsClipDataAndReturnsPushResult() {
         val clipMatcher = object :
             DeepLinkMatcher<TestClipDest, DeepLinkMatcher.MatchResult<TestClipDest>>() {
             override fun matchRequest(request: DeepLinkRequest): MatchResult<TestClipDest>? {
@@ -59,8 +77,6 @@ class AppDeepLinkHandlerUnitTest {
                 val uri = clipData.getItemAt(0)?.uri?.toString() ?: return null
                 return MatchResult(TestClipDest(uri))
             }
-        }.withBackStack<TestClipDest, NavKey> { result ->
-            listOf(TestHome, result.key)
         }
 
         val uriString = "content://media/external/images/7"
@@ -78,6 +94,9 @@ class AppDeepLinkHandlerUnitTest {
 
         val handler = AppDeepLinkHandler(matchers = setOf(clipMatcher))
 
-        assertEquals(listOf(TestHome, TestClipDest(uriString)), handler.handleIntent(intent))
+        assertEquals(
+            DeepLinkResult.Push(listOf(TestClipDest(uriString))),
+            handler.handleIntent(intent),
+        )
     }
 }

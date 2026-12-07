@@ -5,8 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.rules.MockUriRule
-import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.share.api.ShareNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -66,7 +66,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_singleImageViaExtraStream_returnsHomeAndShareKey() {
+    fun match_singleImageViaExtraStream_returnsPushShareKey() {
         val uriString = "content://media/external/images/media/101"
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
@@ -77,7 +77,7 @@ class ShareIntentMatcherTest {
         val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uriString))),
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uriString)))),
             result,
         )
     }
@@ -95,7 +95,7 @@ class ShareIntentMatcherTest {
         val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uriString))),
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uriString)))),
             result,
         )
     }
@@ -117,7 +117,7 @@ class ShareIntentMatcherTest {
         val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uri1, uri2))),
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uri1, uri2)))),
             result,
         )
     }
@@ -139,7 +139,7 @@ class ShareIntentMatcherTest {
         val result = handler.handleIntent(intent)
 
         assertEquals(
-            listOf(HomeNavKey, ShareNavKey(listOf(uri1, uri2))),
+            DeepLinkResult.Push(listOf(ShareNavKey(listOf(uri1, uri2)))),
             result,
         )
     }

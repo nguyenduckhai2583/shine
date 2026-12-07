@@ -2,6 +2,7 @@ package com.example.shine.feature.alarm.navigation
 
 import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.alarm.api.AlarmListNavKey
 import com.example.shine.feature.home.api.HomeNavKey
@@ -29,7 +30,7 @@ class AlarmDeepLinkMatcherTest {
     fun handleIntent_openAlarmsUri_returnsHomeAndAlarmList() {
         val intent = mockUriRule.createViewIntent(AlarmConstants.OPEN_ALARMS_URI)
         assertEquals(
-            listOf(HomeNavKey, AlarmListNavKey),
+            DeepLinkResult.Replace(listOf(HomeNavKey, AlarmListNavKey)),
             handler.handleIntent(intent),
         )
     }

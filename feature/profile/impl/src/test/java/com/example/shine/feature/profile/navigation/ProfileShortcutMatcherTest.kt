@@ -3,6 +3,7 @@ package com.example.shine.feature.profile.navigation
 import android.content.Intent
 import android.os.Bundle
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
@@ -27,7 +28,7 @@ class ProfileShortcutMatcherTest {
         `when`(intent.extras).thenReturn(bundle)
 
         assertEquals(
-            listOf(HomeNavKey, ProfileNavKey),
+            DeepLinkResult.Replace(listOf(HomeNavKey, ProfileNavKey)),
             handler.handleIntent(intent),
         )
     }

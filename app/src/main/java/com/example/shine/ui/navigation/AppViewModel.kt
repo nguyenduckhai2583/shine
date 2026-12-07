@@ -2,14 +2,14 @@ package com.example.shine.ui.navigation
 
 import android.content.Intent
 import androidx.lifecycle.viewModelScope
-import androidx.navigation3.runtime.NavKey
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.network.NetworkMonitor
-import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.data.session.SessionPreloader
+import com.example.shine.core.datastore.SessionManager
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -39,8 +39,8 @@ class AppViewModel @Inject constructor(
             initialValue = false,
         )
 
-    private val _deepLinkBackStack = MutableStateFlow<List<NavKey>?>(null)
-    val deepLinkBackStack: StateFlow<List<NavKey>?> = _deepLinkBackStack.asStateFlow()
+    private val _deepLinkResult = MutableStateFlow<DeepLinkResult?>(null)
+    val deepLinkResult: StateFlow<DeepLinkResult?> = _deepLinkResult.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -57,13 +57,13 @@ class AppViewModel @Inject constructor(
 
     fun handleIntent(intent: Intent?) {
         if (intent == null) return
-        val backStack = deepLinkHandler.handleIntent(intent)
-        if (backStack != null) {
-            _deepLinkBackStack.value = backStack
+        val result = deepLinkHandler.handleIntent(intent)
+        if (result != null) {
+            _deepLinkResult.value = result
         }
     }
 
     fun onDeepLinkConsumed() {
-        _deepLinkBackStack.value = null
+        _deepLinkResult.value = null
     }
 }

@@ -4,7 +4,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.BackStackMatcher
+import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
 import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.withBackStack
@@ -43,7 +43,7 @@ object AlarmNavigationModule {
 
     @IntoSet
     @Provides
-    fun provideAlarmDeepLinkMatcher(): BackStackMatcher<*, NavKey> =
+    fun provideAlarmDeepLinkMatcher(): DeepLinkMatcher<NavKey, *> =
         UriDeepLinkMatcher(
             uriPattern = DeepLinkUri(AlarmConstants.OPEN_ALARMS_URI),
             serializer = AlarmListNavKey.serializer(),

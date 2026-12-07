@@ -2,6 +2,7 @@ package com.example.shine.feature.dm.navigation
 
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
+import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
@@ -33,7 +34,7 @@ class DmDeepLinkMatcherTest {
     fun handleIntent_dmUrl_returnsHomeAndDmDetail() {
         val intent = mockUriRule.createViewIntent("https://test.hodfords.uk/chat/direct-messages/dm-123")
         assertEquals(
-            listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123"))),
             handler.handleIntent(intent),
         )
     }
@@ -42,7 +43,7 @@ class DmDeepLinkMatcherTest {
     fun handleIntent_dmUrlWithSubdomainAndMessage_returnsHomeAndDmDetail() {
         val intent = mockUriRule.createViewIntent("https://ws.test.hodfords.uk/chat/direct-messages/dm-123/msg-555/")
         assertEquals(
-            listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123")),
+            DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123"))),
             handler.handleIntent(intent),
         )
     }

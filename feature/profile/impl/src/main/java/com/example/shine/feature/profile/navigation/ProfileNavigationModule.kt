@@ -5,7 +5,6 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.BackStackMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.IntentExtrasKey
@@ -50,7 +49,7 @@ object ProfileNavigationModule {
 
     @IntoSet
     @Provides
-    fun provideProfileShortcutMatcher(): BackStackMatcher<*, NavKey> =
+    fun provideProfileShortcutMatcher(): DeepLinkMatcher<NavKey, *> =
         ProfileShortcutMatcher().withBackStack { matchResult ->
             listOf<NavKey>(HomeNavKey, matchResult.key)
         }

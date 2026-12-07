@@ -5,7 +5,6 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.BackStackMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
@@ -81,7 +80,7 @@ object ChannelNavigationModule {
     @Provides
     fun provideChannelDeepLinkMatcher(
         config: DeepLinkConfig,
-    ): BackStackMatcher<*, NavKey> =
+    ): DeepLinkMatcher<NavKey, *> =
         AppDeepLinkMatcher(
             baseHost = config.host,
             uriPattern = DeepLinkUri(ChannelDeepLinks.channelPattern(config.host)),
@@ -94,7 +93,7 @@ object ChannelNavigationModule {
     @Provides
     fun provideChannelWithMessageDeepLinkMatcher(
         config: DeepLinkConfig,
-    ): BackStackMatcher<*, NavKey> =
+    ): DeepLinkMatcher<NavKey, *> =
         AppDeepLinkMatcher(
             baseHost = config.host,
             uriPattern = DeepLinkUri(ChannelDeepLinks.channelWithMessagePattern(config.host)),
@@ -105,7 +104,7 @@ object ChannelNavigationModule {
 
     @IntoSet
     @Provides
-    fun provideChannelShortcutMatcher(): BackStackMatcher<*, NavKey> =
+    fun provideChannelShortcutMatcher(): DeepLinkMatcher<NavKey, *> =
         ChannelShortcutMatcher().withBackStack { matchResult ->
             listOf<NavKey>(HomeNavKey, matchResult.key)
         }
