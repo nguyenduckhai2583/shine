@@ -11,6 +11,7 @@ class AndroidTestConventionPlugin : Plugin<Project> {
         with(target) {
             extensions.findByType<CommonExtension>()?.apply {
                 testOptions.apply {
+                    unitTests.isIncludeAndroidResources = true
                     unitTests.isReturnDefaultValues = true
                     unitTests.all {
                         it.systemProperty("net.bytebuddy.experimental", "true")
@@ -23,6 +24,7 @@ class AndroidTestConventionPlugin : Plugin<Project> {
                 add("testImplementation", libs.findLibrary("kotlinx-coroutines-test").get())
                 add("testImplementation", libs.findLibrary("turbine").get())
                 add("testImplementation", libs.findLibrary("mockito-core").get())
+                add("testImplementation", libs.findLibrary("robolectric").get())
             }
         }
     }

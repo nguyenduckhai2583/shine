@@ -3,66 +3,37 @@ package com.example.shine.feature.share.navigation
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
-import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.share.api.ShareNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class ShareIntentMatcherTest {
-
-    @get:Rule
-    val mockUriRule = MockUriRule()
 
     private val handler = AppDeepLinkHandler(
         matchers = setOf(ShareIntentMatcher()),
     )
 
-    @Suppress("DEPRECATION")
     private fun createSendIntent(
         action: String? = Intent.ACTION_SEND,
         mimeType: String? = "image/jpeg",
         extraStreamUri: Uri? = null,
         extraStreamUris: ArrayList<Uri>? = null,
         clipUris: List<Uri> = emptyList(),
-    ): Intent {
-        val bundle = if (extraStreamUri != null || extraStreamUris != null) {
-            mock(Bundle::class.java).apply {
-                `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(extraStreamUri)
-                `when`(getParcelableArrayList<Uri>(Intent.EXTRA_STREAM)).thenReturn(extraStreamUris)
+    ): Intent = Intent(action).apply {
+        type = mimeType
+        if (extraStreamUri != null) putExtra(Intent.EXTRA_STREAM, extraStreamUri)
+        if (extraStreamUris != null) putParcelableArrayListExtra(Intent.EXTRA_STREAM, extraStreamUris)
+        clipUris.firstOrNull()?.let { firstUri ->
+            clipData = ClipData.newRawUri(null, firstUri).apply {
+                clipUris.drop(1).forEach { addItem(ClipData.Item(it)) }
             }
-        } else {
-            null
-        }
-
-        val clipData = if (clipUris.isNotEmpty()) {
-            val items = clipUris.map { uri ->
-                mock(ClipData.Item::class.java).apply {
-                    `when`(this.uri).thenReturn(uri)
-                }
-            }
-            mock(ClipData::class.java).apply {
-                `when`(itemCount).thenReturn(items.size)
-                items.forEachIndexed { index, item ->
-                    `when`(getItemAt(index)).thenReturn(item)
-                }
-            }
-        } else {
-            null
-        }
-
-        return mock(Intent::class.java).apply {
-            `when`(this.action).thenReturn(action)
-            `when`(this.type).thenReturn(mimeType)
-            `when`(this.extras).thenReturn(bundle)
-            `when`(this.clipData).thenReturn(clipData)
         }
     }
 
@@ -72,7 +43,7 @@ class ShareIntentMatcherTest {
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
             mimeType = "image/jpeg",
-            extraStreamUri = mockUriRule.createMockUri(uriString),
+            extraStreamUri = Uri.parse(uriString),
         )
 
         val result = handler.handleIntent(intent)
@@ -90,7 +61,7 @@ class ShareIntentMatcherTest {
             action = Intent.ACTION_SEND,
             mimeType = "image/png",
             extraStreamUri = null,
-            clipUris = listOf(mockUriRule.createMockUri(uriString)),
+            clipUris = listOf(Uri.parse(uriString)),
         )
 
         val result = handler.handleIntent(intent)
@@ -109,9 +80,9 @@ class ShareIntentMatcherTest {
             action = Intent.ACTION_SEND_MULTIPLE,
             mimeType = "image/*",
             extraStreamUris = arrayListOf(
-                mockUriRule.createMockUri(uri1),
-                mockUriRule.createMockUri(uri2),
-                mockUriRule.createMockUri(uri1),
+                Uri.parse(uri1),
+                Uri.parse(uri2),
+                Uri.parse(uri1),
             ),
         )
 
@@ -132,8 +103,8 @@ class ShareIntentMatcherTest {
             mimeType = "image/webp",
             extraStreamUris = null,
             clipUris = listOf(
-                mockUriRule.createMockUri(uri1),
-                mockUriRule.createMockUri(uri2),
+                Uri.parse(uri1),
+                Uri.parse(uri2),
             ),
         )
 
@@ -147,7 +118,7 @@ class ShareIntentMatcherTest {
 
     @Test
     fun nonImageOrNullMimeType_whenMatched_returnsNull() {
-        val uri = mockUriRule.createMockUri("content://media/external/file/1")
+        val uri = Uri.parse("content://media/external/file/1")
 
         assertNull(handler.handleIntent(createSendIntent(mimeType = "text/plain", extraStreamUri = uri)))
         assertNull(handler.handleIntent(createSendIntent(mimeType = "application/pdf", extraStreamUri = uri)))
@@ -156,15 +127,10 @@ class ShareIntentMatcherTest {
 
     @Test
     fun directShareShortcutIdPresent_whenMatched_returnsNull() {
-        val uri = mockUriRule.createMockUri("content://media/external/images/1")
-        val bundle = mock(Bundle::class.java).apply {
-            `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(uri)
-            `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_channel_c1")
-        }
-        val intent = mock(Intent::class.java).apply {
-            `when`(action).thenReturn(Intent.ACTION_SEND)
-            `when`(type).thenReturn("image/jpeg")
-            `when`(extras).thenReturn(bundle)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, Uri.parse("content://media/external/images/1"))
+            putExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID, "share_channel_c1")
         }
 
         assertNull(handler.handleIntent(intent))
@@ -172,11 +138,10 @@ class ShareIntentMatcherTest {
 
     @Test
     fun fileSchemeUri_whenMatched_isRejected() {
-        val fileUri = mockUriRule.createMockUri("file:///data/user/0/com.example.shine/secret.png")
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
             mimeType = "image/png",
-            extraStreamUri = fileUri,
+            extraStreamUri = Uri.parse("file:///data/user/0/com.example.shine/secret.png"),
         )
 
         assertNull(handler.handleIntent(intent))
@@ -184,7 +149,7 @@ class ShareIntentMatcherTest {
 
     @Test
     fun unsupportedActionOrEmptyStream_whenMatched_returnsNull() {
-        val contentUri = mockUriRule.createMockUri("content://media/external/images/1")
+        val contentUri = Uri.parse("content://media/external/images/1")
 
         assertNull(handler.handleIntent(createSendIntent(action = Intent.ACTION_VIEW, extraStreamUri = contentUri)))
         assertNull(handler.handleIntent(createSendIntent(action = Intent.ACTION_SEND, extraStreamUri = null)))

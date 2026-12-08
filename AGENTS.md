@@ -27,7 +27,7 @@ Tài liệu này cung cấp toàn bộ hướng dẫn, quy chuẩn kiến trúc,
 | **Local Storage** | Room Database + DataStore Preferences | Room `2.8.5`, DataStore `1.2.1` |
 | **Paging** | AndroidX Paging 3 | Paging Compose `3.3.6`, `RemoteMediator`, `PagingSource` |
 | **Image Loading** | Coil Compose | `io.coil-kt:coil-compose:2.7.0` |
-| **Testing** | JUnit 4, Kotlinx Coroutines Test, Turbine, MockWebServer, Paging Testing, Room Testing | Ưu tiên Fake (`:core:testing`, `testFixtures`); Mockito chỉ dùng ở boundary hệ thống; hỗ trợ DAO `androidTest` |
+| **Testing** | JUnit 4, Kotlinx Coroutines Test, Turbine, Robolectric, MockWebServer, Paging Testing, Room Testing | Ưu tiên Fake (`:core:testing`, `testFixtures`); dùng Robolectric cho Android APIs (`Uri`, `Intent`, `Bundle`); hỗ trợ DAO `androidTest` |
 
 ---
 
@@ -52,7 +52,7 @@ Shine/
 │   ├── alarm/                     # AlarmManager scheduler, notifications & ringing engine
 │   ├── location/                  # FusedLocation / GPS tracking
 │   ├── payment/                   # Google Play Billing wrapper
-│   └── testing/                   # Shared test fakes, rules (MainDispatcherRule, MockUriRule) & fixtures
+│   └── testing/                   # Shared test fakes, rules (MainDispatcherRule) & fixtures
 ├── feature/                       # Mỗi feature tách thành :api (NavKeys, DeepLink contracts) & :impl (UI, ViewModel, NavigationModule)
 │   ├── alarm/{api,impl}           # Alarm list & configuration
 │   ├── auth/{api,impl}            # Authentication (SignIn)

@@ -22,6 +22,7 @@ junitVersion = "1.1.5"
 espressoCore = "3.5.1"
 coil = "2.7.0"
 mockito = "5.14.2"
+robolectric = "4.18.1"
 camerax = "1.5.0"
 socketIo = "2.1.2"
 work = "2.10.0"
@@ -86,6 +87,7 @@ androidx-test-runner = { group = "androidx.test", name = "runner", version.ref =
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }

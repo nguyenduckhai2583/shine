@@ -1,7 +1,6 @@
 package com.example.shine.feature.profile.navigation
 
 import android.content.Intent
-import android.os.Bundle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
@@ -12,9 +11,10 @@ import com.example.shine.feature.profile.api.ProfileNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.`when`
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class ProfileShortcutMatcherTest {
 
     private val handler = AppDeepLinkHandler(
@@ -27,11 +27,9 @@ class ProfileShortcutMatcherTest {
 
     @Test
     fun profileShortcutAction_whenMatched_returnsHomeAndProfile() {
-        val bundle = mock(Bundle::class.java)
-        `when`(bundle.getString(AppShortcutManager.EXTRA_SHORTCUT_ACTION))
-            .thenReturn(AppShortcutManager.ACTION_OPEN_PROFILE)
-        val intent = mock(Intent::class.java)
-        `when`(intent.extras).thenReturn(bundle)
+        val intent = Intent().apply {
+            putExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION, AppShortcutManager.ACTION_OPEN_PROFILE)
+        }
 
         assertEquals(
             DeepLinkResult.Replace(listOf(HomeNavKey, ProfileNavKey)),
@@ -41,10 +39,9 @@ class ProfileShortcutMatcherTest {
 
     @Test
     fun unrelatedShortcutAction_whenMatched_returnsNull() {
-        val bundle = mock(Bundle::class.java)
-        `when`(bundle.getString(AppShortcutManager.EXTRA_SHORTCUT_ACTION)).thenReturn("other")
-        val intent = mock(Intent::class.java)
-        `when`(intent.extras).thenReturn(bundle)
+        val intent = Intent().apply {
+            putExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION, "other")
+        }
 
         assertNull(handler.handleIntent(intent))
     }
