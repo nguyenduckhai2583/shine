@@ -21,6 +21,16 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE workspaceId = :workspaceId ORDER BY createdAt DESC, lastActivityAt DESC LIMIT :limit")
     suspend fun getChannels(workspaceId: String, limit: Int = -1): List<ChannelEntity>
 
+    @Query(
+        "SELECT * FROM channels WHERE workspaceId = :workspaceId AND syncStatus != :excludedStatus " +
+            "ORDER BY COALESCE(lastActivityAt, createdAt, 0) DESC LIMIT :limit",
+    )
+    suspend fun getRecentChannels(
+        workspaceId: String,
+        limit: Int = 3,
+        excludedStatus: SyncStatus = SyncStatus.ERROR,
+    ): List<ChannelEntity>
+
     @Query("SELECT * FROM channels WHERE localId = :idOrLocalId OR id = :idOrLocalId LIMIT 1")
     suspend fun getChannel(idOrLocalId: String): ChannelEntity?
 

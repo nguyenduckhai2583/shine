@@ -21,6 +21,17 @@ class FakeChannelDao : ChannelDao {
     override suspend fun getChannels(workspaceId: String, limit: Int): List<ChannelEntity> =
         filterAndSort(entitiesFlow.value, workspaceId, limit)
 
+    override suspend fun getRecentChannels(
+        workspaceId: String,
+        limit: Int,
+        excludedStatus: SyncStatus,
+    ): List<ChannelEntity> = filterAndSort(
+        list = entitiesFlow.value,
+        workspaceId = workspaceId,
+        limit = limit,
+        excludedStatus = excludedStatus,
+    )
+
     override suspend fun getChannel(idOrLocalId: String): ChannelEntity? =
         entitiesFlow.value.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId }
 
@@ -84,9 +95,10 @@ class FakeChannelDao : ChannelDao {
         list: List<ChannelEntity>,
         workspaceId: String,
         limit: Int,
+        excludedStatus: SyncStatus? = null,
     ): List<ChannelEntity> {
         val sorted = list
-            .filter { it.workspaceId == workspaceId }
+            .filter { it.workspaceId == workspaceId && (excludedStatus == null || it.syncStatus != excludedStatus) }
             .sortedWith(
                 compareByDescending<ChannelEntity> { it.createdAt }
                     .thenByDescending { it.lastActivityAt },

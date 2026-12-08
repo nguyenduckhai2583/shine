@@ -1,8 +1,8 @@
 package com.example.shine.core.network.socket.event
 
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.network.socket.SocketConstants
 import com.example.shine.core.network.socket.model.ConvSocketMessage
-import com.example.shine.core.network.socket.model.ConversationType
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive

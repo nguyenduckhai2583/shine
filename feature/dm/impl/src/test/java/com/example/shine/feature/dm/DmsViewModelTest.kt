@@ -28,7 +28,7 @@ class DmsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val initialDms = listOf(testDirectMessage(id = "1", name = "Alice", time = 1000L))
+    private val initialDms = listOf(testDirectMessage(id = "1", name = "Alice", lastActivityAt = 1000L))
     private lateinit var dmRepository: FakeDirectMessageRepository
     private lateinit var sessionScope: CoroutineScope
     private lateinit var sessionManager: SessionManager

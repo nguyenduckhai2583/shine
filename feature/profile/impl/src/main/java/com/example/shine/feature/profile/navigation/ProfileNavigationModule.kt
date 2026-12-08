@@ -1,18 +1,14 @@
 package com.example.shine.feature.profile.navigation
 
-import android.os.Bundle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.DeepLinkRequest
-import androidx.navigation3.runtime.deeplink.IntentExtrasKey
 import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.core.navigation.rememberDetailOnBack
-import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.feature.camera.api.CameraCaptureNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.ProfileRoute
@@ -53,15 +49,4 @@ object ProfileNavigationModule {
         ProfileShortcutMatcher().withBackStack { matchResult ->
             listOf<NavKey>(HomeNavKey, matchResult.key)
         }
-}
-
-internal class ProfileShortcutMatcher :
-    DeepLinkMatcher<ProfileNavKey, DeepLinkMatcher.MatchResult<ProfileNavKey>>() {
-
-    override fun matchRequest(request: DeepLinkRequest): MatchResult<ProfileNavKey>? {
-        val bundle: Bundle = request.extras[DeepLinkRequest.IntentExtrasKey] ?: return null
-        val shortcutAction = bundle.getString(AppShortcutManager.EXTRA_SHORTCUT_ACTION)
-        if (shortcutAction != AppShortcutManager.ACTION_OPEN_PROFILE) return null
-        return MatchResult(ProfileNavKey)
-    }
 }

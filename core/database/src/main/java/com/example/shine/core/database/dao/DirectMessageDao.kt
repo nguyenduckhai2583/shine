@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface DirectMessageDao {
 
-    @Query("SELECT * FROM direct_messages ORDER BY COALESCE(time, 0) DESC")
+    @Query("SELECT * FROM direct_messages ORDER BY COALESCE(lastActivityAt, createdAt, 0) DESC")
     fun observeDirectMessages(): Flow<List<DirectMessageEntity>>
 
     @Query("SELECT * FROM direct_messages WHERE id = :id LIMIT 1")
     fun observeDirectMessage(id: String): Flow<DirectMessageEntity?>
 
-    @Query("SELECT * FROM direct_messages ORDER BY COALESCE(time, 0) DESC")
-    suspend fun getDirectMessages(): List<DirectMessageEntity>
+    @Query("SELECT * FROM direct_messages ORDER BY COALESCE(lastActivityAt, createdAt, 0) DESC LIMIT :limit")
+    suspend fun getDirectMessages(limit: Int = -1): List<DirectMessageEntity>
 
     @Query("SELECT * FROM direct_messages WHERE id = :id LIMIT 1")
     suspend fun getDirectMessage(id: String): DirectMessageEntity?

@@ -43,7 +43,7 @@ object DmNavigationModule {
         ) { key ->
             val viewModel =
                 hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
-                    creationCallback = { factory -> factory.create(key.dmId) },
+                    creationCallback = { factory -> factory.create(key.dmId, key.shareImageUris) },
                 )
             DirectMessageDetailRoute(
                 viewModel = viewModel,
@@ -95,6 +95,13 @@ object DmNavigationModule {
             uriPattern = DeepLinkUri(DmDeepLinks.dmWithMessagePattern(config.host)),
             serializer = DirectMessageDetailNavKey.serializer(),
         ).withBackStack { matchResult ->
+            listOf<NavKey>(HomeNavKey, matchResult.key)
+        }
+
+    @IntoSet
+    @Provides
+    fun provideDmDirectShareMatcher(): DeepLinkMatcher<NavKey, *> =
+        DmDirectShareMatcher().withBackStack { matchResult ->
             listOf<NavKey>(HomeNavKey, matchResult.key)
         }
 }

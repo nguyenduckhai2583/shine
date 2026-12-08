@@ -43,18 +43,8 @@ class ShareViewModel @AssistedInject constructor(
             ) { channels, dms, query ->
                 val channelTargets = channels
                     .filter { it.syncStatus != SyncStatus.ERROR }
-                    .map { channel ->
-                        ShareTarget.ChannelTarget(
-                            channel = channel,
-                            recencySeconds = channel.lastActivityAt ?: channel.createdAt ?: 0L,
-                        )
-                    }
-                val dmTargets = dms.map { dm ->
-                    ShareTarget.DmTarget(
-                        directMessage = dm,
-                        recencySeconds = dm.time ?: dm.lastActivityAt ?: dm.createdAt ?: 0L,
-                    )
-                }
+                    .map { channel -> ShareTarget.ChannelTarget(channel) }
+                val dmTargets = dms.map { dm -> ShareTarget.DmTarget(dm) }
 
                 val merged = (channelTargets + dmTargets).sortedWith(
                     compareByDescending<ShareTarget> { it.recencySeconds }

@@ -9,7 +9,10 @@ import com.example.shine.core.navigation.deeplink.InternalDeepLinks
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ChannelDetailNavKey(val channelId: String) : AuthenticatedNavKey
+data class ChannelDetailNavKey(
+    val channelId: String,
+    val shareImageUris: List<String> = emptyList(),
+) : AuthenticatedNavKey
 
 object ChannelDeepLinks {
     const val PATH_CHAT = "chat"

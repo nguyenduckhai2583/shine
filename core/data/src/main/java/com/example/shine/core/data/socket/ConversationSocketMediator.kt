@@ -11,7 +11,7 @@ import com.example.shine.core.network.socket.SocketMediator
 import com.example.shine.core.network.socket.event.ConversationCreatedEvent
 import com.example.shine.core.network.socket.event.SocketEvent
 import com.example.shine.core.network.socket.model.ConvSocketMessage
-import com.example.shine.core.network.socket.model.ConversationType
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.session.SessionManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement

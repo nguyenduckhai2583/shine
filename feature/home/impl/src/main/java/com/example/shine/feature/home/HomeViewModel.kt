@@ -77,9 +77,10 @@ class HomeViewModel @Inject constructor(
             isSwitchingWorkspace.value = true
             try {
                 shortcutManager.removeRecentChannelShortcut()
+                shortcutManager.removeShareShortcuts()
                 userRepository.getChatUsers(workspaceId)
                 workspaceRepository.selectWorkspace(workspaceId)
-                authRepository.session.filter { it?.workspaceId == workspaceId }.first()
+                authRepository.session.first { it?.workspaceId == workspaceId }
             } finally {
                 isSwitchingWorkspace.value = false
             }

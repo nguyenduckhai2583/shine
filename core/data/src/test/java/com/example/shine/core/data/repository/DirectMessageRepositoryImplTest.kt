@@ -77,7 +77,7 @@ class DirectMessageRepositoryImplTest {
 
         val cached = directMessageDao.getDirectMessages()
         assertEquals(2, cached.size)
-        // sorted descending by time
+        // sorted descending by lastActivityAt
         assertEquals("dm-2", cached[0].id)
         assertEquals("Alice Smith", cached[0].name)
         assertEquals("dm-1", cached[1].id)
@@ -96,7 +96,7 @@ class DirectMessageRepositoryImplTest {
     @Test
     fun getDirectMessageFlow_observesSpecificMessage() = runTest {
         directMessageDao.upsertDirectMessage(
-            DirectMessageEntity(id = "dm-1", name = "Team Alpha", time = 100L),
+            DirectMessageEntity(id = "dm-1", name = "Team Alpha", lastActivityAt = 100L),
         )
 
         val message = repository.getDirectMessageFlow("dm-1").first()
@@ -109,7 +109,7 @@ class DirectMessageRepositoryImplTest {
 
     @Test
     fun onDirectMessageCreated_upsertsToDao() = runTest {
-        val newDm = DirectMessage(id = "dm-3", name = "Direct Chat", time = 300L)
+        val newDm = DirectMessage(id = "dm-3", name = "Direct Chat", lastActivityAt = 300L)
         repository.onDirectMessageCreated(newDm)
 
         val saved = directMessageDao.getDirectMessage("dm-3")
@@ -120,7 +120,7 @@ class DirectMessageRepositoryImplTest {
     @Test
     fun clear_clearsDao() = runTest {
         directMessageDao.upsertDirectMessage(
-            DirectMessageEntity(id = "1", name = "DM", time = 10L),
+            DirectMessageEntity(id = "1", name = "DM", lastActivityAt = 10L),
         )
         repository.clear()
         assertTrue(directMessageDao.getDirectMessages().isEmpty())

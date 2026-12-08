@@ -17,13 +17,17 @@ import kotlinx.coroutines.flow.stateIn
 
 sealed interface DirectMessageDetailUiState {
     data object Loading : DirectMessageDetailUiState
-    data class Success(val directMessage: DirectMessage) : DirectMessageDetailUiState
+    data class Success(
+        val directMessage: DirectMessage,
+        val shareImageUris: List<String> = emptyList(),
+    ) : DirectMessageDetailUiState
     data class Error(val message: UiText = UiText.Resource(R.string.error_unknown)) : DirectMessageDetailUiState
 }
 
 @HiltViewModel(assistedFactory = DirectMessageDetailViewModel.Factory::class)
 class DirectMessageDetailViewModel @AssistedInject constructor(
     @Assisted private val dmId: String,
+    @Assisted private val shareImageUris: List<String> = emptyList(),
     private val directMessageRepository: DirectMessageRepository,
 ) : BaseViewModel() {
 
@@ -31,7 +35,10 @@ class DirectMessageDetailViewModel @AssistedInject constructor(
         .getDirectMessageFlow(dmId)
         .map { dm ->
             if (dm != null) {
-                DirectMessageDetailUiState.Success(dm)
+                DirectMessageDetailUiState.Success(
+                    directMessage = dm,
+                    shareImageUris = shareImageUris,
+                )
             } else {
                 DirectMessageDetailUiState.Error()
             }
@@ -52,6 +59,6 @@ class DirectMessageDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(dmId: String): DirectMessageDetailViewModel
+        fun create(dmId: String, shareImageUris: List<String>): DirectMessageDetailViewModel
     }
 }

@@ -151,6 +151,32 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun getRecentChannels_excludesErrorSyncStatus() = runTest {
+        dao.upsertChannel(
+            ChannelEntity(
+                localId = "c1",
+                workspaceId = "ws-1",
+                name = "Valid",
+                createdAt = 1000L,
+                syncStatus = SyncStatus.SYNCED,
+            ),
+        )
+        dao.upsertChannel(
+            ChannelEntity(
+                localId = "c2",
+                workspaceId = "ws-1",
+                name = "Errored",
+                createdAt = 2000L,
+                syncStatus = SyncStatus.ERROR,
+            ),
+        )
+
+        val recent = repository.getRecentChannels("ws-1", limit = 3)
+        assertEquals(1, recent.size)
+        assertEquals("Valid", recent[0].name)
+    }
+
+    @Test
     fun clear_clearsRoomAndCancelsSync() = runTest {
         dao.upsertChannel(ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Test"))
 

@@ -62,8 +62,8 @@ class ShareViewModelTest {
         channelRepository.sendChannels(listOf(testChannel(id = "c1", name = "general", lastActivityAt = 100L)))
         directMessageRepository.sendDirectMessages(
             listOf(
-                testDirectMessage(id = "d1", name = "Alice", time = 200L),
-                DirectMessage(id = "d2", name = "Bob", time = null, lastActivityAt = 150L),
+                testDirectMessage(id = "d1", name = "Alice", lastActivityAt = 200L),
+                DirectMessage(id = "d2", name = "Bob", createdAt = 150L, lastActivityAt = null),
             ),
         )
 
@@ -94,7 +94,7 @@ class ShareViewModelTest {
             testDirectMessage(
                 id = "d$index",
                 name = "dm-$index",
-                time = index * 10L + 5L,
+                lastActivityAt = index * 10L + 5L,
             )
         }
         channelRepository.sendChannels(channels)
@@ -141,7 +141,7 @@ class ShareViewModelTest {
             )
         }
         val dms = listOf(
-            testDirectMessage(id = "d1", name = "Archive Bot", time = 5L),
+            testDirectMessage(id = "d1", name = "Archive Bot", lastActivityAt = 5L),
         )
         channelRepository.sendChannels(channels)
         directMessageRepository.sendDirectMessages(dms)

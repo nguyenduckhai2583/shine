@@ -41,6 +41,7 @@ object NetworkModule {
         ignoreUnknownKeys = true
         explicitNulls = false
         encodeDefaults = true
+        coerceInputValues = true
     }
 
     @Provides

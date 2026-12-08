@@ -20,7 +20,10 @@ class DirectMessageDetailViewModelTest {
     fun load_success_showsDirectMessage() = runTest {
         repository.sendDirectMessages(listOf(DM))
 
-        val viewModel = DirectMessageDetailViewModel("1", repository)
+        val viewModel = DirectMessageDetailViewModel(
+            dmId = "1",
+            directMessageRepository = repository,
+        )
         viewModel.uiState.test {
             assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
             cancelAndIgnoreRemainingEvents()
@@ -28,8 +31,27 @@ class DirectMessageDetailViewModelTest {
     }
 
     @Test
+    fun load_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
+        repository.sendDirectMessages(listOf(DM))
+        val sharedUris = listOf("content://media/external/images/2")
+
+        val viewModel = DirectMessageDetailViewModel(
+            dmId = "1",
+            shareImageUris = sharedUris,
+            directMessageRepository = repository,
+        )
+        viewModel.uiState.test {
+            assertEquals(DirectMessageDetailUiState.Success(DM, sharedUris), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun dmNull_showsErrorUntilFetched() = runTest {
-        val viewModel = DirectMessageDetailViewModel("1", repository)
+        val viewModel = DirectMessageDetailViewModel(
+            dmId = "1",
+            directMessageRepository = repository,
+        )
         viewModel.uiState.test {
             assertEquals(DirectMessageDetailUiState.Error(), awaitItem())
 
@@ -44,7 +66,10 @@ class DirectMessageDetailViewModelTest {
         repository.sendDirectMessages(listOf(DM))
         repository.nextError = RuntimeException("Offline")
 
-        val viewModel = DirectMessageDetailViewModel("1", repository)
+        val viewModel = DirectMessageDetailViewModel(
+            dmId = "1",
+            directMessageRepository = repository,
+        )
         viewModel.uiState.test {
             assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
             cancelAndIgnoreRemainingEvents()

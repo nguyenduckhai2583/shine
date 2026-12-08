@@ -34,11 +34,7 @@ class DirectMessageRepositoryImpl @Inject constructor(
 
         val rawDms = chatApi.getDirectMessages()
         val dms = rawDms.map { it.toDomain(currentUserId, chatUsersMap) }
-            .sortedWith { a, b ->
-                val t1 = a.time ?: 0L
-                val t2 = b.time ?: 0L
-                t2.compareTo(t1)
-            }
+            .sortedByDescending { it.lastUpdatedAt }
 
         directMessageDao.replaceDirectMessages(dms.map { it.toEntity() })
     }
@@ -46,6 +42,9 @@ class DirectMessageRepositoryImpl @Inject constructor(
     override suspend fun getDirectMessage(id: String): Result<Unit> = suspendRunCatching {
         getDirectMessages().getOrThrow()
     }
+
+    override suspend fun getRecentDirectMessages(limit: Int): List<DirectMessage> =
+        directMessageDao.getDirectMessages(limit).map { it.toDomain() }
 
     override fun getDirectMessagesFlow(): Flow<List<DirectMessage>> =
         directMessageDao.observeDirectMessages().map { entities ->

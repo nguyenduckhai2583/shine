@@ -1,7 +1,9 @@
 package com.example.shine.feature.channel.navigation
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
@@ -32,6 +34,7 @@ class ChannelDeepLinkMatcherTest {
                 ChannelNavigationModule.provideChannelDeepLinkMatcher(config),
                 ChannelNavigationModule.provideChannelWithMessageDeepLinkMatcher(config),
                 ChannelNavigationModule.provideChannelShortcutMatcher(),
+                ChannelNavigationModule.provideChannelDirectShareMatcher(),
             ),
         )
     }
@@ -79,6 +82,76 @@ class ChannelDeepLinkMatcherTest {
     @Test
     fun handleIntent_unmatchedHost_returnsNull() {
         val intent = mockUriRule.createViewIntent("https://evil.com/chat/channels/chan-123")
+        assertNull(handler.handleIntent(intent))
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun handleIntent_directShareChannel_returnsHomeAndChannelDetailWithShareImageUris() {
+        val uriString = "content://media/external/images/1"
+        val mockUri = mockUriRule.createMockUri(uriString)
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_channel_c1")
+            `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(mockUri)
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND)
+            `when`(type).thenReturn("image/jpeg")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        assertEquals(
+            DeepLinkResult.Replace(
+                listOf(
+                    HomeNavKey,
+                    ChannelDetailNavKey(channelId = "c1", shareImageUris = listOf(uriString)),
+                ),
+            ),
+            handler.handleIntent(intent),
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun handleIntent_directShareMultipleImagesToChannel_returnsHomeAndChannelDetailWithShareImageUris() {
+        val uri1 = "content://media/external/images/1"
+        val uri2 = "content://media/external/images/2"
+        val mockUris = arrayListOf(
+            mockUriRule.createMockUri(uri1),
+            mockUriRule.createMockUri(uri2),
+        )
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_channel_c2")
+            `when`(getParcelableArrayList<Uri>(Intent.EXTRA_STREAM)).thenReturn(mockUris)
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND_MULTIPLE)
+            `when`(type).thenReturn("image/*")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        assertEquals(
+            DeepLinkResult.Replace(
+                listOf(
+                    HomeNavKey,
+                    ChannelDetailNavKey(channelId = "c2", shareImageUris = listOf(uri1, uri2)),
+                ),
+            ),
+            handler.handleIntent(intent),
+        )
+    }
+
+    @Test
+    fun handleIntent_directShareDmTarget_returnsNull() {
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_dm_d1")
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND)
+            `when`(type).thenReturn("image/jpeg")
+            `when`(extras).thenReturn(bundle)
+        }
+
         assertNull(handler.handleIntent(intent))
     }
 }

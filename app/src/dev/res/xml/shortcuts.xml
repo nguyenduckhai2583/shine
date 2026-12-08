@@ -15,4 +15,9 @@
                 android:value="open_profile" />
         </intent>
     </shortcut>
+
+    <share-target android:targetClass="com.example.shine.MainActivity">
+        <data android:mimeType="image/*" />
+        <category android:name="com.example.shine.category.SHARE_TARGET" />
+    </share-target>
 </shortcuts>

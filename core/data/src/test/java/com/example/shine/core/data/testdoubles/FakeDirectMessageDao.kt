@@ -12,13 +12,15 @@ class FakeDirectMessageDao : DirectMessageDao {
     private val messagesFlow = MutableStateFlow<List<DirectMessageEntity>>(emptyList())
 
     override fun observeDirectMessages(): Flow<List<DirectMessageEntity>> =
-        messagesFlow.map { list -> list.sortedByDescending { it.time ?: 0L } }
+        messagesFlow.map { list -> list.sortedByDescending { it.lastActivityAt ?: it.createdAt ?: 0L } }
 
     override fun observeDirectMessage(id: String): Flow<DirectMessageEntity?> =
         messagesFlow.map { list -> list.find { it.id == id } }
 
-    override suspend fun getDirectMessages(): List<DirectMessageEntity> =
-        messagesFlow.value.sortedByDescending { it.time ?: 0L }
+    override suspend fun getDirectMessages(limit: Int): List<DirectMessageEntity> {
+        val sorted = messagesFlow.value.sortedByDescending { it.lastActivityAt ?: it.createdAt ?: 0L }
+        return if (limit > 0) sorted.take(limit) else sorted
+    }
 
     override suspend fun getDirectMessage(id: String): DirectMessageEntity? =
         messagesFlow.value.find { it.id == id }

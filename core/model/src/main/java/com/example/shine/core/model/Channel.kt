@@ -11,4 +11,5 @@ data class Channel(
     override val lastActivityAt: Long?,
     val syncStatus: SyncStatus = SyncStatus.SYNCED,
     val syncErrorMessage: String? = null,
+    override val type: ConversationType = ConversationType.CHANNEL,
 ) : Conversation

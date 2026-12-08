@@ -31,7 +31,7 @@ class ChannelRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> =
-        channelDao.getChannels(workspaceId, limit).map { it.toDomain() }
+        channelDao.getRecentChannels(workspaceId, limit).map { it.toDomain() }
 
     override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> = suspendRunCatching {
         val channel = api.getConversation(id).toDomain()

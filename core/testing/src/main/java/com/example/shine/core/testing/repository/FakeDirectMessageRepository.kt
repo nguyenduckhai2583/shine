@@ -34,6 +34,11 @@ class FakeDirectMessageRepository(
     override suspend fun getDirectMessage(id: String): Result<Unit> =
         nextError?.let { Result.failure(it) } ?: Result.success(Unit)
 
+    override suspend fun getRecentDirectMessages(limit: Int): List<DirectMessage> {
+        val sorted = dmsFlow.value.sortedByDescending { it.lastUpdatedAt }
+        return if (limit > 0) sorted.take(limit) else sorted
+    }
+
     override suspend fun onDirectMessageCreated(message: DirectMessage) {
         dmsFlow.update { it + message }
     }

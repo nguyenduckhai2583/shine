@@ -2,6 +2,7 @@ package com.example.shine.core.testing.data
 
 import com.example.shine.core.model.Alarm
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Project
 import com.example.shine.core.model.Session
@@ -79,13 +80,15 @@ fun testChannel(
 fun testDirectMessage(
     id: String = "dm-1",
     name: String = "Alice",
-    time: Long? = null,
-    type: String = "direct",
+    type: ConversationType = ConversationType.DIRECT,
+    createdAt: Long? = null,
+    lastActivityAt: Long? = null,
 ) = DirectMessage(
     id = id,
     name = name,
-    time = time,
     type = type,
+    createdAt = createdAt,
+    lastActivityAt = lastActivityAt,
 )
 
 fun testProject(

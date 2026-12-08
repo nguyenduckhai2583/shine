@@ -19,5 +19,7 @@ dependencies {
     implementation(projects.feature.home.api)
     implementation(projects.feature.conversationSettings.api)
 
+    implementation(libs.androidx.core.ktx)
+
     testImplementation(projects.core.testing)
 }

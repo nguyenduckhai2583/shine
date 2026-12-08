@@ -1,6 +1,9 @@
 package com.example.shine.core.network.dto
 
+import com.example.shine.core.model.ConversationType
+import com.example.shine.core.network.di.NetworkModule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DirectMessageDtoTest {
@@ -16,7 +19,7 @@ class DirectMessageDtoTest {
         val domain = dto.toDomain(currentUserId = "user-me")
         assertEquals("dm-1", domain.id)
         assertEquals("Project Discussion", domain.name)
-        assertEquals(1000L, domain.time)
+        assertEquals(1000L, domain.lastActivityAt)
     }
 
     @Test
@@ -33,7 +36,7 @@ class DirectMessageDtoTest {
 
         val domain = dto.toDomain(currentUserId = "user-me")
         assertEquals("Jane Doe", domain.name)
-        assertEquals(2000L, domain.time)
+        assertEquals(2000L, domain.lastActivityAt)
     }
 
     @Test
@@ -48,20 +51,26 @@ class DirectMessageDtoTest {
         val chatUsers = mapOf("user-other" to "Bob Smith")
         val domain = dto.toDomain(currentUserId = "user-me", chatUsersMap = chatUsers)
         assertEquals("Bob Smith", domain.name)
-        assertEquals(3000L, domain.time)
+        assertEquals(3000L, domain.createdAt)
+        assertNull(domain.lastActivityAt)
     }
 
     @Test
-    fun toDomain_prefersLatestMessageAtOverLastActivityAt() {
-        val dto = DirectMessageDto(
-            id = "dm-4",
-            name = "Test",
-            latestMessageAt = 5000L,
-            lastActivityAt = 4000L,
-            createdAt = 1000L,
+    fun deserialize_handlesKnownAndUnknownConversationTypes() {
+        val json = NetworkModule.provideJson()
+
+        val groupDto = json.decodeFromString<DirectMessageDto>(
+            """{"id":"dm-1","name":"Team","type":"GROUP"}""",
+        )
+        val unknownDto = json.decodeFromString<DirectMessageDto>(
+            """{"id":"dm-2","name":"Future","type":"UNKNOWN_FUTURE_TYPE"}""",
+        )
+        val nullDto = json.decodeFromString<DirectMessageDto>(
+            """{"id":"dm-3","name":"NullType","type":null}""",
         )
 
-        val domain = dto.toDomain()
-        assertEquals(5000L, domain.time)
+        assertEquals(ConversationType.GROUP, groupDto.type)
+        assertEquals(ConversationType.DIRECT, unknownDto.type)
+        assertEquals(ConversationType.DIRECT, nullDto.type)
     }
 }

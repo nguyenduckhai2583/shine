@@ -46,7 +46,12 @@ class ChannelDetailViewModelTest {
     fun load_success_showsChannelAndUpdatesShortcut() = runTest {
         repository.sendChannels(listOf(CHANNEL))
 
-        val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
+        val viewModel = ChannelDetailViewModel(
+            channelId = "1",
+            channelRepository = repository,
+            sessionManager = sessionManager,
+            shortcutManager = shortcutManager,
+        )
         viewModel.uiState.test {
             assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
             assertEquals("1", shortcutManager.lastUpdatedChannelId)
@@ -56,8 +61,31 @@ class ChannelDetailViewModelTest {
     }
 
     @Test
+    fun load_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
+        repository.sendChannels(listOf(CHANNEL))
+        val sharedUris = listOf("content://media/external/images/1")
+
+        val viewModel = ChannelDetailViewModel(
+            channelId = "1",
+            shareImageUris = sharedUris,
+            channelRepository = repository,
+            sessionManager = sessionManager,
+            shortcutManager = shortcutManager,
+        )
+        viewModel.uiState.test {
+            assertEquals(ChannelDetailUiState.Success(CHANNEL, sharedUris), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun channelNull_showsErrorUntilFetched() = runTest {
-        val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
+        val viewModel = ChannelDetailViewModel(
+            channelId = "1",
+            channelRepository = repository,
+            sessionManager = sessionManager,
+            shortcutManager = shortcutManager,
+        )
         viewModel.uiState.test {
             assertEquals(ChannelDetailUiState.Error(), awaitItem())
             assertNull(shortcutManager.lastUpdatedChannelId)
@@ -76,7 +104,12 @@ class ChannelDetailViewModelTest {
         repository.sendChannels(listOf(CHANNEL))
         repository.nextError = RuntimeException("Offline")
 
-        val viewModel = ChannelDetailViewModel("1", repository, sessionManager, shortcutManager)
+        val viewModel = ChannelDetailViewModel(
+            channelId = "1",
+            channelRepository = repository,
+            sessionManager = sessionManager,
+            shortcutManager = shortcutManager,
+        )
         viewModel.uiState.test {
             assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
             assertEquals("1", shortcutManager.lastUpdatedChannelId)

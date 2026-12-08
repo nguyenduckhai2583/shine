@@ -20,6 +20,7 @@ import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Workspace
 import com.example.shine.core.navigation.AppNavigator
@@ -86,16 +87,14 @@ fun MockListDetailNavDisplay(
         DirectMessage(
             id = "1",
             name = "Alice Smith",
-            time = 1_779_780_643L,
-            type = "direct",
+            type = ConversationType.DIRECT,
             createdAt = 1_779_700_000L,
             lastActivityAt = 1_779_780_643L,
         ),
         DirectMessage(
             id = "2",
             name = "Bob Jones",
-            time = 1_779_780_000L,
-            type = "direct",
+            type = ConversationType.DIRECT,
             createdAt = 1_779_600_000L,
             lastActivityAt = 1_779_780_000L,
         ),
@@ -196,8 +195,7 @@ fun MockListDetailNavDisplay(
                     ?: DirectMessage(
                         id = key.dmId,
                         name = "User ${key.dmId}",
-                        time = null,
-                        type = "direct",
+                        type = ConversationType.DIRECT,
                         createdAt = null,
                         lastActivityAt = null,
                     )

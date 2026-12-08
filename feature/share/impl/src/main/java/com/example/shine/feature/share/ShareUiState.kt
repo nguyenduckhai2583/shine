@@ -1,27 +1,25 @@
 package com.example.shine.feature.share
 
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.Conversation
 import com.example.shine.core.model.DirectMessage
 
 sealed interface ShareTarget {
-    val id: String
-    val name: String
-    val recencySeconds: Long
+    val conversation: Conversation
+    val id: String get() = conversation.id
+    val name: String get() = conversation.name
+    val recencySeconds: Long get() = conversation.lastUpdatedAt
 
     data class ChannelTarget(
         val channel: Channel,
-        override val recencySeconds: Long,
     ) : ShareTarget {
-        override val id: String get() = channel.id
-        override val name: String get() = channel.name
+        override val conversation: Conversation get() = channel
     }
 
     data class DmTarget(
         val directMessage: DirectMessage,
-        override val recencySeconds: Long,
     ) : ShareTarget {
-        override val id: String get() = directMessage.id
-        override val name: String get() = directMessage.name
+        override val conversation: Conversation get() = directMessage
     }
 }
 

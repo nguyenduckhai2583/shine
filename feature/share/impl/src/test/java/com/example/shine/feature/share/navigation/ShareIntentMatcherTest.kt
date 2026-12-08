@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.rules.MockUriRule
@@ -151,6 +152,22 @@ class ShareIntentMatcherTest {
         assertNull(handler.handleIntent(createSendIntent(mimeType = "text/plain", extraStreamUri = uri)))
         assertNull(handler.handleIntent(createSendIntent(mimeType = "application/pdf", extraStreamUri = uri)))
         assertNull(handler.handleIntent(createSendIntent(mimeType = null, extraStreamUri = uri)))
+    }
+
+    @Test
+    fun match_directShareShortcutIdPresent_returnsNull() {
+        val uri = mockUriRule.createMockUri("content://media/external/images/1")
+        val bundle = mock(Bundle::class.java).apply {
+            `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(uri)
+            `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_channel_c1")
+        }
+        val intent = mock(Intent::class.java).apply {
+            `when`(action).thenReturn(Intent.ACTION_SEND)
+            `when`(type).thenReturn("image/jpeg")
+            `when`(extras).thenReturn(bundle)
+        }
+
+        assertNull(handler.handleIntent(intent))
     }
 
     @Test

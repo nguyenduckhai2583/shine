@@ -2,7 +2,7 @@ package com.example.shine.core.network.socket
 
 import com.example.shine.core.network.socket.event.ConversationCreatedEvent
 import com.example.shine.core.network.socket.event.SocketEvent
-import com.example.shine.core.network.socket.model.ConversationType
+import com.example.shine.core.model.ConversationType
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals

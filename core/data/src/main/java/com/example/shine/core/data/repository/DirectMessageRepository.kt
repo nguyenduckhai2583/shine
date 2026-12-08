@@ -8,6 +8,8 @@ interface DirectMessageRepository {
 
     suspend fun getDirectMessage(id: String): Result<Unit>
 
+    suspend fun getRecentDirectMessages(limit: Int = -1): List<DirectMessage>
+
     fun getDirectMessagesFlow(): Flow<List<DirectMessage>>
 
     fun getDirectMessageFlow(id: String): Flow<DirectMessage?>

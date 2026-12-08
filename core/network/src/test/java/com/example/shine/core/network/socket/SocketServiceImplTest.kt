@@ -3,7 +3,7 @@ package com.example.shine.core.network.socket
 import com.example.shine.core.network.socket.client.SocketClient
 import com.example.shine.core.network.socket.event.ConversationCreatedEvent
 import com.example.shine.core.network.socket.event.SocketEvent
-import com.example.shine.core.network.socket.model.ConversationType
+import com.example.shine.core.model.ConversationType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

@@ -1,21 +1,17 @@
 package com.example.shine.feature.channel.navigation
 
-import android.os.Bundle
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.IntentExtrasKey
 import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkMatcher
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.core.navigation.rememberDetailOnBack
-import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.feature.channel.ChannelDetailRoute
 import com.example.shine.feature.channel.ChannelDetailViewModel
 import com.example.shine.feature.channel.ChannelsRoute
@@ -47,7 +43,7 @@ object ChannelNavigationModule {
         ) { key ->
             val viewModel =
                 hiltViewModel<ChannelDetailViewModel, ChannelDetailViewModel.Factory>(
-                    creationCallback = { factory -> factory.create(key.channelId) },
+                    creationCallback = { factory -> factory.create(key.channelId, key.shareImageUris) },
                 )
             ChannelDetailRoute(
                 viewModel = viewModel,
@@ -108,15 +104,11 @@ object ChannelNavigationModule {
         ChannelShortcutMatcher().withBackStack { matchResult ->
             listOf<NavKey>(HomeNavKey, matchResult.key)
         }
-}
 
-internal class ChannelShortcutMatcher :
-    DeepLinkMatcher<ChannelDetailNavKey, DeepLinkMatcher.MatchResult<ChannelDetailNavKey>>() {
-
-    override fun matchRequest(request: DeepLinkRequest): MatchResult<ChannelDetailNavKey>? {
-        val bundle: Bundle = request.extras[DeepLinkRequest.IntentExtrasKey] ?: return null
-        val channelId = bundle.getString(AppShortcutManager.EXTRA_CHANNEL_ID)
-        if (channelId.isNullOrBlank()) return null
-        return MatchResult(ChannelDetailNavKey(channelId = channelId))
-    }
+    @IntoSet
+    @Provides
+    fun provideChannelDirectShareMatcher(): DeepLinkMatcher<NavKey, *> =
+        ChannelDirectShareMatcher().withBackStack { matchResult ->
+            listOf<NavKey>(HomeNavKey, matchResult.key)
+        }
 }

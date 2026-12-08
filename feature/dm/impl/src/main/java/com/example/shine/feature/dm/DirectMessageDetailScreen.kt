@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.designsystem.util.TimeFormatter
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
 
 @Composable
@@ -104,11 +105,8 @@ private fun DirectMessageInfo(directMessage: DirectMessage) {
             .verticalScroll(rememberScrollState()),
     ) {
         InfoRow("Name", directMessage.name)
-        directMessage.type?.let { InfoRow("Type", it.replaceFirstChar { c -> c.uppercase() }) }
-        directMessage.time?.let { InfoRow("Last message", TimeFormatter.formatDateTime(it)) }
-        directMessage.lastActivityAt?.takeIf { it != directMessage.time }?.let {
-            InfoRow("Last activity", TimeFormatter.formatDateTime(it))
-        }
+        InfoRow("Type", directMessage.type.name.lowercase().replaceFirstChar { c -> c.uppercase() })
+        directMessage.lastActivityAt?.let { InfoRow("Last activity", TimeFormatter.formatDateTime(it)) }
         directMessage.createdAt?.let { InfoRow("Created", TimeFormatter.formatDateTime(it)) }
     }
 }
@@ -131,8 +129,7 @@ private fun DirectMessageDetailScreenPreview() {
                 directMessage = DirectMessage(
                     id = "1",
                     name = "Alice Smith",
-                    time = 1_779_780_643L,
-                    type = "direct",
+                    type = ConversationType.DIRECT,
                     createdAt = 1_779_700_000L,
                     lastActivityAt = 1_779_780_643L,
                 ),

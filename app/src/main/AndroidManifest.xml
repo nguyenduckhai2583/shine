@@ -46,6 +46,7 @@
                 <data android:host="${DEEP_LINK_HOST}" />
                 <data android:host="*.${DEEP_LINK_HOST}" />
                 <data android:pathPrefix="/chat/channels/" />
+                <data android:pathPrefix="/chat/direct-messages/" />
             </intent-filter>
 
             <!-- Opened by AlarmManager.AlarmClockInfo.showIntent from :core:alarm. Not BROWSABLE. -->

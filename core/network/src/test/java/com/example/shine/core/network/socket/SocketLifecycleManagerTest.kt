@@ -6,7 +6,7 @@ import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.network.socket.event.ConversationCreatedEvent
 import com.example.shine.core.network.socket.event.SocketEvent
 import com.example.shine.core.network.socket.model.ConvSocketMessage
-import com.example.shine.core.network.socket.model.ConversationType
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -22,13 +22,17 @@ import kotlinx.coroutines.launch
 
 sealed interface ChannelDetailUiState {
     data object Loading : ChannelDetailUiState
-    data class Success(val channel: Channel) : ChannelDetailUiState
+    data class Success(
+        val channel: Channel,
+        val shareImageUris: List<String> = emptyList(),
+    ) : ChannelDetailUiState
     data class Error(val message: UiText = UiText.Resource(R.string.error_unknown)) : ChannelDetailUiState
 }
 
 @HiltViewModel(assistedFactory = ChannelDetailViewModel.Factory::class)
 class ChannelDetailViewModel @AssistedInject constructor(
     @Assisted private val channelId: String,
+    @Assisted private val shareImageUris: List<String> = emptyList(),
     private val channelRepository: ChannelRepository,
     private val sessionManager: SessionManager,
     private val shortcutManager: AppShortcutManager,
@@ -38,7 +42,10 @@ class ChannelDetailViewModel @AssistedInject constructor(
         .getChannelFlow(channelId)
         .map { channel ->
             if (channel != null) {
-                ChannelDetailUiState.Success(channel)
+                ChannelDetailUiState.Success(
+                    channel = channel,
+                    shareImageUris = shareImageUris,
+                )
             } else {
                 ChannelDetailUiState.Error()
             }
@@ -66,6 +73,6 @@ class ChannelDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(channelId: String): ChannelDetailViewModel
+        fun create(channelId: String, shareImageUris: List<String>): ChannelDetailViewModel
     }
 }

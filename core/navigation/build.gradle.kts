@@ -14,6 +14,7 @@ dependencies {
     api(projects.core.model)
     implementation(projects.core.common)
 
+    implementation(libs.androidx.core.ktx)
     api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
     implementation(libs.kotlinx.serialization.json)

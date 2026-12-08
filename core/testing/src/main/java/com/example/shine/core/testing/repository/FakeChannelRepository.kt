@@ -2,6 +2,7 @@ package com.example.shine.core.testing.repository
 
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.testing.data.testChannel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +30,12 @@ class FakeChannelRepository(
     override fun getChannelFlow(id: String): Flow<Channel?> =
         channelsFlow.map { channels -> channels.find { it.id == id } }
 
-    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> =
-        channelsFlow.value.take(limit)
+    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> {
+        val sorted = channelsFlow.value
+            .filter { it.syncStatus != SyncStatus.ERROR }
+            .sortedByDescending { it.lastActivityAt ?: it.createdAt ?: 0L }
+        return if (limit > 0) sorted.take(limit) else sorted
+    }
 
     override suspend fun getChannels(workspaceId: String): Result<Unit> {
         getChannelsCallCount++

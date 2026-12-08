@@ -1,4 +1,4 @@
-package com.example.shine.core.network.socket.model
+package com.example.shine.core.model
 
 import kotlinx.serialization.Serializable
 

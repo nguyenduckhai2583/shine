@@ -31,7 +31,7 @@ import com.example.shine.core.database.entity.WorkspaceEntity
         ConversationSettingEntity::class,
         AlarmEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = false,
 )
 abstract class ShineDatabase : RoomDatabase() {

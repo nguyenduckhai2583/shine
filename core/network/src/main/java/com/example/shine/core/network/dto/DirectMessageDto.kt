@@ -1,5 +1,6 @@
 package com.example.shine.core.network.dto
 
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
 import kotlinx.serialization.Serializable
 
@@ -7,14 +8,11 @@ import kotlinx.serialization.Serializable
 data class DirectMessageDto(
     val id: String,
     val name: String? = null,
-    val type: String? = null,
+    val type: ConversationType = ConversationType.DIRECT,
     val recipientIds: List<String>? = null,
     val lastActivityAt: Long? = null,
-    val latestMessageAt: Long? = null,
     val createdAt: Long? = null,
-    val updatedAt: Long? = null,
     val members: List<DirectMessageMemberDto>? = null,
-    val latestMessage: DirectMessageLatestMessageDto? = null,
 )
 
 @Serializable
@@ -23,12 +21,6 @@ data class DirectMessageMemberDto(
     val email: String? = null,
     val firstName: String? = null,
     val lastName: String? = null,
-)
-
-@Serializable
-data class DirectMessageLatestMessageDto(
-    val id: String? = null,
-    val createdAt: Long? = null,
 )
 
 fun DirectMessageDto.toDomain(
@@ -55,18 +47,11 @@ fun DirectMessageDto.toDomain(
         else -> "Direct Message"
     }
 
-    val resolvedTime = latestMessageAt
-        ?: latestMessage?.createdAt
-        ?: lastActivityAt
-        ?: updatedAt
-        ?: createdAt
-
     return DirectMessage(
         id = id,
         name = resolvedName,
-        time = resolvedTime,
         type = type,
         createdAt = createdAt,
-        lastActivityAt = lastActivityAt ?: latestMessageAt,
+        lastActivityAt = lastActivityAt,
     )
 }

@@ -69,6 +69,7 @@ class HomeViewModelTest {
             assertEquals(1, userRepository.getChatUsersCalls)
             assertEquals("ws-2", userRepository.lastWorkspaceId)
             assertEquals(1, shortcutManager.removeRecentCalls)
+            assertEquals(1, shortcutManager.removeShareCalls)
             cancelAndIgnoreRemainingEvents()
         }
     }

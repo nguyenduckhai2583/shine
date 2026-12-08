@@ -179,7 +179,7 @@ private fun DirectMessageItem(
                 )
             },
             trailingContent = {
-                val formattedTime = TimeFormatter.formatTimeAgo(dm.time)
+                val formattedTime = TimeFormatter.formatTimeAgo(dm.lastActivityAt)
                 if (formattedTime.isNotEmpty()) {
                     Text(
                         text = formattedTime,
@@ -203,8 +203,16 @@ private fun DmsContentPreview() {
         DmsContent(
             uiState = DmsUiState(
                 dms = listOf(
-                    DirectMessage("1", "Alice Smith", System.currentTimeMillis() / 1000 - 300),
-                    DirectMessage("2", "Bob Johnson", System.currentTimeMillis() / 1000 - 7200),
+                    DirectMessage(
+                        id = "1",
+                        name = "Alice Smith",
+                        lastActivityAt = System.currentTimeMillis() / 1000 - 300,
+                    ),
+                    DirectMessage(
+                        id = "2",
+                        name = "Bob Johnson",
+                        lastActivityAt = System.currentTimeMillis() / 1000 - 7200,
+                    ),
                 ),
             ),
             onDmClick = {},

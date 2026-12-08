@@ -44,6 +44,7 @@ import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.designsystem.util.TimeFormatter
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
 
 @Composable
@@ -300,16 +301,14 @@ private val previewTargets = listOf(
             createdAt = 1_779_700_000L,
             lastActivityAt = 1_790_753_979L,
         ),
-        recencySeconds = 1_790_753_979L,
     ),
     ShareTarget.DmTarget(
         directMessage = DirectMessage(
             id = "d1",
             name = "Alice Smith",
-            time = 1_790_750_000L,
-            type = "direct",
+            type = ConversationType.DIRECT,
+            lastActivityAt = 1_790_750_000L,
         ),
-        recencySeconds = 1_790_750_000L,
     ),
     ShareTarget.ChannelTarget(
         channel = Channel(
@@ -322,7 +321,6 @@ private val previewTargets = listOf(
             createdAt = 1_779_600_000L,
             lastActivityAt = 1_790_700_000L,
         ),
-        recencySeconds = 1_790_700_000L,
     ),
 )
 
