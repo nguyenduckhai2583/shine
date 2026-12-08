@@ -6,12 +6,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraXConfig
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.example.shine.core.data.payment.PaymentLifecycleManager
-import com.example.shine.core.data.sync.ChannelSyncScheduler
-import com.example.shine.core.session.SessionCleaner
-import com.example.shine.core.network.TokenRefreshScheduler
-import com.example.shine.core.network.socket.SocketLifecycleManager
-import com.example.shine.core.widget.ChannelsWidgetSyncManager
+import com.example.shine.core.common.startup.AppStartupTask
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -19,22 +14,7 @@ import javax.inject.Inject
 class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Provider {
 
     @Inject
-    lateinit var sessionCleaner: SessionCleaner
-
-    @Inject
-    lateinit var tokenRefreshScheduler: TokenRefreshScheduler
-
-    @Inject
-    lateinit var socketLifecycleManager: SocketLifecycleManager
-
-    @Inject
-    lateinit var paymentLifecycleManager: PaymentLifecycleManager
-
-    @Inject
-    lateinit var channelSyncScheduler: ChannelSyncScheduler
-
-    @Inject
-    lateinit var channelsWidgetSyncManager: ChannelsWidgetSyncManager
+    lateinit var startupTasks: Set<@JvmSuppressWildcards AppStartupTask>
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -46,12 +26,7 @@ class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Pr
 
     override fun onCreate() {
         super.onCreate()
-        sessionCleaner.start()
-        tokenRefreshScheduler.start()
-        socketLifecycleManager.start()
-        paymentLifecycleManager.start()
-        channelSyncScheduler.scheduleDailySync()
-        channelsWidgetSyncManager.start()
+        startupTasks.forEach { it.start() }
     }
 
     override fun getCameraXConfig(): CameraXConfig {

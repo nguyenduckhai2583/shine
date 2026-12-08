@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 
 class ChannelsWidgetRefreshWorkerTest {
 
@@ -75,6 +76,19 @@ class ChannelsWidgetRefreshWorkerTest {
         val result = worker.doWork()
 
         assertEquals(ListenableWorker.Result.retry(), result)
+        assertEquals(1, channelRepository.getChannelsCallCount)
+    }
+
+    @Test
+    fun doWork_repositoryFailure_maxAttemptsReached_returnsFailure() = runTest {
+        sessionLocal.save(testSession(token = "jwt", workspaceId = "ws-1"))
+        channelRepository.nextError = RuntimeException("Network error")
+        `when`(workerParams.runAttemptCount).thenReturn(3)
+        val worker = ChannelsWidgetRefreshWorker(context, workerParams, channelRepository, sessionManager)
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.failure(), result)
         assertEquals(1, channelRepository.getChannelsCallCount)
     }
 }

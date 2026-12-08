@@ -34,9 +34,11 @@ import com.example.shine.core.model.isSignedIn
 import com.example.shine.feature.channel.api.ChannelIntent
 import com.example.shine.feature.home.api.HomeIntent
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 
 class ChannelsGlanceWidget : GlanceAppWidget() {
 
@@ -51,12 +53,15 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
         val channelRepository = entryPoint.channelRepository()
         val deepLinkHost = entryPoint.deepLinkConfig().host
 
-        val initialSession = sessionManager.getSession()
-        val initialWorkspaceId = initialSession?.workspaceId
-        val initialChannels = if (initialSession.isSignedIn && initialWorkspaceId != null) {
-            channelRepository.getRecentChannels(workspaceId = initialWorkspaceId, limit = 3)
-        } else {
-            emptyList()
+        val (initialSession, initialChannels) = withContext(Dispatchers.IO) {
+            val session = sessionManager.getSession()
+            val workspaceId = session?.workspaceId
+            val channels = if (session.isSignedIn && workspaceId != null) {
+                channelRepository.getRecentChannels(workspaceId = workspaceId, limit = 3)
+            } else {
+                emptyList()
+            }
+            session to channels
         }
 
         val channelsFlow = sessionManager.workspaceId

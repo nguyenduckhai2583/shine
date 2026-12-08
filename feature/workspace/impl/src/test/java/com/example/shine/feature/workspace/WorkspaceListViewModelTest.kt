@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -58,6 +59,9 @@ class WorkspaceListViewModelTest {
             viewModel.onSelectWorkspace("ws-2")
             awaitItem()
             viewModel.confirmSelection()
+            val submittingState = awaitItem()
+            assertTrue(submittingState.isSubmitting)
+            assertFalse(submittingState.canSubmit)
             assertEquals("ws-2", workspaceRepository.selectedWorkspaceId.value)
             cancelAndIgnoreRemainingEvents()
         }

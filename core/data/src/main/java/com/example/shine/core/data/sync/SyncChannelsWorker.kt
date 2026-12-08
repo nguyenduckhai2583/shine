@@ -26,7 +26,6 @@ class SyncChannelsWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val channelDao: ChannelDao,
     private val chatApi: ChatApi,
-    private val syncListeners: Set<@JvmSuppressWildcards ChannelSyncListener>,
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = coroutineScope {
@@ -38,13 +37,6 @@ class SyncChannelsWorker @AssistedInject constructor(
         val results = pendingChannels.map { channel ->
             async { syncChannel(channel) }
         }.awaitAll()
-
-        val anySuccess = results.any { it is SyncResult.Success }
-        if (anySuccess) {
-            syncListeners.forEach { listener ->
-                suspendRunCatching { listener.onChannelsSynced(appContext) }
-            }
-        }
 
         val hasRetry = results.any { it is SyncResult.Retry }
         if (hasRetry) Result.retry() else Result.success()

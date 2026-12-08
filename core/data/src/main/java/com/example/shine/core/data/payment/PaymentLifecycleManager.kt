@@ -1,6 +1,7 @@
 package com.example.shine.core.data.payment
 
 import com.example.shine.core.common.di.ApplicationScope
+import com.example.shine.core.common.startup.AppStartupTask
 import com.example.shine.core.common.util.AppLifecycleMonitor
 import com.example.shine.core.data.repository.PaymentRepository
 import com.example.shine.core.datastore.SessionLocalDataSource
@@ -23,10 +24,10 @@ class PaymentLifecycleManager @Inject constructor(
     private val paymentEngine: PaymentEngine,
     private val paymentRepository: PaymentRepository,
     @ApplicationScope private val scope: CoroutineScope,
-) {
+) : AppStartupTask {
     private var lifecycleJob: Job? = null
 
-    fun start() {
+    override fun start() {
         if (lifecycleJob?.isActive == true) return
 
         lifecycleJob = scope.launch {

@@ -1,11 +1,13 @@
 package com.example.shine.core.session
 
 import com.example.shine.core.common.di.ApplicationScope
+import com.example.shine.core.common.util.suspendRunCatching
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,30 +20,29 @@ class SessionPreloader @Inject constructor(
     private val tasks: Set<@JvmSuppressWildcards SessionPreloadTask>,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
-    private var hasPreloaded = false
+    private val hasPreloaded = AtomicBoolean(false)
 
     suspend fun preloadIfNeeded(workspaceId: String) {
-        if (hasPreloaded) return
-        hasPreloaded = true
+        if (!hasPreloaded.compareAndSet(false, true)) return
 
         val (awaitedTasks, fireAndForgetTasks) = tasks.partition { it.awaitCompletion }
 
         fireAndForgetTasks.forEach { task ->
             scope.launch {
-                runCatching { task.preload(workspaceId) }
+                suspendRunCatching { task.preload(workspaceId) }
             }
         }
 
         if (awaitedTasks.isNotEmpty()) {
             supervisorScope {
                 awaitedTasks
-                    .map { task -> async { runCatching { task.preload(workspaceId) } } }
+                    .map { task -> async { suspendRunCatching { task.preload(workspaceId) } } }
                     .awaitAll()
             }
         }
     }
 
     fun reset() {
-        hasPreloaded = false
+        hasPreloaded.set(false)
     }
 }

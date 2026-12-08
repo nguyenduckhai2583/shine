@@ -2,6 +2,7 @@ package com.example.shine.core.network
 
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
+import com.example.shine.core.common.startup.AppStartupTask
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.model.Session
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,10 +31,10 @@ class TokenRefreshScheduler @Inject constructor(
     private val tokenRefresher: TokenRefresher,
     @ApplicationScope private val scope: CoroutineScope,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) {
+) : AppStartupTask {
     private var job: Job? = null
 
-    fun start() {
+    override fun start() {
         if (job?.isActive == true) return
         job = scope.launchProactiveRefresh(
             sessions = local.session,

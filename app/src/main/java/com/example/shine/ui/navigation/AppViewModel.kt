@@ -11,13 +11,14 @@ import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.transformLatest
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +30,29 @@ class AppViewModel @Inject constructor(
     val entryProviderInstallers: Set<@JvmSuppressWildcards EntryProviderInstaller>,
 ) : BaseViewModel() {
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val authState: StateFlow<AuthState> = sessionManager.authState
+        .transformLatest { state ->
+            when (state) {
+                AuthState.Authenticated -> {
+                    sessionManager.currentWorkspaceId()?.let { workspaceId ->
+                        sessionPreloader.preloadIfNeeded(workspaceId)
+                    }
+                    emit(AuthState.Authenticated)
+                }
+                AuthState.Unauthenticated -> {
+                    sessionPreloader.reset()
+                    emit(AuthState.Unauthenticated)
+                }
+                AuthState.SelectWorkspace,
+                AuthState.Initializing -> emit(state)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = AuthState.Initializing,
+        )
 
     val isOffline: StateFlow<Boolean> = networkMonitor.isOnline
         .map { !it }
@@ -41,23 +64,6 @@ class AppViewModel @Inject constructor(
 
     private val _deepLinkResult = MutableStateFlow<DeepLinkResult?>(null)
     val deepLinkResult: StateFlow<DeepLinkResult?> = _deepLinkResult.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            authState.collect { state ->
-                when (state) {
-                    AuthState.Authenticated -> {
-                        sessionManager.currentWorkspaceId()?.let { workspaceId ->
-                            sessionPreloader.preloadIfNeeded(workspaceId)
-                        }
-                    }
-                    AuthState.Unauthenticated -> sessionPreloader.reset()
-                    AuthState.SelectWorkspace,
-                    AuthState.Initializing -> Unit
-                }
-            }
-        }
-    }
 
     fun handleIntent(intent: Intent?) {
         if (intent == null) return

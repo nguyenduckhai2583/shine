@@ -1,12 +1,8 @@
 package com.example.shine.core.widget
 
 import android.content.Context
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import com.example.shine.core.common.di.ApplicationScope
+import com.example.shine.core.common.startup.AppStartupTask
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.isSignedIn
@@ -18,7 +14,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,12 +24,9 @@ class ChannelsWidgetSyncManager @Inject constructor(
     @ApplicationScope private val scope: CoroutineScope,
     private val sessionManager: SessionManager,
     private val channelRepository: ChannelRepository,
-) {
-    private val workManager by lazy { WorkManager.getInstance(context) }
+) : AppStartupTask {
 
-    fun start() {
-        schedulePeriodicWidgetRefresh()
-
+    override fun start() {
         scope.launch {
             sessionManager.session
                 .map { it.isSignedIn }
@@ -59,21 +51,5 @@ class ChannelsWidgetSyncManager @Inject constructor(
                     ChannelsWidgetUpdater.update(context)
                 }
         }
-    }
-
-    private fun schedulePeriodicWidgetRefresh() {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
-        val periodicRequest = PeriodicWorkRequestBuilder<ChannelsWidgetRefreshWorker>(15, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-
-        workManager.enqueueUniquePeriodicWork(
-            ChannelsWidgetRefreshWorker.PERIODIC_15_MIN_WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
-            periodicRequest,
-        )
     }
 }

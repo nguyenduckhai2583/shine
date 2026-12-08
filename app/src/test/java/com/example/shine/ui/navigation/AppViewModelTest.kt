@@ -8,6 +8,7 @@ import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.testSessionLocalDataSource
 import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.session.SessionPreloader
 import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.AuthState
@@ -21,6 +22,7 @@ import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
 import com.example.shine.feature.share.api.ShareNavKey
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -66,9 +68,11 @@ class AppViewModelTest {
         sessionScope.cancel()
     }
 
-    private fun createViewModel() = AppViewModel(
+    private fun createViewModel(
+        preloader: SessionPreloader = sessionPreloader,
+    ) = AppViewModel(
         sessionManager = sessionManager,
-        sessionPreloader = sessionPreloader,
+        sessionPreloader = preloader,
         deepLinkHandler = deepLinkHandler,
         networkMonitor = networkMonitor,
         entryProviderInstallers = emptySet(),
@@ -183,6 +187,65 @@ class AppViewModelTest {
             assertEquals(2, userRepository.getProfileCalls)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun coldStartAuthenticated_holdsInitializingUntilAwaitedPreloadCompletes_andDoesNotAwaitFireAndForget() = runTest {
+        val awaitedGate = CompletableDeferred<Unit>()
+        val bgGate = CompletableDeferred<Unit>()
+        var awaitedStarted = false
+        var bgStarted = false
+        val awaitedTask = object : SessionPreloadTask {
+            override suspend fun preload(workspaceId: String) {
+                awaitedStarted = true
+                awaitedGate.await()
+            }
+        }
+        val bgTask = object : SessionPreloadTask {
+            override val awaitCompletion: Boolean = false
+            override suspend fun preload(workspaceId: String) {
+                bgStarted = true
+                bgGate.await()
+            }
+        }
+        val gatedPreloader = SessionPreloader(tasks = setOf(awaitedTask, bgTask), scope = sessionScope)
+        sessionLocal.save(testSession(token = "jwt-token", workspaceId = "workspace-1"))
+
+        val viewModel = createViewModel(preloader = gatedPreloader)
+
+        assertTrue(awaitedStarted)
+        assertTrue(bgStarted)
+        assertEquals(AuthState.Initializing, viewModel.authState.value)
+
+        awaitedGate.complete(Unit)
+
+        assertEquals(AuthState.Authenticated, viewModel.authState.value)
+        assertFalse(bgGate.isCompleted)
+        bgGate.complete(Unit)
+    }
+
+    @Test
+    fun selectWorkspace_holdsSelectWorkspaceUntilAwaitedPreloadCompletes() = runTest {
+        val awaitedGate = CompletableDeferred<Unit>()
+        var awaitedStarted = false
+        val awaitedTask = object : SessionPreloadTask {
+            override suspend fun preload(workspaceId: String) {
+                awaitedStarted = true
+                awaitedGate.await()
+            }
+        }
+        val gatedPreloader = SessionPreloader(tasks = setOf(awaitedTask), scope = sessionScope)
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = null))
+
+        val viewModel = createViewModel(preloader = gatedPreloader)
+        assertEquals(AuthState.SelectWorkspace, viewModel.authState.value)
+
+        sessionLocal.save(Session(token = "jwt-token", workspaceId = "ws-2"))
+        assertTrue(awaitedStarted)
+        assertEquals(AuthState.SelectWorkspace, viewModel.authState.value)
+
+        awaitedGate.complete(Unit)
+        assertEquals(AuthState.Authenticated, viewModel.authState.value)
     }
 
     @Test

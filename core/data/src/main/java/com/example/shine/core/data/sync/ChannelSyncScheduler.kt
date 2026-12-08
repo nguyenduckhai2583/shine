@@ -57,7 +57,7 @@ class ChannelSyncScheduler @Inject constructor(
 
         workManager.enqueueUniquePeriodicWork(
             SyncChannelsWorker.DAILY_SYNC_WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
+            ExistingPeriodicWorkPolicy.KEEP,
             periodicRequest,
         )
     }

@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.network.NetworkMonitor
+import com.example.shine.core.common.startup.AppStartupTask
 import com.example.shine.core.common.util.AppLifecycleMonitor
 import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.datastore.SessionLocalDataSource
@@ -26,7 +27,7 @@ class SocketLifecycleManager @Inject constructor(
     private val mediators: Set<@JvmSuppressWildcards SocketMediator>,
     @ApplicationScope private val scope: CoroutineScope,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) {
+) : AppStartupTask {
     private var lifecycleJob: Job? = null
     private var eventsJob: Job? = null
 
@@ -36,7 +37,7 @@ class SocketLifecycleManager @Inject constructor(
         val isOnline: Boolean,
     )
 
-    fun start() {
+    override fun start() {
         if (lifecycleJob?.isActive == true) return
 
         startEventDispatching()

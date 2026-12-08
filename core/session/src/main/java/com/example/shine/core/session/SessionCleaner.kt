@@ -2,10 +2,11 @@ package com.example.shine.core.session
 
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
+import com.example.shine.core.common.startup.AppStartupTask
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.model.AuthState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,11 +21,11 @@ class SessionCleaner @Inject constructor(
     private val sessionManager: SessionManager,
     private val cleanupTasks: Set<@JvmSuppressWildcards SessionCleanupTask>,
     @ApplicationScope private val scope: CoroutineScope,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) {
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : AppStartupTask {
     private var job: Job? = null
 
-    fun start() {
+    override fun start() {
         if (job?.isActive == true) return
         job = scope.launch(ioDispatcher) {
             var previousState: AuthState? = null
@@ -41,7 +42,7 @@ class SessionCleaner @Inject constructor(
 
     suspend fun performCleanup() {
         cleanupTasks.forEach { task ->
-            runCatching { task.cleanUp() }
+            suspendRunCatching { task.cleanUp() }
         }
     }
 }

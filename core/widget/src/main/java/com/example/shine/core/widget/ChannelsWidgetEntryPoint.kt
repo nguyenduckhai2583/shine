@@ -13,4 +13,5 @@ interface ChannelsWidgetEntryPoint {
     fun sessionManager(): SessionManager
     fun channelRepository(): ChannelRepository
     fun deepLinkConfig(): DeepLinkConfig
+    fun widgetRefreshScheduler(): WidgetRefreshScheduler
 }

@@ -3,6 +3,7 @@ package com.example.shine.feature.workspace
 import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.ui.UiText
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.repository.WorkspaceRepository
 import com.example.shine.core.domain.SignOutUseCase
 import com.example.shine.core.model.Workspace
@@ -20,10 +21,11 @@ data class WorkspaceListUiState(
     val workspaces: List<Workspace> = emptyList(),
     val selectedWorkspaceId: String? = null,
     val isLoading: Boolean = false,
+    val isSubmitting: Boolean = false,
     val errorMessage: UiText? = null,
 ) {
     val canSubmit: Boolean
-        get() = selectedWorkspaceId != null && !isLoading
+        get() = selectedWorkspaceId != null && !isLoading && !isSubmitting
 }
 
 @HiltViewModel
@@ -35,19 +37,22 @@ class WorkspaceListViewModel @Inject constructor(
 
     private val selectedWorkspaceId = MutableStateFlow<String?>(null)
     private val isSyncing = MutableStateFlow(true)
+    private val isSubmitting = MutableStateFlow(false)
     private val errorMessage = MutableStateFlow<UiText?>(null)
 
     val uiState: StateFlow<WorkspaceListUiState> = combine(
         workspaceRepository.workspaces,
         selectedWorkspaceId,
         isSyncing,
+        isSubmitting,
         errorMessage,
-    ) { workspaces, selectedId, syncing, error ->
+    ) { workspaces, selectedId, syncing, submitting, error ->
         val effectiveSelectedId = selectedId ?: workspaces.firstOrNull()?.id
         WorkspaceListUiState(
             workspaces = workspaces,
             selectedWorkspaceId = effectiveSelectedId,
             isLoading = syncing && workspaces.isEmpty(),
+            isSubmitting = submitting,
             errorMessage = error,
         )
     }.stateIn(
@@ -80,9 +85,15 @@ class WorkspaceListViewModel @Inject constructor(
     }
 
     fun confirmSelection() {
+        if (isSubmitting.value) return
         val id = uiState.value.selectedWorkspaceId ?: return
         viewModelScope.launch {
-            workspaceRepository.selectWorkspace(id)
+            isSubmitting.value = true
+            suspendRunCatching {
+                workspaceRepository.selectWorkspace(id)
+            }.onFailure {
+                isSubmitting.value = false
+            }
         }
     }
 

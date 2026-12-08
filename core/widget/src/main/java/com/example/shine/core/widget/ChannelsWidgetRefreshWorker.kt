@@ -22,7 +22,6 @@ class ChannelsWidgetRefreshWorker @AssistedInject constructor(
         val session = sessionManager.getSession()
         val workspaceId = session?.workspaceId
         if (!session.isSignedIn || workspaceId == null) {
-            ChannelsWidgetUpdater.update(appContext)
             return Result.success()
         }
 
@@ -32,12 +31,14 @@ class ChannelsWidgetRefreshWorker @AssistedInject constructor(
                 Result.success()
             },
             onFailure = {
-                Result.retry()
+                if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
             },
         )
     }
 
     companion object {
         const val PERIODIC_15_MIN_WORK_NAME = "PERIODIC_15_MIN_CHANNELS_WIDGET_REFRESH"
+        const val IMMEDIATE_REFRESH_WORK_NAME = "IMMEDIATE_CHANNELS_WIDGET_REFRESH"
+        private const val MAX_RETRY_ATTEMPTS = 3
     }
 }

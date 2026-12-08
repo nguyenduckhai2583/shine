@@ -155,7 +155,7 @@ fun WorkspaceListScreen(
                             WorkspaceCard(
                                 workspace = workspace,
                                 isSelected = isSelected,
-                                onClick = { onSelectWorkspace(workspace.id) },
+                                onClick = { if (!uiState.isSubmitting) onSelectWorkspace(workspace.id) },
                             )
                         }
                     }
@@ -169,7 +169,14 @@ fun WorkspaceListScreen(
                             .fillMaxWidth()
                             .height(50.dp),
                     ) {
-                        Text("Continue", style = MaterialTheme.typography.titleSmall)
+                        if (uiState.isSubmitting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Text("Continue", style = MaterialTheme.typography.titleSmall)
+                        }
                     }
                 }
             }

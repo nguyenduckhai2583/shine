@@ -1,5 +1,7 @@
 package com.example.shine.core.data.di
 
+import com.example.shine.core.common.startup.AppStartupTask
+import com.example.shine.core.data.payment.PaymentLifecycleManager
 import com.example.shine.core.data.repository.AlarmRepository
 import com.example.shine.core.data.repository.AlarmRepositoryImpl
 import com.example.shine.core.data.repository.AuthRepository
@@ -20,10 +22,10 @@ import com.example.shine.core.data.repository.UserRepository
 import com.example.shine.core.data.repository.UserRepositoryImpl
 import com.example.shine.core.data.repository.WorkspaceRepository
 import com.example.shine.core.data.repository.WorkspaceRepositoryImpl
+import com.example.shine.core.data.session.ChannelSyncSessionPreloadTask
 import com.example.shine.core.data.session.DataSessionCleanupTask
 import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.data.socket.ConversationSocketMediator
-import com.example.shine.core.data.sync.ChannelSyncListener
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.network.socket.SocketMediator
@@ -32,7 +34,6 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import dagger.multibindings.Multibinds
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -79,8 +80,13 @@ abstract class DataModule {
 
     @Binds
     @IntoSet
+    abstract fun bindChannelSyncSessionPreloadTask(impl: ChannelSyncSessionPreloadTask): SessionPreloadTask
+
+    @Binds
+    @IntoSet
     abstract fun bindDataSessionCleanupTask(impl: DataSessionCleanupTask): SessionCleanupTask
 
-    @Multibinds
-    abstract fun bindChannelSyncListeners(): Set<ChannelSyncListener>
+    @Binds
+    @IntoSet
+    abstract fun bindPaymentLifecycleStartupTask(impl: PaymentLifecycleManager): AppStartupTask
 }

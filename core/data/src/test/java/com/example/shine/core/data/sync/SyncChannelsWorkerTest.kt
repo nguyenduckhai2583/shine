@@ -26,7 +26,6 @@ class SyncChannelsWorkerTest {
     private lateinit var workerParams: WorkerParameters
     private lateinit var channelDao: FakeChannelDao
     private lateinit var chatApi: FakeChatApi
-    private var syncedCallbacks: Int = 0
 
     @Before
     fun setUp() {
@@ -35,7 +34,6 @@ class SyncChannelsWorkerTest {
         workerParams = mock(WorkerParameters::class.java)
         channelDao = FakeChannelDao()
         chatApi = FakeChatApi()
-        syncedCallbacks = 0
     }
 
     private fun createWorker(): SyncChannelsWorker = SyncChannelsWorker(
@@ -43,21 +41,17 @@ class SyncChannelsWorkerTest {
         workerParams = workerParams,
         channelDao = channelDao,
         chatApi = chatApi,
-        syncListeners = setOf(
-            ChannelSyncListener { syncedCallbacks++ },
-        ),
     )
 
     @Test
-    fun doWork_noPendingChannels_returnsSuccessWithoutNotifyingListeners() = runTest {
+    fun doWork_noPendingChannels_returnsSuccess() = runTest {
         val result = createWorker().doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
-        assertEquals(0, syncedCallbacks)
     }
 
     @Test
-    fun doWork_pendingChannelSynced_marksSyncedAndNotifiesListeners() = runTest {
+    fun doWork_pendingChannelSynced_marksSynced() = runTest {
         channelDao.upsertChannel(
             ChannelEntity(
                 localId = "local-1",
@@ -69,7 +63,6 @@ class SyncChannelsWorkerTest {
         val result = createWorker().doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
-        assertEquals(1, syncedCallbacks)
         val createdOnServer = chatApi.channels.single()
         assertEquals("Engineering", createdOnServer.name)
         val synced = channelDao.getChannel("local-1")
@@ -92,7 +85,6 @@ class SyncChannelsWorkerTest {
         val result = createWorker().doWork()
 
         assertEquals(ListenableWorker.Result.retry(), result)
-        assertEquals(0, syncedCallbacks)
         assertEquals(SyncStatus.PENDING, channelDao.getChannel("local-1")?.syncStatus)
     }
 
@@ -111,7 +103,6 @@ class SyncChannelsWorkerTest {
         val result = createWorker().doWork()
 
         assertEquals(ListenableWorker.Result.success(), result)
-        assertEquals(0, syncedCallbacks)
         val errored = channelDao.getChannel("local-1")
         assertEquals(SyncStatus.ERROR, errored?.syncStatus)
         assertEquals("Invalid channel name", errored?.syncErrorMessage)
