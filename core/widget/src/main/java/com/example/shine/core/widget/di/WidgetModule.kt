@@ -4,6 +4,8 @@ import com.example.shine.core.common.startup.AppStartupTask
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.widget.ChannelsWidgetSyncManager
+import com.example.shine.core.widget.WidgetRefreshScheduler
+import com.example.shine.core.widget.WorkManagerWidgetRefreshScheduler
 import com.example.shine.core.widget.session.WidgetSessionCleanupTask
 import com.example.shine.core.widget.session.WidgetSessionPreloadTask
 import dagger.Binds
@@ -16,6 +18,11 @@ import dagger.multibindings.IntoSet
 @InstallIn(SingletonComponent::class)
 @Suppress("unused")
 abstract class WidgetModule {
+
+    @Binds
+    abstract fun bindWidgetRefreshScheduler(
+        impl: WorkManagerWidgetRefreshScheduler,
+    ): WidgetRefreshScheduler
 
     @Binds
     @IntoSet

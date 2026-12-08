@@ -13,24 +13,24 @@ class FakeChannelDao : ChannelDao {
     private val entitiesFlow = MutableStateFlow<List<ChannelEntity>>(emptyList())
 
     override fun observeChannels(workspaceId: String, limit: Int): Flow<List<ChannelEntity>> =
-        entitiesFlow.map { list -> filterAndSort(list, workspaceId, limit) }
+        entitiesFlow.map { list -> filterAndSortByCreatedAt(list, workspaceId, limit) }
 
     override fun observeChannel(idOrLocalId: String): Flow<ChannelEntity?> =
         entitiesFlow.map { list -> list.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId } }
 
     override suspend fun getChannels(workspaceId: String, limit: Int): List<ChannelEntity> =
-        filterAndSort(entitiesFlow.value, workspaceId, limit)
+        filterAndSortByCreatedAt(entitiesFlow.value, workspaceId, limit)
 
     override suspend fun getRecentChannels(
         workspaceId: String,
         limit: Int,
         excludedStatus: SyncStatus,
-    ): List<ChannelEntity> = filterAndSort(
-        list = entitiesFlow.value,
-        workspaceId = workspaceId,
-        limit = limit,
-        excludedStatus = excludedStatus,
-    )
+    ): List<ChannelEntity> {
+        val sorted = entitiesFlow.value
+            .filter { it.workspaceId == workspaceId && it.syncStatus != excludedStatus }
+            .sortedByDescending { it.lastActivityAt ?: it.createdAt ?: 0L }
+        return if (limit > 0) sorted.take(limit) else sorted
+    }
 
     override suspend fun getChannel(idOrLocalId: String): ChannelEntity? =
         entitiesFlow.value.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId }
@@ -91,14 +91,13 @@ class FakeChannelDao : ChannelDao {
         entitiesFlow.value = emptyList()
     }
 
-    private fun filterAndSort(
+    private fun filterAndSortByCreatedAt(
         list: List<ChannelEntity>,
         workspaceId: String,
         limit: Int,
-        excludedStatus: SyncStatus? = null,
     ): List<ChannelEntity> {
         val sorted = list
-            .filter { it.workspaceId == workspaceId && (excludedStatus == null || it.syncStatus != excludedStatus) }
+            .filter { it.workspaceId == workspaceId }
             .sortedWith(
                 compareByDescending<ChannelEntity> { it.createdAt }
                     .thenByDescending { it.lastActivityAt },

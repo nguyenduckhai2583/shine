@@ -13,16 +13,25 @@ import javax.inject.Singleton
 
 /**
  * Coordinates one-time session preload tasks when entering an authenticated session.
- * Awaited tasks run concurrently in [supervisorScope]; fire-and-forget tasks launch on [scope].
+ */
+interface SessionPreloader {
+    suspend fun preloadIfNeeded(workspaceId: String)
+
+    fun reset()
+}
+
+/**
+ * Default [SessionPreloader] implementation: awaited tasks run concurrently in [supervisorScope];
+ * fire-and-forget tasks launch on [scope].
  */
 @Singleton
-class SessionPreloader @Inject constructor(
+class DefaultSessionPreloader @Inject constructor(
     private val tasks: Set<@JvmSuppressWildcards SessionPreloadTask>,
     @ApplicationScope private val scope: CoroutineScope,
-) {
+) : SessionPreloader {
     private val hasPreloaded = AtomicBoolean(false)
 
-    suspend fun preloadIfNeeded(workspaceId: String) {
+    override suspend fun preloadIfNeeded(workspaceId: String) {
         if (!hasPreloaded.compareAndSet(false, true)) return
 
         val (awaitedTasks, fireAndForgetTasks) = tasks.partition { it.awaitCompletion }
@@ -42,7 +51,7 @@ class SessionPreloader @Inject constructor(
         }
     }
 
-    fun reset() {
+    override fun reset() {
         hasPreloaded.set(false)
     }
 }

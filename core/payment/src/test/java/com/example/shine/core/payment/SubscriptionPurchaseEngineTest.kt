@@ -10,7 +10,6 @@ import com.example.shine.core.model.PaymentError
 import com.example.shine.core.model.PaymentException
 import com.example.shine.core.model.PaymentProduct
 import com.example.shine.core.model.PlayPurchase
-import com.example.shine.core.payment.engine.PlayBillingClient
 import com.example.shine.core.payment.engine.SubscriptionPurchaseEngine
 import com.example.shine.core.payment.engine.SubscriptionReplacement
 import com.example.shine.core.payment.engine.resolveSubscriptionReplacement
@@ -18,20 +17,21 @@ import com.example.shine.core.payment.engine.selectPreferredOffer
 import com.example.shine.core.payment.engine.toSubscriptionProducts
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers
-import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.verify
-import org.mockito.Mockito.verifyNoInteractions
-import org.mockito.Mockito.verifyNoMoreInteractions
 import org.mockito.Mockito.`when`
 
 class SubscriptionPurchaseEngineTest {
+
+    private val client = FakePlayBillingClient()
+    private val engine = SubscriptionPurchaseEngine(client)
 
     private val subscriptionProduct = PaymentProduct.Subscription(
         productId = "shine_pro",
@@ -47,9 +47,7 @@ class SubscriptionPurchaseEngineTest {
     )
 
     @Test
-    fun `launchPurchase rejects non-subscription product with ProductUnavailable`() = runTest {
-        val client = mock(PlayBillingClient::class.java)
-        val engine = SubscriptionPurchaseEngine(client)
+    fun launchPurchase_withNonSubscriptionProduct_failsWithProductUnavailable() = runTest {
         val oneTime = PaymentProduct.OneTime(
             productId = "coins_100",
             title = "Coins",
@@ -64,16 +62,13 @@ class SubscriptionPurchaseEngineTest {
         assertTrue(result.isFailure)
         val exception = result.exceptionOrNull() as PaymentException
         assertEquals(PaymentError.ProductUnavailable, exception.error)
-        verifyNoInteractions(client)
+        assertTrue(client.queriedProductTypes.isEmpty())
+        assertNull(client.lastLaunchedProductId)
     }
 
     @Test
-    fun `launchPurchase aborts when queryActivePurchases fails instead of treating as new purchase`() = runTest {
-        val client = mock(PlayBillingClient::class.java)
-        doAnswer { unboxResult(Result.failure<List<PlayPurchase>>(PaymentException(PaymentError.BillingUnavailable))) }
-            .`when`(client)
-            .queryPurchases(BillingClient.ProductType.SUBS)
-        val engine = SubscriptionPurchaseEngine(client)
+    fun launchPurchase_whenQueryActivePurchasesFails_abortsWithoutLaunchingFlow() = runTest {
+        client.purchasesResult = Result.failure(PaymentException(PaymentError.BillingUnavailable))
 
         val result = engine.launchPurchase(
             activity = mock(Activity::class.java),
@@ -84,15 +79,12 @@ class SubscriptionPurchaseEngineTest {
         assertTrue(result.isFailure)
         val exception = result.exceptionOrNull() as PaymentException
         assertEquals(PaymentError.BillingUnavailable, exception.error)
-        verify(client).queryPurchases(BillingClient.ProductType.SUBS)
-        verifyNoMoreInteractions(client)
+        assertEquals(listOf(BillingClient.ProductType.SUBS), client.queriedProductTypes)
+        assertNull(client.lastLaunchedProductId)
     }
 
     @Test
-    @Suppress("UNCHECKED_CAST")
-    fun `launchPurchase configures WITH_TIME_PRORATION and oldPurchaseToken when active subscription exists`() = runTest {
-        val client = mock(PlayBillingClient::class.java)
-        val activity = mock(Activity::class.java)
+    fun launchPurchase_withActiveSubscription_configuresReplacementAndOldPurchaseToken() = runTest {
         val activeMonthly = PlayPurchase(
             token = "tok_monthly_old",
             productIds = listOf("shine_pro"),
@@ -100,33 +92,16 @@ class SubscriptionPurchaseEngineTest {
             isPending = false,
             obfuscatedAccountId = "user_1",
         )
-        doAnswer { unboxResult(Result.success(listOf(activeMonthly))) }
-            .`when`(client)
-            .queryPurchases(BillingClient.ProductType.SUBS)
+        client.purchasesResult = Result.success(listOf(activeMonthly))
 
-        var capturedProductConfig: (BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit)? = null
-        var capturedFlowConfig: (BillingFlowParams.Builder.() -> Unit)? = null
-
-        doAnswer { invocation ->
-            capturedProductConfig =
-                invocation.getArgument(3) as (BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit)
-            capturedFlowConfig = invocation.getArgument(4) as (BillingFlowParams.Builder.() -> Unit)
-            unboxResult(Result.success(Unit))
-        }.`when`(client).launchBillingFlow(
-            activity = nonNullEq(activity),
-            productId = nonNullEq("shine_pro"),
-            obfuscatedUserId = nonNullEq("user_1"),
-            configureProductParams = nonNullAny(),
-            configureFlowParams = nonNullAny(),
-        )
-
-        val engine = SubscriptionPurchaseEngine(client)
-        val result = engine.launchPurchase(activity, subscriptionProduct, "user_1")
+        val result = engine.launchPurchase(mock(Activity::class.java), subscriptionProduct, "user_1")
 
         assertTrue(result.isSuccess)
+        assertEquals("shine_pro", client.lastLaunchedProductId)
+        assertEquals("user_1", client.lastObfuscatedUserId)
 
         val productBuilder = mock(BillingFlowParams.ProductDetailsParams.Builder::class.java)
-        capturedProductConfig!!.invoke(productBuilder, mock(ProductDetails::class.java))
+        client.lastProductConfigBlock!!.invoke(productBuilder, mock(ProductDetails::class.java))
 
         val replacementCaptor = ArgumentCaptor.forClass(SubscriptionProductReplacementParams::class.java)
         verify(productBuilder).setOfferToken("tok_yearly")
@@ -143,36 +118,37 @@ class SubscriptionPurchaseEngineTest {
                 seq == null || seq.isEmpty()
             }
             val flowBuilder = mock(BillingFlowParams.Builder::class.java)
-            capturedFlowConfig!!.invoke(flowBuilder)
+            client.lastFlowConfigBlock!!.invoke(flowBuilder)
             val updateCaptor = ArgumentCaptor.forClass(BillingFlowParams.SubscriptionUpdateParams::class.java)
             verify(flowBuilder).setSubscriptionUpdateParams(updateCaptor.capture())
+            assertNotNull(updateCaptor.value)
         }
     }
 
     @Test
-    fun `selectPreferredOffer prioritizes free trial over intro price and base offer`() {
-        val baseOffer = mockOffer(
+    fun selectPreferredOffer_prioritizesFreeTrialOverIntroAndBaseOffers() {
+        val baseOffer = fakeOffer(
             basePlanId = "monthly",
             offerId = null,
             offerToken = "tok_base",
-            phases = listOf(mockPhase("99.000 ₫", 99_000_000_000L, "VND", "P1M")),
+            phases = listOf(fakePhase("99.000 ₫", 99_000_000_000L, "VND", "P1M")),
         )
-        val introOffer = mockOffer(
+        val introOffer = fakeOffer(
             basePlanId = "monthly",
             offerId = "intro-50",
             offerToken = "tok_intro",
             phases = listOf(
-                mockPhase("49.000 ₫", 49_000_000_000L, "VND", "P1M"),
-                mockPhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
+                fakePhase("49.000 ₫", 49_000_000_000L, "VND", "P1M"),
+                fakePhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
             ),
         )
-        val freeTrialOffer = mockOffer(
+        val freeTrialOffer = fakeOffer(
             basePlanId = "monthly",
             offerId = "free-7d",
             offerToken = "tok_trial",
             phases = listOf(
-                mockPhase("0 ₫", 0L, "VND", "P7D"),
-                mockPhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
+                fakePhase("0 ₫", 0L, "VND", "P7D"),
+                fakePhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
             ),
         )
 
@@ -183,27 +159,27 @@ class SubscriptionPurchaseEngineTest {
     }
 
     @Test
-    fun `toSubscriptionProducts groups by basePlanId and extracts trial and recurring price`() {
-        val monthlyBase = mockOffer(
+    fun productDetails_toSubscriptionProducts_groupsByBasePlanAndExtractsTrialAndPrice() {
+        val monthlyBase = fakeOffer(
             basePlanId = "monthly",
             offerId = null,
             offerToken = "tok_m_base",
-            phases = listOf(mockPhase("99.000 ₫", 99_000_000_000L, "VND", "P1M")),
+            phases = listOf(fakePhase("99.000 ₫", 99_000_000_000L, "VND", "P1M")),
         )
-        val monthlyTrial = mockOffer(
+        val monthlyTrial = fakeOffer(
             basePlanId = "monthly",
             offerId = "trial-7d",
             offerToken = "tok_m_trial",
             phases = listOf(
-                mockPhase("0 ₫", 0L, "VND", "P7D"),
-                mockPhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
+                fakePhase("0 ₫", 0L, "VND", "P7D"),
+                fakePhase("99.000 ₫", 99_000_000_000L, "VND", "P1M"),
             ),
         )
-        val yearlyBase = mockOffer(
+        val yearlyBase = fakeOffer(
             basePlanId = "yearly",
             offerId = null,
             offerToken = "tok_y_base",
-            phases = listOf(mockPhase("799.000 ₫", 799_000_000_000L, "VND", "P1Y")),
+            phases = listOf(fakePhase("799.000 ₫", 799_000_000_000L, "VND", "P1Y")),
         )
 
         val details = mock(ProductDetails::class.java).apply {
@@ -254,7 +230,7 @@ class SubscriptionPurchaseEngineTest {
     }
 
     @Test
-    fun `resolveSubscriptionReplacement selects active non-pending subscription belonging to user`() {
+    fun resolveSubscriptionReplacement_selectsActiveNonPendingSubscriptionForUser() {
         val otherUserSub = PlayPurchase(
             token = "tok_other",
             productIds = listOf("shine_pro"),
@@ -289,22 +265,7 @@ class SubscriptionPurchaseEngineTest {
         assertNull(resolveSubscriptionReplacement(listOf(otherUserSub, pendingSub), "user_1"))
     }
 
-    private fun <T> unboxResult(result: Result<T>): Any? =
-        Result::class.java.getDeclaredField("value").apply { isAccessible = true }.get(result)
-
-    @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE")
-    private fun <T> nonNullAny(): T {
-        val ignored = ArgumentMatchers.any<T>()
-        return null as T
-    }
-
-    @Suppress("UNUSED_VARIABLE")
-    private fun <T> nonNullEq(value: T): T {
-        val ignored = ArgumentMatchers.eq(value)
-        return value
-    }
-
-    private fun mockOffer(
+    private fun fakeOffer(
         basePlanId: String,
         offerId: String?,
         offerToken: String,
@@ -321,7 +282,7 @@ class SubscriptionPurchaseEngineTest {
         }
     }
 
-    private fun mockPhase(
+    private fun fakePhase(
         formattedPrice: String,
         amountMicros: Long,
         currencyCode: String,

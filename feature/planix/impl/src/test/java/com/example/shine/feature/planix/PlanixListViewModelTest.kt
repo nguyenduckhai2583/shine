@@ -18,7 +18,7 @@ class PlanixListViewModelTest {
     private val planixRepository = FakePlanixRepository()
 
     @Test
-    fun projectsPagingFlow_initialLoadQueriesRepositoryWithNull() = runTest {
+    fun initialLoad_queriesRepositoryWithNullSearchKey() = runTest {
         val viewModel = PlanixListViewModel(planixRepository)
         viewModel.projectsPagingFlow.test {
             awaitItem()
@@ -28,7 +28,7 @@ class PlanixListViewModelTest {
     }
 
     @Test
-    fun projectsPagingFlow_debouncesAndQueriesRepositoryWithKeyword() = runTest {
+    fun searchQueryChanged_afterDebounce_queriesRepositoryWithTrimmedKeyword() = runTest {
         val viewModel = PlanixListViewModel(planixRepository)
         viewModel.projectsPagingFlow.test {
             awaitItem()
@@ -45,7 +45,7 @@ class PlanixListViewModelTest {
     }
 
     @Test
-    fun projectsPagingFlow_clearingQueryImmediatelyQueriesRepositoryWithNull() = runTest {
+    fun searchQueryCleared_immediatelyQueriesRepositoryWithNullSearchKey() = runTest {
         val viewModel = PlanixListViewModel(planixRepository)
         viewModel.projectsPagingFlow.test {
             awaitItem()
@@ -65,7 +65,7 @@ class PlanixListViewModelTest {
     }
 
     @Test
-    fun projectsPagingFlow_blankQueryQueriesRepositoryWithNull() = runTest {
+    fun blankSearchQuery_afterDebounce_queriesRepositoryWithNullSearchKey() = runTest {
         val viewModel = PlanixListViewModel(planixRepository)
         viewModel.projectsPagingFlow.test {
             awaitItem()

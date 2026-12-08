@@ -1,7 +1,6 @@
 package com.example.shine.feature.payment
 
 import android.app.Activity
-import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentError
@@ -11,6 +10,10 @@ import com.example.shine.core.model.PurchaseStatus
 import com.example.shine.core.testing.repository.FakePaymentRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.feature.payment.ui.PaymentViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,13 +23,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito.mock
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PaymentViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `load exposes paymentType, products, and backend entitlement in single uiState`() = runTest {
+    fun catalogLoaded_onInit_exposesPaymentTypeProductsAndEntitlement() = runTest {
         val loadedProduct = PaymentProduct.Subscription(
             productId = "shine_pro",
             basePlanId = "monthly",
@@ -45,72 +49,62 @@ class PaymentViewModelTest {
             setEntitlement(PaymentEntitlement(ownedProductIds = setOf("shine_pro"), balance = 0))
         }
         val viewModel = PaymentViewModel(repo)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            val state = expectMostRecentItem()
-            assertEquals(PaymentType.SUBSCRIPTION, state.paymentType)
-            assertFalse(state.isLoading)
-            assertEquals(listOf(loadedProduct), state.products)
-            assertEquals(setOf("shine_pro"), state.entitlement.ownedProductIds)
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals(PaymentType.SUBSCRIPTION, state.paymentType)
+        assertFalse(state.isLoading)
+        assertEquals(listOf(loadedProduct), state.products)
+        assertEquals(setOf("shine_pro"), state.entitlement.ownedProductIds)
     }
 
     @Test
-    fun `purchaseStatus transitions drive isProcessingPurchase and userMessage in uiState`() = runTest {
+    fun purchaseStatusChanges_updateProcessingFlagAndUserMessage() = runTest {
         val repo = FakePaymentRepository(PaymentType.CONSUMABLE)
         val viewModel = PaymentViewModel(repo)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            awaitItem()
+        repo.setPurchaseStatus(PurchaseStatus.Verifying("pack_small"))
+        assertTrue(viewModel.uiState.value.isProcessingPurchase)
+        assertNull(viewModel.uiState.value.userMessage)
 
-            repo.setPurchaseStatus(PurchaseStatus.Verifying("pack_small"))
-            val verifyingState = awaitItem()
-            assertTrue(verifyingState.isProcessingPurchase)
-            assertNull(verifyingState.userMessage)
+        repo.setPurchaseStatus(PurchaseStatus.Succeeded("pack_small"))
+        assertFalse(viewModel.uiState.value.isProcessingPurchase)
+        assertEquals(
+            UiText.Resource(R.string.payment_purchase_success, "pack_small"),
+            viewModel.uiState.value.userMessage,
+        )
 
-            repo.setPurchaseStatus(PurchaseStatus.Succeeded("pack_small"))
-            val succeededState = awaitItem()
-            assertFalse(succeededState.isProcessingPurchase)
-            assertEquals(
-                UiText.Resource(R.string.payment_purchase_success, "pack_small"),
-                succeededState.userMessage,
-            )
+        viewModel.onMessageShown()
+        assertNull(viewModel.uiState.value.userMessage)
 
-            viewModel.onMessageShown()
-            assertNull(awaitItem().userMessage)
+        repo.setPurchaseStatus(PurchaseStatus.Pending("pack_small"))
+        assertEquals(
+            UiText.Resource(R.string.payment_purchase_pending, "pack_small"),
+            viewModel.uiState.value.userMessage,
+        )
 
-            repo.setPurchaseStatus(PurchaseStatus.Pending("pack_small"))
-            assertEquals(
-                UiText.Resource(R.string.payment_purchase_pending, "pack_small"),
-                awaitItem().userMessage,
-            )
+        repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.BillingUnavailable))
+        assertEquals(
+            UiText.Resource(R.string.payment_error_billing_unavailable),
+            viewModel.uiState.value.userMessage,
+        )
 
-            repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.BillingUnavailable))
-            assertEquals(
-                UiText.Resource(R.string.payment_error_billing_unavailable),
-                awaitItem().userMessage,
-            )
+        repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.ProductUnavailable))
+        assertEquals(
+            UiText.Resource(R.string.payment_error_product_unavailable),
+            viewModel.uiState.value.userMessage,
+        )
 
-            repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.ProductUnavailable))
-            assertEquals(
-                UiText.Resource(R.string.payment_error_product_unavailable),
-                awaitItem().userMessage,
-            )
-
-            repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.TransactionFailed))
-            assertEquals(
-                UiText.Resource(R.string.payment_error_transaction_failed),
-                awaitItem().userMessage,
-            )
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        repo.setPurchaseStatus(PurchaseStatus.Failed(PaymentError.TransactionFailed))
+        assertEquals(
+            UiText.Resource(R.string.payment_error_transaction_failed),
+            viewModel.uiState.value.userMessage,
+        )
     }
 
     @Test
-    fun `purchase delegates selected product to repository`() = runTest {
+    fun purchase_whenTriggered_delegatesProductToRepository() = runTest {
         val product = PaymentProduct.Subscription(
             productId = "shine_pro",
             basePlanId = "yearly",

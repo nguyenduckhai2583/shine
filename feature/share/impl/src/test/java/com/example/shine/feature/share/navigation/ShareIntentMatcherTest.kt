@@ -22,7 +22,7 @@ class ShareIntentMatcherTest {
     val mockUriRule = MockUriRule()
 
     private val handler = AppDeepLinkHandler(
-        matchers = setOf(ShareNavigationModule.provideShareMatcher()),
+        matchers = setOf(ShareIntentMatcher()),
     )
 
     @Suppress("DEPRECATION")
@@ -67,7 +67,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_singleImageViaExtraStream_returnsPushShareKey() {
+    fun singleImageViaExtraStream_whenMatched_returnsPushShareKey() {
         val uriString = "content://media/external/images/media/101"
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
@@ -84,7 +84,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_singleImageFallbackToClipData_returnsFirstUri() {
+    fun singleImageViaClipData_whenMatched_returnsFirstUri() {
         val uriString = "content://com.google.android.apps.photos.contentprovider/1/image.png"
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
@@ -102,7 +102,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_multipleImagesViaExtraStream_deduplicatesAndPreservesOrder() {
+    fun multipleImagesViaExtraStream_whenMatched_deduplicatesAndPreservesOrder() {
         val uri1 = "content://media/external/images/1"
         val uri2 = "content://media/external/images/2"
         val intent = createSendIntent(
@@ -124,7 +124,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_multipleImagesFallbackToClipData_extractsAllContentUris() {
+    fun multipleImagesViaClipData_whenMatched_extractsAllContentUris() {
         val uri1 = "content://media/external/images/10"
         val uri2 = "content://media/external/images/11"
         val intent = createSendIntent(
@@ -146,7 +146,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_nonImageMimeTypeOrNullMimeType_returnsNull() {
+    fun nonImageOrNullMimeType_whenMatched_returnsNull() {
         val uri = mockUriRule.createMockUri("content://media/external/file/1")
 
         assertNull(handler.handleIntent(createSendIntent(mimeType = "text/plain", extraStreamUri = uri)))
@@ -155,7 +155,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_directShareShortcutIdPresent_returnsNull() {
+    fun directShareShortcutIdPresent_whenMatched_returnsNull() {
         val uri = mockUriRule.createMockUri("content://media/external/images/1")
         val bundle = mock(Bundle::class.java).apply {
             `when`(getParcelable<Uri>(Intent.EXTRA_STREAM)).thenReturn(uri)
@@ -171,7 +171,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_fileSchemeUri_isRejected() {
+    fun fileSchemeUri_whenMatched_isRejected() {
         val fileUri = mockUriRule.createMockUri("file:///data/user/0/com.example.shine/secret.png")
         val intent = createSendIntent(
             action = Intent.ACTION_SEND,
@@ -183,7 +183,7 @@ class ShareIntentMatcherTest {
     }
 
     @Test
-    fun match_unsupportedActionOrEmptyStream_returnsNull() {
+    fun unsupportedActionOrEmptyStream_whenMatched_returnsNull() {
         val contentUri = mockUriRule.createMockUri("content://media/external/images/1")
 
         assertNull(handler.handleIntent(createSendIntent(action = Intent.ACTION_VIEW, extraStreamUri = contentUri)))

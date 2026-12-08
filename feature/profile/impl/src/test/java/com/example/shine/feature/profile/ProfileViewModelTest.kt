@@ -7,6 +7,10 @@ import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeAuthRepository
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito.mock
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
 
     @get:Rule
@@ -23,55 +28,47 @@ class ProfileViewModelTest {
     private val userRepository = FakeUserRepository()
 
     @Test
-    fun init_observesUserSessionDisplayNameAndAvatar() = runTest {
+    fun signedInUser_onInit_exposesDisplayNameAndAvatar() = runTest {
         val viewModel = ProfileViewModel(authRepository, userRepository)
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals("Jane Doe", state.name)
-            assertEquals("https://example.com/avatar.jpg", state.avatarUrl)
-            assertFalse(state.isLoading)
-            assertEquals(UploadState.Idle, state.uploadState)
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        val state = viewModel.uiState.value
+        assertEquals("Jane Doe", state.name)
+        assertEquals("https://example.com/avatar.jpg", state.avatarUrl)
+        assertFalse(state.isLoading)
+        assertEquals(UploadState.Idle, state.uploadState)
     }
 
     @Test
-    fun onAvatarSelected_success_updatesAvatarAndClearsUploading() = runTest {
+    fun avatarSelected_whenUploadSucceeds_transitionsUploadingToIdle() = runTest {
         val viewModel = ProfileViewModel(authRepository, userRepository)
         viewModel.uiState.test {
-            awaitItem() // initial state
+            awaitItem()
             val uri = mock(Uri::class.java)
             viewModel.onAvatarSelected(uri)
 
-            val uploadingState = awaitItem()
-            assertEquals(UploadState.Uploading(uri), uploadingState.uploadState)
-
-            val idleState = awaitItem()
-            assertEquals(UploadState.Idle, idleState.uploadState)
+            assertEquals(UploadState.Uploading(uri), awaitItem().uploadState)
+            assertEquals(UploadState.Idle, awaitItem().uploadState)
             assertEquals(uri, userRepository.lastUpdatedUri)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun onAvatarSelected_failure_setsErrorMessageAndClearsUploading() = runTest {
+    fun avatarSelected_whenUploadFails_setsErrorUntilCleared() = runTest {
         userRepository.nextError = RuntimeException("Network upload failed")
         val viewModel = ProfileViewModel(authRepository, userRepository)
-        viewModel.uiState.test {
-            awaitItem() // initial state
-            val uri = mock(Uri::class.java)
-            viewModel.onAvatarSelected(uri)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            val uploadingState = awaitItem()
-            assertEquals(UploadState.Uploading(uri), uploadingState.uploadState)
+        val uri = mock(Uri::class.java)
+        viewModel.onAvatarSelected(uri)
 
-            val errorState = awaitItem()
-            assertEquals(UploadState.Error(UiText.Raw("Network upload failed")), errorState.uploadState)
+        assertEquals(
+            UploadState.Error(UiText.Raw("Network upload failed")),
+            viewModel.uiState.value.uploadState,
+        )
 
-            viewModel.clearErrorMessage()
-            val idleState = awaitItem()
-            assertEquals(UploadState.Idle, idleState.uploadState)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.clearErrorMessage()
+        assertEquals(UploadState.Idle, viewModel.uiState.value.uploadState)
     }
 }

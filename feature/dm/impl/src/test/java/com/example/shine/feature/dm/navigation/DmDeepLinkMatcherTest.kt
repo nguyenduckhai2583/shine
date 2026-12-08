@@ -4,11 +4,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.deeplink.DeepLinkUri
+import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
-import com.example.shine.core.navigation.deeplink.DeepLinkConfig
+import com.example.shine.core.navigation.deeplink.AppDeepLinkMatcher
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.testing.rules.MockUriRule
 import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
+import com.example.shine.feature.dm.api.DmDeepLinks
 import com.example.shine.feature.home.api.HomeNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,23 +27,38 @@ class DmDeepLinkMatcherTest {
     @get:Rule
     val mockUriRule = MockUriRule()
 
+    private val testHost = "test.hodfords.uk"
     private lateinit var handler: AppDeepLinkHandler
 
     @Before
     fun setUp() {
-        val config = DeepLinkConfig(host = "test.hodfords.uk")
         handler = AppDeepLinkHandler(
             matchers = setOf(
-                DmNavigationModule.provideDmDeepLinkMatcher(config),
-                DmNavigationModule.provideDmWithMessageDeepLinkMatcher(config),
-                DmNavigationModule.provideDmDirectShareMatcher(),
+                AppDeepLinkMatcher(
+                    baseHost = testHost,
+                    uriPattern = DeepLinkUri(DmDeepLinks.dmPattern(testHost)),
+                    serializer = DirectMessageDetailNavKey.serializer(),
+                ).withBackStack { matchResult ->
+                    listOf<NavKey>(HomeNavKey, matchResult.key)
+                },
+                AppDeepLinkMatcher(
+                    baseHost = testHost,
+                    uriPattern = DeepLinkUri(DmDeepLinks.dmWithMessagePattern(testHost)),
+                    serializer = DirectMessageDetailNavKey.serializer(),
+                ).withBackStack { matchResult ->
+                    listOf<NavKey>(HomeNavKey, matchResult.key)
+                },
+                DmDirectShareMatcher().withBackStack { matchResult ->
+                    listOf<NavKey>(HomeNavKey, matchResult.key)
+                },
             ),
         )
     }
 
     @Test
-    fun handleIntent_dmUrl_returnsHomeAndDmDetail() {
-        val intent = mockUriRule.createViewIntent("https://test.hodfords.uk/chat/direct-messages/dm-123")
+    fun dmUrl_whenMatched_returnsHomeAndDmDetail() {
+        val intent = mockUriRule.createViewIntent("https://$testHost/chat/direct-messages/dm-123")
+
         assertEquals(
             DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123"))),
             handler.handleIntent(intent),
@@ -47,8 +66,9 @@ class DmDeepLinkMatcherTest {
     }
 
     @Test
-    fun handleIntent_dmUrlWithSubdomainAndMessage_returnsHomeAndDmDetail() {
-        val intent = mockUriRule.createViewIntent("https://ws.test.hodfords.uk/chat/direct-messages/dm-123/msg-555/")
+    fun dmUrlWithSubdomainAndMessage_whenMatched_returnsHomeAndDmDetail() {
+        val intent = mockUriRule.createViewIntent("https://ws.$testHost/chat/direct-messages/dm-123/msg-555/")
+
         assertEquals(
             DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123"))),
             handler.handleIntent(intent),
@@ -56,14 +76,15 @@ class DmDeepLinkMatcherTest {
     }
 
     @Test
-    fun handleIntent_unmatchedPath_returnsNull() {
-        val intent = mockUriRule.createViewIntent("https://test.hodfords.uk/chat/channels/chan-1")
+    fun unmatchedChannelPath_whenMatched_returnsNull() {
+        val intent = mockUriRule.createViewIntent("https://$testHost/chat/channels/chan-1")
+
         assertNull(handler.handleIntent(intent))
     }
 
     @Suppress("DEPRECATION")
     @Test
-    fun handleIntent_directShareDm_returnsHomeAndDmDetailWithShareImageUris() {
+    fun directShareSingleImage_whenMatched_returnsHomeAndDmDetailWithUri() {
         val uriString = "content://media/external/images/10"
         val mockUri = mockUriRule.createMockUri(uriString)
         val bundle = mock(Bundle::class.java).apply {
@@ -89,7 +110,7 @@ class DmDeepLinkMatcherTest {
 
     @Suppress("DEPRECATION")
     @Test
-    fun handleIntent_directShareMultipleImagesToDm_returnsHomeAndDmDetailWithShareImageUris() {
+    fun directShareMultipleImages_whenMatched_returnsHomeAndDmDetailWithUris() {
         val uri1 = "content://media/external/images/1"
         val uri2 = "content://media/external/images/2"
         val mockUris = arrayListOf(
@@ -118,7 +139,7 @@ class DmDeepLinkMatcherTest {
     }
 
     @Test
-    fun handleIntent_directShareChannelTarget_returnsNull() {
+    fun directShareChannelTarget_whenMatched_returnsNull() {
         val bundle = mock(Bundle::class.java).apply {
             `when`(getString(ShortcutManagerCompat.EXTRA_SHORTCUT_ID)).thenReturn("share_channel_c1")
         }

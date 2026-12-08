@@ -30,7 +30,7 @@ class ShareShortcutPreloadTaskTest {
     }
 
     @Test
-    fun preload_mergesRecentChannelsAndDmsSortedByRecency_excludesErrors_andCapsAtFour() = runTest {
+    fun workspacePreload_mergesRecentTargetsSortedByRecency_excludesErrorsAndCapsAtFour() = runTest {
         channelRepository.sendChannels(
             listOf(
                 testChannel(id = "ch-1", name = "general", lastActivityAt = 300L),

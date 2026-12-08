@@ -27,7 +27,7 @@ Tài liệu này cung cấp toàn bộ hướng dẫn, quy chuẩn kiến trúc,
 | **Local Storage** | Room Database + DataStore Preferences | Room `2.8.5`, DataStore `1.2.1` |
 | **Paging** | AndroidX Paging 3 | Paging Compose `3.3.6`, `RemoteMediator`, `PagingSource` |
 | **Image Loading** | Coil Compose | `io.coil-kt:coil-compose:2.7.0` |
-| **Testing** | JUnit 4, Kotlinx Coroutines Test, Turbine, Mockito, MockWebServer, Paging Testing | Hỗ trợ Unit Test toàn diện cho ViewModel & Data layers |
+| **Testing** | JUnit 4, Kotlinx Coroutines Test, Turbine, MockWebServer, Paging Testing, Room Testing | Ưu tiên Fake (`:core:testing`, `testFixtures`); Mockito chỉ dùng ở boundary hệ thống; hỗ trợ DAO `androidTest` |
 
 ---
 
@@ -152,45 +152,54 @@ Shine/
 ## 6. Quy tắc Kiểm thử (Testing Standards)
 
 > [!IMPORTANT]
-> Dự án duy trì độ phủ Unit Test rất cao. Mọi tính năng mới hoặc thay đổi logic trong ViewModel, Repository, DataSource, Interceptor đều **bắt buộc** phải có Unit Test đi kèm trong `app/src/test`.
+> Dự án áp dụng **Now in Android (NiA) Testing Architecture** theo cấu trúc multi-module: Unit Tests nằm ngay tại module chứa mã nguồn (`:core/*/src/test`, `:feature/*/impl/src/test`, `:app/src/test`), `testFixtures` dùng cho shared local helpers (`:core:datastore`, `:core:session`), `:core:testing` cung cấp Fakes/Rules dùng chung, và `:core:database/src/androidTest` chạy Instrumented SQLite tests cho Room DAOs.
+
+- **Ưu tiên Fake thay cho Mockito (Fake-first):** Luôn sử dụng Fakes từ `:core:testing` (`Fake*Repository`, `Fake*Dao`, `Fake*UseCase`) hoặc `testFixtures` (`testSessionLocalDataSource()`). Chỉ dùng Mockito ở các boundary bên ngoài mà Android/SDK không thể fake gọn (ví dụ: Android framework, `WorkManager` nội bộ, hoặc Billing wrapper cấp thấp); **tránh** `mockStatic` không cần thiết, reflection, hoặc kéo cả feature graph vào test của `:app`.
+- **Quy ước đặt tên (`given_when_then`):** Đặt tên test rõ trạng thái/ngữ cảnh và kỳ vọng, ví dụ `stateIsInitialLoading_whenInitialized`, `createChannel_updatesStateAndClosesDialog_whenSuccessful`.
 
 ### 6.1. Quy chuẩn Unit Test cho ViewModel
-- Sử dụng **Fake Repository Pattern** từ module `:core:testing` (`com.example.shine.core.testing.repository.Fake*Repository`) thay vì duplicate code fake cục bộ hoặc lạm dụng mockito nếu không cần thiết.
-- Tự động quản lý Coroutine Test Dispatcher bằng `MainDispatcherRule` (`com.example.shine.core.testing.rules.MainDispatcherRule`) thay cho việc viết `@Before`/`@After` thủ công:
+- Tự động quản lý `Dispatchers.Main` bằng `MainDispatcherRule` (`com.example.shine.core.testing.rules.MainDispatcherRule`):
   ```kotlin
   @get:Rule
   val mainDispatcherRule = MainDispatcherRule()
   ```
-- Kích hoạt thu thập StateFlow trong background scope hoặc sử dụng **Turbine** (`app.cash.turbine.test`) để kiểm tra toàn bộ chuỗi emission theo thời gian:
+- **Kiểu NiA cho `StateFlow` (mặc định):** Khi kiểm tra trạng thái ổn định của `viewModel.uiState` (đặc biệt với `SharingStarted.WhileSubscribed(...)`), kích hoạt upstream bằng `backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }` rồi assert trực tiếp `viewModel.uiState.value`:
   ```kotlin
-  // Khuyến nghị dùng Turbine cho StateFlow / Cold Flow
-  viewModel.uiState.test {
-      val item = awaitItem()
-      assertEquals(expected, item)
-      cancelAndIgnoreRemainingEvents()
+  @Test
+  fun stateIsLoaded_whenDataEmitted() = runTest {
+      backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+      repository.sendAlarms(testAlarms)
+      assertEquals(expected, viewModel.uiState.value)
   }
   ```
+- **Khi nào dùng Turbine (`app.cash.turbine.test`):** Chỉ dùng Turbine khi cần kiểm tra **chuỗi nhiều emission liên tiếp** (ví dụ `Loading` -> `Success` / `Error`), cold `Flow`, `SharedFlow` / `Channel` one-off events, hoặc kiểm chứng hành vi hủy `WhileSubscribed` sau timeout.
 
-### 6.2. Kiểm thử Tầng Dữ liệu (Data Layer Testing)
-- Sử dụng `MockWebServer` để kiểm tra Retrofit APIs, Interceptors, và CallAdapters.
-- Sử dụng In-Memory Database (`Room.inMemoryDatabaseBuilder`) hoặc Mock DAO khi kiểm thử Repository và Mediator.
+### 6.2. Kiểm thử Tầng Dữ liệu & Database (Data & Database Testing)
+- **`:core:network`:** Dùng `MockWebServer` cho Retrofit APIs, Interceptors, và CallAdapters; dùng Fake cho `SocketMediator` và `SessionLocalDataSource`.
+- **`:core:data`:** Dùng Fake DAOs (`Fake*Dao`) & Fake APIs trong Unit Tests; kiểm thử `PagingSource` và `RemoteMediator` tách biệt.
+- **`:core:database` (`src/androidTest`):** Kế thừa `DatabaseTest` dùng `Room.inMemoryDatabaseBuilder` để kiểm chứng query SQL thực tế (sort order, `OnConflictStrategy`, foreign keys, `PagingSource.LoadParams.Refresh`) trên SQLite thật.
 
 ---
 
 ## 7. Các Lệnh Thường dùng (Common Commands)
 
 ```bash
-# Kiểm tra build dự án
-./gradlew assembleDebug
+# Kiểm tra build dự án (app dùng flavor dev/prod)
+./gradlew :app:assembleDevDebug
 
-# Chạy toàn bộ Unit Tests
-./gradlew testDebugUnitTest
+# Chạy toàn bộ Unit Tests trên toàn project
+./gradlew testDebugUnitTest :app:testDevDebugUnitTest
 
 # Chạy một lớp test cụ thể
-./gradlew testDebugUnitTest --tests "com.example.shine.ui.profile.ProfileViewModelTest"
+./gradlew :feature:profile:impl:testDebugUnitTest --tests "com.example.shine.feature.profile.ProfileViewModelTest"
+
+# Compile & chạy Room DAO Instrumented Tests (cần device/emulator)
+./gradlew :core:database:assembleDebugAndroidTest
+./gradlew :core:database:connectedDebugAndroidTest
 
 # Kiểm tra lint
-./gradlew lintDebug
+./gradlew lintDebug :app:lintDevDebug
 ```
 
 ---
@@ -213,4 +222,3 @@ flowchart LR
 3. **[`compose-implementer`](file:///Users/sunshine/.android-studio/skills/compose-implementer/SKILL.md) (UI):** Dựng Stateless Screen, Stateful Route, Material 3, animations, phase deferral, kết nối Navigation 3 vào `ShineApp.kt`. *Không tự ý sửa business logic.*
 4. **[`jetpack-code-reviewer`](file:///Users/sunshine/.android-studio/skills/jetpack-code-reviewer/SKILL.md) (Audit):** Quét Git Diff, phát hiện vi phạm UDF, recomposition thừa, rò rỉ bộ nhớ, hoặc thiếu test trước khi commit/merge.
 5. **[`ecc`](file:///Users/sunshine/.android-studio/skills/ecc/SKILL.md) (Master Protocol):** Chu trình kỹ thuật 7 bước (`plan -> test -> implement -> review -> verify -> remember -> improve`), quy tắc chia nhỏ task 15 phút, và kiểm định chất lượng 6 bước tự động.
-

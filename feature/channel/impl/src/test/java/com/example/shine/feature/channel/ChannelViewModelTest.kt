@@ -9,7 +9,11 @@ import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,6 +24,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ChannelViewModelTest {
 
     @get:Rule
@@ -46,26 +51,25 @@ class ChannelViewModelTest {
     }
 
     @Test
-    fun initialState_hasLoadingTrue() {
+    fun uiState_initiallyIsLoading() {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
         assertTrue(viewModel.uiState.value.isLoading)
     }
 
     @Test
-    fun init_observesChannelsFromFlowAndLoadsRemote() = runTest {
+    fun activeWorkspace_onInit_observesChannelsAndLoadsRemote() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals(1, state.channels.size)
-            assertEquals("general", state.channels.first().name)
-            assertFalse(state.isLoading)
-            assertEquals(1, channelRepository.getChannelsCallCount)
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.channels.size)
+        assertEquals("general", state.channels.first().name)
+        assertFalse(state.isLoading)
+        assertEquals(1, channelRepository.getChannelsCallCount)
     }
 
     @Test
-    fun refresh_success_updatesChannelsAndResetsIsRefreshing() = runTest {
+    fun refresh_whenSucceeds_togglesIsRefreshingAndReloadsChannels() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
         viewModel.uiState.test {
             val initial = awaitItem()
@@ -83,68 +87,50 @@ class ChannelViewModelTest {
     }
 
     @Test
-    fun refresh_error_setsUserError() = runTest {
+    fun refresh_whenFails_exposesUserError() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
-        viewModel.uiState.test {
-            awaitItem() // initial loaded state
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            channelRepository.nextError = Exception("Failed to connect")
-            viewModel.refresh()
+        channelRepository.nextError = Exception("Failed to connect")
+        viewModel.refresh()
 
-            assertTrue(awaitItem().isRefreshing)
-            val errorState = awaitItem()
-            assertFalse(errorState.isRefreshing)
-            assertEquals(UiText.Raw("Failed to connect"), errorState.userError)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertFalse(state.isRefreshing)
+        assertEquals(UiText.Raw("Failed to connect"), state.userError)
     }
 
     @Test
-    fun clearUserError_clearsError() = runTest {
+    fun userError_whenCleared_resetsToNull() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
-        viewModel.uiState.test {
-            awaitItem() // initial loaded state
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            channelRepository.nextError = Exception("Failed to connect")
-            viewModel.refresh()
+        channelRepository.nextError = Exception("Failed to connect")
+        viewModel.refresh()
+        assertEquals(UiText.Raw("Failed to connect"), viewModel.uiState.value.userError)
 
-            assertTrue(awaitItem().isRefreshing)
-            val errorState = awaitItem()
-            assertEquals(UiText.Raw("Failed to connect"), errorState.userError)
-
-            viewModel.clearUserError()
-            val clearedState = awaitItem()
-            assertNull(clearedState.userError)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.clearUserError()
+        assertNull(viewModel.uiState.value.userError)
     }
 
     @Test
-    fun createChannel_callsRepositoryCreate() = runTest {
+    fun channelCreated_addsChannelToUiState() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
-        viewModel.uiState.test {
-            awaitItem() // initial loaded state
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.createChannel("random")
+        viewModel.createChannel("random")
 
-            val updatedState = awaitItem()
-            assertEquals(2, updatedState.channels.size)
-            assertTrue(updatedState.channels.any { it.name == "random" })
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals(2, state.channels.size)
+        assertTrue(state.channels.any { it.name == "random" })
     }
 
     @Test
-    fun deleteChannel_removesChannelFromState() = runTest {
+    fun channelDeleted_removesChannelFromUiState() = runTest {
         val viewModel = ChannelViewModel(channelRepository, sessionManager)
-        viewModel.uiState.test {
-            awaitItem() // initial loaded state
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.deleteChannel("1")
+        viewModel.deleteChannel("1")
 
-            val updatedState = awaitItem()
-            assertEquals(0, updatedState.channels.size)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(0, viewModel.uiState.value.channels.size)
     }
 }

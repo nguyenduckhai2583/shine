@@ -1,6 +1,5 @@
 package com.example.shine.feature.channel
 
-import app.cash.turbine.test
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testChannel
@@ -9,7 +8,11 @@ import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeAppShortcutManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -18,6 +21,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ChannelDetailViewModelTest {
 
     @get:Rule
@@ -43,7 +47,7 @@ class ChannelDetailViewModelTest {
     }
 
     @Test
-    fun load_success_showsChannelAndUpdatesShortcut() = runTest {
+    fun channelExists_whenLoaded_showsSuccessAndUpdatesShortcut() = runTest {
         repository.sendChannels(listOf(CHANNEL))
 
         val viewModel = ChannelDetailViewModel(
@@ -52,16 +56,15 @@ class ChannelDetailViewModelTest {
             sessionManager = sessionManager,
             shortcutManager = shortcutManager,
         )
-        viewModel.uiState.test {
-            assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
-            assertEquals("1", shortcutManager.lastUpdatedChannelId)
-            assertEquals("general", shortcutManager.lastUpdatedChannelName)
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(ChannelDetailUiState.Success(CHANNEL), viewModel.uiState.value)
+        assertEquals("1", shortcutManager.lastUpdatedChannelId)
+        assertEquals("general", shortcutManager.lastUpdatedChannelName)
     }
 
     @Test
-    fun load_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
+    fun channelExists_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
         repository.sendChannels(listOf(CHANNEL))
         val sharedUris = listOf("content://media/external/images/1")
 
@@ -72,35 +75,33 @@ class ChannelDetailViewModelTest {
             sessionManager = sessionManager,
             shortcutManager = shortcutManager,
         )
-        viewModel.uiState.test {
-            assertEquals(ChannelDetailUiState.Success(CHANNEL, sharedUris), awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(ChannelDetailUiState.Success(CHANNEL, sharedUris), viewModel.uiState.value)
     }
 
     @Test
-    fun channelNull_showsErrorUntilFetched() = runTest {
+    fun channelMissingInitially_whenEmittedLater_transitionsFromErrorToSuccess() = runTest {
         val viewModel = ChannelDetailViewModel(
             channelId = "1",
             channelRepository = repository,
             sessionManager = sessionManager,
             shortcutManager = shortcutManager,
         )
-        viewModel.uiState.test {
-            assertEquals(ChannelDetailUiState.Error(), awaitItem())
-            assertNull(shortcutManager.lastUpdatedChannelId)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            repository.sendChannels(listOf(CHANNEL))
+        assertEquals(ChannelDetailUiState.Error(), viewModel.uiState.value)
+        assertNull(shortcutManager.lastUpdatedChannelId)
 
-            assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
-            assertEquals("1", shortcutManager.lastUpdatedChannelId)
-            assertEquals("general", shortcutManager.lastUpdatedChannelName)
-            cancelAndIgnoreRemainingEvents()
-        }
+        repository.sendChannels(listOf(CHANNEL))
+
+        assertEquals(ChannelDetailUiState.Success(CHANNEL), viewModel.uiState.value)
+        assertEquals("1", shortcutManager.lastUpdatedChannelId)
+        assertEquals("general", shortcutManager.lastUpdatedChannelName)
     }
 
     @Test
-    fun offlineFirst_withCachedData_stillShowsChannel() = runTest {
+    fun cachedChannelAvailable_whenRemoteFails_stillShowsChannel() = runTest {
         repository.sendChannels(listOf(CHANNEL))
         repository.nextError = RuntimeException("Offline")
 
@@ -110,11 +111,10 @@ class ChannelDetailViewModelTest {
             sessionManager = sessionManager,
             shortcutManager = shortcutManager,
         )
-        viewModel.uiState.test {
-            assertEquals(ChannelDetailUiState.Success(CHANNEL), awaitItem())
-            assertEquals("1", shortcutManager.lastUpdatedChannelId)
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(ChannelDetailUiState.Success(CHANNEL), viewModel.uiState.value)
+        assertEquals("1", shortcutManager.lastUpdatedChannelId)
     }
 
     companion object {

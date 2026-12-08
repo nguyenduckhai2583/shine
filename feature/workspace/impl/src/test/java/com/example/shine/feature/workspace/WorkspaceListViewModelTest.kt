@@ -1,88 +1,90 @@
 package com.example.shine.feature.workspace
 
-import app.cash.turbine.test
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
-import com.example.shine.core.domain.SignOutUseCaseImpl
-import com.example.shine.core.testing.data.testSession
-import com.example.shine.core.testing.repository.FakeAuthRepository
+import com.example.shine.core.testing.domain.FakeSignOutUseCase
 import com.example.shine.core.testing.repository.FakeWorkspaceRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeAppShortcutManager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceListViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val workspaceRepository = FakeWorkspaceRepository()
-    private val authRepository = FakeAuthRepository(initialSession = testSession())
     private val shortcutManager = FakeAppShortcutManager()
-    private val signOutUseCase = SignOutUseCaseImpl(authRepository, mainDispatcherRule.testDispatcher)
+    private val signOutUseCase = FakeSignOutUseCase()
 
     @Test
-    fun init_loadsWorkspacesAndSetsSelected() = runTest {
-        val viewModel = WorkspaceListViewModel(workspaceRepository, signOutUseCase, shortcutManager)
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals(2, state.workspaces.size)
-            assertEquals("ws-1", state.selectedWorkspaceId)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+    fun workspacesLoaded_onInit_exposesWorkspacesAndDefaultSelection() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.workspaces.size)
+        assertEquals("ws-1", state.selectedWorkspaceId)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun onSelectWorkspace_changesSelectedWorkspaceId() = runTest {
-        val viewModel = WorkspaceListViewModel(workspaceRepository, signOutUseCase, shortcutManager)
-        viewModel.uiState.test {
-            awaitItem()
-            viewModel.onSelectWorkspace("ws-2")
-            assertEquals("ws-2", awaitItem().selectedWorkspaceId)
-            cancelAndIgnoreRemainingEvents()
-        }
+    fun workspaceTapped_updatesSelectedWorkspaceId() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        viewModel.onSelectWorkspace("ws-2")
+
+        assertEquals("ws-2", viewModel.uiState.value.selectedWorkspaceId)
     }
 
     @Test
-    fun confirmSelection_callsSelectWorkspace() = runTest {
-        val viewModel = WorkspaceListViewModel(workspaceRepository, signOutUseCase, shortcutManager)
-        viewModel.uiState.test {
-            awaitItem()
-            viewModel.onSelectWorkspace("ws-2")
-            awaitItem()
-            viewModel.confirmSelection()
-            val submittingState = awaitItem()
-            assertTrue(submittingState.isSubmitting)
-            assertFalse(submittingState.canSubmit)
-            assertEquals("ws-2", workspaceRepository.selectedWorkspaceId.value)
-            cancelAndIgnoreRemainingEvents()
-        }
+    fun workspaceSelected_whenConfirmed_submitsSelection() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        viewModel.onSelectWorkspace("ws-2")
+        viewModel.confirmSelection()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isSubmitting)
+        assertFalse(state.canSubmit)
+        assertEquals("ws-2", workspaceRepository.selectedWorkspaceId.value)
     }
 
     @Test
-    fun signOut_invokesSignOutUseCase() = runTest {
-        val viewModel = WorkspaceListViewModel(workspaceRepository, signOutUseCase, shortcutManager)
+    fun signOut_whenInvoked_clearsShortcutsAndSignsOut() = runTest {
+        val viewModel = createViewModel()
+
         viewModel.signOut()
-        assertNull(authRepository.session.value)
+
+        assertTrue(signOutUseCase.isSignedOut)
         assertEquals(1, shortcutManager.removeAllCalls)
     }
 
     @Test
-    fun fetchWorkspaces_error_setsErrorMessage() = runTest {
+    fun fetchWorkspaces_whenFailing_exposesErrorMessage() = runTest {
         workspaceRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
-        val viewModel = WorkspaceListViewModel(workspaceRepository, signOutUseCase, shortcutManager)
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertNotNull(state.errorMessage)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertNotNull(viewModel.uiState.value.errorMessage)
     }
+
+    private fun createViewModel() = WorkspaceListViewModel(
+        workspaceRepository = workspaceRepository,
+        signOutUseCase = signOutUseCase,
+        shortcutManager = shortcutManager,
+    )
 }

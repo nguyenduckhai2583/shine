@@ -10,6 +10,9 @@ import com.example.shine.core.testing.repository.FakeLocationRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeLocationServiceController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,7 +36,7 @@ class MapViewModelTest {
     )
 
     @Test
-    fun initialStateBeforePermissionGranted_isLoading_andServiceNotStarted() {
+    fun permissionNotGranted_onInit_keepsLoadingAndServiceStopped() {
         val viewModel = createViewModel()
 
         assertEquals(MapUiState.Loading, viewModel.uiState.value)
@@ -43,101 +46,90 @@ class MapViewModelTest {
     }
 
     @Test
-    fun permissionDeniedAndPermanentDenied_emitPermissionDeniedWithoutStartingCollectorOrService() = runTest {
+    fun permissionDeniedOrPermanentDenied_emitsPermissionDeniedWithoutStartingCollectorOrService() = runTest {
         val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            assertEquals(MapUiState.Loading, awaitItem())
+        assertEquals(MapUiState.Loading, viewModel.uiState.value)
 
-            viewModel.onPermissionStatusChanged(PermissionStatus.Denied)
-            assertEquals(MapUiState.PermissionDenied, awaitItem())
+        viewModel.onPermissionStatusChanged(PermissionStatus.Denied)
+        assertEquals(MapUiState.PermissionDenied, viewModel.uiState.value)
 
-            viewModel.onPermissionStatusChanged(PermissionStatus.Idle)
-            assertEquals(MapUiState.Loading, awaitItem())
+        viewModel.onPermissionStatusChanged(PermissionStatus.Idle)
+        assertEquals(MapUiState.Loading, viewModel.uiState.value)
 
-            viewModel.onPermissionStatusChanged(PermissionStatus.PermanentDenied)
-            assertEquals(MapUiState.PermissionDenied, awaitItem())
+        viewModel.onPermissionStatusChanged(PermissionStatus.PermanentDenied)
+        assertEquals(MapUiState.PermissionDenied, viewModel.uiState.value)
 
-            assertEquals(0, locationRepository.activeCollectorsCount)
-            assertEquals(0, locationServiceController.startCalls)
-            assertEquals(0, locationServiceController.stopCalls)
-            assertFalse(locationServiceController.isRunning)
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(0, locationRepository.activeCollectorsCount)
+        assertEquals(0, locationServiceController.startCalls)
+        assertEquals(0, locationServiceController.stopCalls)
+        assertFalse(locationServiceController.isRunning)
     }
 
     @Test
-    fun permissionGrantedAndLocationEnabled_startsServiceAndObservesUpdates() = runTest {
+    fun permissionGrantedWithLocationEnabled_startsServiceAndStreamsLocationUpdates() = runTest {
         val viewModel = createViewModel()
         val firstFix = UserLocation(latitude = 10.7769, longitude = 106.7009, accuracyMeters = 15f)
         val secondFix = UserLocation(latitude = 10.7775, longitude = 106.7015, accuracyMeters = 8f)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)
 
-        viewModel.uiState.test {
-            val initialState = expectMostRecentItem() as MapUiState.Tracking
-            assertNull(initialState.userLocation)
-            assertEquals(1, locationRepository.activeCollectorsCount)
-            assertEquals(MapConstants.LOCATION_UPDATE_INTERVAL_MILLIS, locationRepository.lastObservedIntervalMillis)
-            assertEquals(1, locationServiceController.startCalls)
-            assertTrue(locationServiceController.isRunning)
+        val initialState = viewModel.uiState.value as MapUiState.Tracking
+        assertNull(initialState.userLocation)
+        assertEquals(1, locationRepository.activeCollectorsCount)
+        assertEquals(MapConstants.LOCATION_UPDATE_INTERVAL_MILLIS, locationRepository.lastObservedIntervalMillis)
+        assertEquals(1, locationServiceController.startCalls)
+        assertTrue(locationServiceController.isRunning)
 
-            locationRepository.emitLocation(firstFix)
-            assertEquals(MapUiState.Tracking(firstFix), awaitItem())
+        locationRepository.emitLocation(firstFix)
+        assertEquals(MapUiState.Tracking(firstFix), viewModel.uiState.value)
 
-            locationRepository.emitLocation(secondFix)
-            assertEquals(MapUiState.Tracking(secondFix), awaitItem())
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        locationRepository.emitLocation(secondFix)
+        assertEquals(MapUiState.Tracking(secondFix), viewModel.uiState.value)
     }
 
     @Test
-    fun locationDisabled_emitsLocationDisabledWithoutStartingCollectorOrService() = runTest {
+    fun locationDisabled_whenPermissionGranted_emitsLocationDisabledWithoutStartingCollectorOrService() = runTest {
         locationRepository.locationEnabled = false
         val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)
 
-        viewModel.uiState.test {
-            assertEquals(MapUiState.LocationDisabled, expectMostRecentItem())
-            assertEquals(0, locationRepository.activeCollectorsCount)
-            assertEquals(0, locationServiceController.startCalls)
-            assertFalse(locationServiceController.isRunning)
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(MapUiState.LocationDisabled, viewModel.uiState.value)
+        assertEquals(0, locationRepository.activeCollectorsCount)
+        assertEquals(0, locationServiceController.startCalls)
+        assertFalse(locationServiceController.isRunning)
     }
 
     @Test
-    fun observeLocationEnabled_togglesCollectorAndServiceReactively() = runTest {
+    fun locationEnabledState_whenToggled_startsAndStopsCollectorAndServiceReactively() = runTest {
         locationRepository.locationEnabled = false
         val viewModel = createViewModel()
         val fix = UserLocation(latitude = 21.0285, longitude = 105.8542, accuracyMeters = 10f)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)
+        assertEquals(MapUiState.LocationDisabled, viewModel.uiState.value)
+        assertEquals(0, locationRepository.activeCollectorsCount)
+        assertFalse(locationServiceController.isRunning)
 
-        viewModel.uiState.test {
-            assertEquals(MapUiState.LocationDisabled, expectMostRecentItem())
-            assertEquals(0, locationRepository.activeCollectorsCount)
-            assertFalse(locationServiceController.isRunning)
+        locationRepository.locationEnabled = true
+        assertEquals(MapUiState.Tracking(), viewModel.uiState.value)
+        assertEquals(1, locationRepository.activeCollectorsCount)
+        assertEquals(1, locationServiceController.startCalls)
+        assertTrue(locationServiceController.isRunning)
 
-            locationRepository.locationEnabled = true
+        locationRepository.emitLocation(fix)
+        assertEquals(MapUiState.Tracking(fix), viewModel.uiState.value)
 
-            assertEquals(MapUiState.Tracking(), awaitItem())
-            assertEquals(1, locationRepository.activeCollectorsCount)
-            assertEquals(1, locationServiceController.startCalls)
-            assertTrue(locationServiceController.isRunning)
-
-            locationRepository.emitLocation(fix)
-            assertEquals(MapUiState.Tracking(fix), awaitItem())
-
-            locationRepository.locationEnabled = false
-            assertEquals(MapUiState.LocationDisabled, awaitItem())
-            assertEquals(0, locationRepository.activeCollectorsCount)
-            assertEquals(1, locationServiceController.stopCalls)
-            assertFalse(locationServiceController.isRunning)
-
-            cancelAndIgnoreRemainingEvents()
-        }
+        locationRepository.locationEnabled = false
+        assertEquals(MapUiState.LocationDisabled, viewModel.uiState.value)
+        assertEquals(0, locationRepository.activeCollectorsCount)
+        assertEquals(1, locationServiceController.stopCalls)
+        assertFalse(locationServiceController.isRunning)
     }
 
     @Test
@@ -154,7 +146,7 @@ class MapViewModelTest {
     }
 
     @Test
-    fun cancellingUiStateCollection_stopsLocationCollectorAfterTimeout_whileServiceKeepsRunning() = runTest {
+    fun uiStateCollection_whenCancelled_stopsLocationCollectorAfterTimeoutWhileKeepingServiceRunning() = runTest {
         val viewModel = createViewModel()
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)
 
@@ -173,7 +165,7 @@ class MapViewModelTest {
     }
 
     @Test
-    fun clearingViewModel_stopsRunningService() = runTest {
+    fun viewModel_whenCleared_stopsRunningService() = runTest {
         val store = ViewModelStore()
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

@@ -1,18 +1,16 @@
 package com.example.shine.feature.camera
 
-import kotlinx.coroutines.Dispatchers
+import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -20,19 +18,19 @@ import kotlin.time.Duration.Companion.milliseconds
 class CameraViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule(testDispatcher)
+
     private lateinit var viewModel: CameraViewModel
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
         viewModel = CameraViewModel(testDispatcher)
     }
 
-    @After
-    fun tearDown() = Dispatchers.resetMain()
-
     @Test
-    fun defaultState_isInitializedCorrectly() = runTest(testDispatcher) {
+    fun uiState_onInit_usesDefaultPhotoModeAndBackLens() = runTest(testDispatcher) {
         val state = viewModel.uiState.value
         assertEquals(CameraCaptureMode.PHOTO, state.captureMode)
         assertEquals(CameraLens.BACK, state.currentLens)
@@ -41,7 +39,7 @@ class CameraViewModelTest {
     }
 
     @Test
-    fun initialize_setsAllowedModes() = runTest(testDispatcher) {
+    fun singleModeAllowed_whenInitialized_selectsAllowedMode() = runTest(testDispatcher) {
         viewModel.initialize(
             allowedModes = setOf(CameraCaptureMode.VIDEO),
         )
@@ -52,7 +50,7 @@ class CameraViewModelTest {
     }
 
     @Test
-    fun onModeSelected_updatesCaptureMode_whenAllowed() = runTest(testDispatcher) {
+    fun multipleModesAllowed_whenModeSelected_updatesCaptureMode() = runTest(testDispatcher) {
         viewModel.initialize(
             allowedModes = setOf(CameraCaptureMode.PHOTO, CameraCaptureMode.VIDEO),
         )
@@ -65,7 +63,7 @@ class CameraViewModelTest {
     }
 
     @Test
-    fun onFlipCamera_cyclesThroughAvailableLenses() = runTest(testDispatcher) {
+    fun availableLensesSet_whenCameraFlipped_cyclesThroughLenses() = runTest(testDispatcher) {
         viewModel.setAvailableLenses(listOf(CameraLens.BACK, CameraLens.FRONT))
         assertEquals(CameraLens.BACK, viewModel.uiState.value.currentLens)
 
@@ -77,7 +75,7 @@ class CameraViewModelTest {
     }
 
     @Test
-    fun modeChangeAndFlip_areIgnoredWhileRecording() = runTest(testDispatcher) {
+    fun recordingActive_whenModeChangedOrFlipped_ignoresActionsUntilStopped() = runTest(testDispatcher) {
         viewModel.setAvailableLenses(listOf(CameraLens.BACK, CameraLens.FRONT))
         viewModel.onModeSelected(CameraCaptureMode.VIDEO)
 
@@ -99,7 +97,7 @@ class CameraViewModelTest {
     }
 
     @Test
-    fun recording_timerIncrementsEverySecond() = runTest(testDispatcher) {
+    fun recordingStarted_overTime_incrementsDurationEverySecond() = runTest(testDispatcher) {
         viewModel.onRecordingStarted()
         runCurrent()
         assertEquals(0, viewModel.uiState.value.recordingDurationSeconds)

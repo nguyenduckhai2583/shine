@@ -1,17 +1,16 @@
 package com.example.shine.core.data.session
 
-import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.testdoubles.FakeAlarmDao
 import com.example.shine.core.data.testdoubles.FakeAlarmScheduler
+import com.example.shine.core.data.testdoubles.FakeChannelSyncScheduler
 import com.example.shine.core.data.testdoubles.FakeShineDatabase
 import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.testing.data.testAlarm
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
 
 class DataSessionCleanupTaskTest {
 
@@ -19,7 +18,7 @@ class DataSessionCleanupTaskTest {
     private lateinit var alarmScheduler: FakeAlarmScheduler
     private lateinit var database: FakeShineDatabase
     private lateinit var inMemoryDatabase: FakeShineDatabase
-    private lateinit var channelSyncScheduler: ChannelSyncScheduler
+    private lateinit var channelSyncScheduler: FakeChannelSyncScheduler
     private lateinit var task: DataSessionCleanupTask
 
     @Before
@@ -28,7 +27,7 @@ class DataSessionCleanupTaskTest {
         alarmScheduler = FakeAlarmScheduler()
         database = FakeShineDatabase(alarmDao = alarmDao)
         inMemoryDatabase = FakeShineDatabase()
-        channelSyncScheduler = mock(ChannelSyncScheduler::class.java)
+        channelSyncScheduler = FakeChannelSyncScheduler()
 
         task = DataSessionCleanupTask(
             database = database,
@@ -44,7 +43,7 @@ class DataSessionCleanupTaskTest {
 
         task.cleanUp()
 
-        verify(channelSyncScheduler).cancelSync()
+        assertTrue(channelSyncScheduler.isSyncCancelled)
         assertEquals(listOf("alarm-42"), alarmScheduler.cancelledAlarmIds)
         assertEquals(1, database.clearAllCount)
         assertEquals(1, inMemoryDatabase.clearAllCount)

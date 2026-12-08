@@ -12,7 +12,11 @@ import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -23,6 +27,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DmsViewModelTest {
 
     @get:Rule
@@ -49,13 +54,13 @@ class DmsViewModelTest {
     }
 
     @Test
-    fun initialState_hasLoadingTrue() {
+    fun uiState_initiallyIsLoading() {
         val viewModel = DmsViewModel(dmRepository, sessionManager)
         assertTrue(viewModel.uiState.value.isLoading)
     }
 
     @Test
-    fun init_whenFlowInitiallyEmpty_maintainsLoadingUntilRemoteFetchCompletes() {
+    fun dmsInitiallyEmpty_whenNotCollected_keepsLoadingTrue() {
         dmRepository.sendDirectMessages(emptyList())
         val viewModel = DmsViewModel(dmRepository, sessionManager)
 
@@ -64,21 +69,19 @@ class DmsViewModelTest {
     }
 
     @Test
-    fun init_observesDmsFromFlowAndLoadsRemote() = runTest {
+    fun activeWorkspace_onInit_observesDmsAndLoadsRemote() = runTest {
         val viewModel = DmsViewModel(dmRepository, sessionManager)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals(1, state.dms.size)
-            assertEquals("Alice", state.dms.first().name)
-            assertFalse(state.isLoading)
-            assertEquals(1, dmRepository.getDmsCallCount)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals(1, state.dms.size)
+        assertEquals("Alice", state.dms.first().name)
+        assertFalse(state.isLoading)
+        assertEquals(1, dmRepository.getDmsCallCount)
     }
 
     @Test
-    fun refresh_success_updatesIsRefreshing() = runTest {
+    fun refresh_whenSucceeds_togglesIsRefreshingAndReloadsDms() = runTest {
         val viewModel = DmsViewModel(dmRepository, sessionManager)
 
         viewModel.uiState.test {
@@ -95,35 +98,27 @@ class DmsViewModelTest {
     }
 
     @Test
-    fun refresh_error_setsUserError() = runTest {
+    fun refresh_whenFails_exposesUserError() = runTest {
         val viewModel = DmsViewModel(dmRepository, sessionManager)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            awaitItem()
+        dmRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
+        viewModel.refresh()
 
-            dmRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
-            viewModel.refresh()
-
-            assertTrue(awaitItem().isRefreshing)
-            val errorState = awaitItem()
-            assertFalse(errorState.isRefreshing)
-            assertEquals(UiText(R.string.error_no_internet), errorState.userError)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertFalse(state.isRefreshing)
+        assertEquals(UiText(R.string.error_no_internet), state.userError)
     }
 
     @Test
-    fun clearUserError_clearsErrorState() = runTest {
+    fun userError_whenCleared_resetsToNull() = runTest {
         dmRepository.nextError = AppException(AppErrorEnum.NO_INTERNET)
         val viewModel = DmsViewModel(dmRepository, sessionManager)
-        viewModel.uiState.test {
-            val errorState = awaitItem()
-            assertEquals(UiText(R.string.error_no_internet), errorState.userError)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.clearUserError()
-            val clearedState = awaitItem()
-            assertNull(clearedState.userError)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(UiText(R.string.error_no_internet), viewModel.uiState.value.userError)
+
+        viewModel.clearUserError()
+        assertNull(viewModel.uiState.value.userError)
     }
 }

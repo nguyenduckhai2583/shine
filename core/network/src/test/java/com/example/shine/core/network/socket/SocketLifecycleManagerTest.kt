@@ -1,19 +1,21 @@
 package com.example.shine.core.network.socket
 
-import com.example.shine.core.common.util.AppLifecycleMonitor
 import com.example.shine.core.common.network.NetworkMonitor
+import com.example.shine.core.common.util.AppLifecycleMonitor
 import com.example.shine.core.datastore.SessionLocalDataSource
-import com.example.shine.core.network.socket.event.ConversationCreatedEvent
-import com.example.shine.core.network.socket.event.SocketEvent
-import com.example.shine.core.network.socket.model.ConvSocketMessage
+import com.example.shine.core.datastore.testSessionLocalDataSource
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
+import com.example.shine.core.network.socket.event.ConversationCreatedEvent
+import com.example.shine.core.network.socket.event.SocketEvent
+import com.example.shine.core.network.socket.model.ConvSocketMessage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -22,9 +24,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
-import org.mockito.Mockito.`when`
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SocketLifecycleManagerTest {
@@ -76,10 +75,17 @@ class SocketLifecycleManagerTest {
         }
     }
 
+    private class FakeSocketMediator : SocketMediator {
+        val handledEvents = mutableListOf<SocketEvent>()
+
+        override suspend fun handleEvent(event: SocketEvent) {
+            handledEvents += event
+        }
+    }
+
     private lateinit var sessionLocal: SessionLocalDataSource
     private lateinit var socketService: FakeSocketService
-    private lateinit var mediator: SocketMediator
-    private val sessionFlow = MutableSharedFlow<Session?>(replay = 1)
+    private lateinit var mediator: FakeSocketMediator
     private val isInForegroundFlow = MutableStateFlow(true)
     private val isOnlineFlow = MutableStateFlow(true)
 
@@ -93,34 +99,24 @@ class SocketLifecycleManagerTest {
 
     @Before
     fun setUp() {
-        sessionLocal = mock(SessionLocalDataSource::class.java)
+        sessionLocal = testSessionLocalDataSource()
         socketService = FakeSocketService()
-        mediator = mock(SocketMediator::class.java)
-        `when`(sessionLocal.session).thenReturn(sessionFlow)
+        mediator = FakeSocketMediator()
         isInForegroundFlow.value = true
         isOnlineFlow.value = true
     }
 
     @Test
-    fun start_whenValidSessionAndForegroundAndOnline_reconnectsSocket() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun validSessionForegroundAndOnline_whenStarted_reconnectsSocket() = runTest {
+        val manager = createManager()
         manager.start()
 
-        sessionFlow.emit(
+        sessionLocal.save(
             Session(
                 token = "token-abc",
                 user = User(id = "user-123"),
                 workspaceId = "ws-456",
-            )
+            ),
         )
         advanceUntilIdle()
 
@@ -133,17 +129,8 @@ class SocketLifecycleManagerTest {
     }
 
     @Test
-    fun events_whenEmitted_dispatchedToMediators() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun socketEvent_whenEmitted_dispatchesToMediators() = runTest {
+        val manager = createManager()
         manager.start()
 
         val sampleEvent = ConversationCreatedEvent(
@@ -151,131 +138,95 @@ class SocketLifecycleManagerTest {
                 type = ConversationType.CHANNEL,
                 workspaceId = "ws-1",
                 rawJson = JsonObject(emptyMap()),
-            )
+            ),
         )
 
         socketService.eventsFlow.emit(sampleEvent)
         advanceUntilIdle()
 
-        verify(mediator).handleEvent(sampleEvent)
+        assertEquals(listOf(sampleEvent), mediator.handledEvents)
 
         manager.stop()
     }
 
     @Test
-    fun appLifecycle_whenAppGoesToBackground_disconnectsSocket() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun appLifecycle_whenBackgroundedAndForegrounded_disconnectsAndReconnectsSocket() = runTest {
+        val manager = createManager()
         manager.start()
 
-        sessionFlow.emit(
+        sessionLocal.save(
             Session(
                 token = "token-abc",
                 user = User(id = "user-123"),
                 workspaceId = "ws-456",
-            )
+            ),
         )
         advanceUntilIdle()
 
         socketService.disconnectCalled = false
 
-        // App goes to background
         isInForegroundFlow.value = false
         advanceUntilIdle()
-
         assertTrue(socketService.disconnectCalled)
 
-        // App returns to foreground
         socketService.reconnectCalled = false
         isInForegroundFlow.value = true
         advanceUntilIdle()
-
         assertTrue(socketService.reconnectCalled)
 
         manager.stop()
     }
 
     @Test
-    fun network_whenDeviceGoesOffline_disconnects_andWhenOnline_reconnects() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun networkStatus_whenOfflineAndRestored_disconnectsAndReconnectsSocket() = runTest {
+        val manager = createManager()
         manager.start()
 
-        sessionFlow.emit(
+        sessionLocal.save(
             Session(
                 token = "token-abc",
                 user = User(id = "user-123"),
                 workspaceId = "ws-456",
-            )
+            ),
         )
         advanceUntilIdle()
 
         socketService.disconnectCalled = false
 
-        // Network lost
         isOnlineFlow.value = false
         advanceUntilIdle()
-
         assertTrue(socketService.disconnectCalled)
 
-        // Network restored
         socketService.reconnectCalled = false
         isOnlineFlow.value = true
         advanceUntilIdle()
-
         assertTrue(socketService.reconnectCalled)
 
         manager.stop()
     }
 
     @Test
-    fun workspaceSwitch_reconnectsWithNewWorkspace() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun activeSession_whenWorkspaceSwitched_reconnectsWithNewWorkspace() = runTest {
+        val manager = createManager()
         manager.start()
 
-        sessionFlow.emit(
+        sessionLocal.save(
             Session(
                 token = "token-abc",
                 user = User(id = "user-123"),
                 workspaceId = "ws-1",
-            )
+            ),
         )
         advanceUntilIdle()
 
         socketService.reconnectCalled = false
 
-        // User switches to ws-2
-        sessionFlow.emit(
+        sessionLocal.save(
             Session(
                 token = "token-abc",
                 user = User(id = "user-123"),
                 workspaceId = "ws-2",
-            )
+            ),
         )
         advanceUntilIdle()
 
@@ -286,24 +237,25 @@ class SocketLifecycleManagerTest {
     }
 
     @Test
-    fun start_whenSessionEmitsNull_disconnects() = runTest {
-        val testDispatcher = UnconfinedTestDispatcher(testScheduler)
-        val manager = SocketLifecycleManager(
-            sessionLocalDataSource = sessionLocal,
-            appLifecycleMonitor = appLifecycleMonitor,
-            networkMonitor = networkMonitor,
-            socketService = socketService,
-            mediators = setOf(mediator),
-            scope = this,
-            ioDispatcher = testDispatcher,
-        )
+    fun emptySession_whenStarted_disconnectsSocket() = runTest {
+        val manager = createManager()
         manager.start()
 
-        sessionFlow.emit(null)
+        sessionLocal.clear()
         advanceUntilIdle()
 
         assertTrue(socketService.disconnectCalled)
 
         manager.stop()
     }
+
+    private fun TestScope.createManager() = SocketLifecycleManager(
+        sessionLocalDataSource = sessionLocal,
+        appLifecycleMonitor = appLifecycleMonitor,
+        networkMonitor = networkMonitor,
+        socketService = socketService,
+        mediators = setOf(mediator),
+        scope = this,
+        ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+    )
 }

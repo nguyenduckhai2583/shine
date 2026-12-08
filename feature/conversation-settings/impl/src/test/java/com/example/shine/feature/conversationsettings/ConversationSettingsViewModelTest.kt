@@ -1,6 +1,5 @@
 package com.example.shine.feature.conversationsettings
 
-import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.testing.data.testChannel
 import com.example.shine.core.testing.data.testDirectMessage
@@ -8,6 +7,10 @@ import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.repository.FakeConversationSettingRepository
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ConversationSettingsViewModelTest {
 
     @get:Rule
@@ -30,7 +34,7 @@ class ConversationSettingsViewModelTest {
     private val settingRepository = FakeConversationSettingRepository()
 
     @Test
-    fun loadChannel_success_showsChannelInfo() = runTest {
+    fun channelConversation_whenLoaded_exposesChannelInfo() = runTest {
         val viewModel = ConversationSettingsViewModel(
             conversationId = "channel-1",
             conversationType = ConversationType.CHANNEL,
@@ -38,23 +42,21 @@ class ConversationSettingsViewModelTest {
             directMessageRepository = directMessageRepository,
             conversationSettingRepository = settingRepository,
         )
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals("general", state.title)
-            assertEquals(
-                UiText.Resource(R.string.conversation_settings_public_channel),
-                state.subtitle,
-            )
-            assertEquals(ConversationType.CHANNEL, state.type)
-            assertTrue(state.isNotificationEnabled)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals("general", state.title)
+        assertEquals(
+            UiText.Resource(R.string.conversation_settings_public_channel),
+            state.subtitle,
+        )
+        assertEquals(ConversationType.CHANNEL, state.type)
+        assertTrue(state.isNotificationEnabled)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun loadDm_success_showsDmInfo() = runTest {
+    fun dmConversation_whenLoaded_exposesDmInfo() = runTest {
         val viewModel = ConversationSettingsViewModel(
             conversationId = "dm-1",
             conversationType = ConversationType.DM,
@@ -62,20 +64,18 @@ class ConversationSettingsViewModelTest {
             directMessageRepository = directMessageRepository,
             conversationSettingRepository = settingRepository,
         )
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertEquals("Alice Smith", state.title)
-            assertNull(state.subtitle)
-            assertEquals(ConversationType.DM, state.type)
-            assertTrue(state.isNotificationEnabled)
-            assertFalse(state.isLoading)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals("Alice Smith", state.title)
+        assertNull(state.subtitle)
+        assertEquals(ConversationType.DM, state.type)
+        assertTrue(state.isNotificationEnabled)
+        assertFalse(state.isLoading)
     }
 
     @Test
-    fun setNotificationEnabled_updatesState() = runTest {
+    fun notificationPreference_whenToggled_updatesUiState() = runTest {
         val viewModel = ConversationSettingsViewModel(
             conversationId = "channel-1",
             conversationType = ConversationType.CHANNEL,
@@ -83,16 +83,14 @@ class ConversationSettingsViewModelTest {
             directMessageRepository = directMessageRepository,
             conversationSettingRepository = settingRepository,
         )
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            assertTrue(awaitItem().isNotificationEnabled)
+        assertTrue(viewModel.uiState.value.isNotificationEnabled)
 
-            viewModel.setNotificationEnabled(false)
-            assertFalse(awaitItem().isNotificationEnabled)
+        viewModel.setNotificationEnabled(false)
+        assertFalse(viewModel.uiState.value.isNotificationEnabled)
 
-            viewModel.setNotificationEnabled(true)
-            assertTrue(awaitItem().isNotificationEnabled)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.setNotificationEnabled(true)
+        assertTrue(viewModel.uiState.value.isNotificationEnabled)
     }
 }

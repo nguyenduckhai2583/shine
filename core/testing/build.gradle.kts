@@ -9,6 +9,7 @@ android {
 dependencies {
     api(projects.core.common)
     api(projects.core.data)
+    api(projects.core.domain)
     api(projects.core.location)
     api(projects.core.model)
     api(projects.core.shortcut)

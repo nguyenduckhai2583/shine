@@ -1,6 +1,5 @@
 package com.example.shine.feature.alarm
 
-import app.cash.turbine.test
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.ui.UiText
@@ -8,6 +7,10 @@ import com.example.shine.core.model.Alarm
 import com.example.shine.core.testing.data.testAlarm
 import com.example.shine.core.testing.repository.FakeAlarmRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +21,7 @@ import org.junit.Test
 import java.time.DayOfWeek
 import com.example.shine.core.common.R as CommonR
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AlarmViewModelTest {
 
     @get:Rule
@@ -32,173 +36,135 @@ class AlarmViewModelTest {
     private fun createViewModel() = AlarmViewModel(alarmRepository = alarmRepository)
 
     @Test
-    fun init_observesAlarmsFromRepository() = runTest {
+    fun alarmsInRepository_onInit_areExposedInUiState() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            val state = awaitItem()
-            assertFalse(state.isLoading)
-            assertEquals(1, state.alarms.size)
-            assertEquals("Standup", state.alarms.first().label)
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertEquals(1, state.alarms.size)
+        assertEquals("Standup", state.alarms.first().label)
     }
 
     @Test
-    fun saveAlarm_createsNewAlarmWithTrimmedLabel() = runTest {
+    fun newAlarm_whenSaved_trimsLabelAndEnablesAlarm() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.saveAlarm(
-                Alarm(
-                    id = "alarm-2",
-                    hour = 8,
-                    minute = 20,
-                    label = "  Gym  ",
-                    isEnabled = false,
-                    repeatDays = setOf(DayOfWeek.FRIDAY),
-                ),
-            )
+        viewModel.saveAlarm(
+            Alarm(
+                id = "alarm-2",
+                hour = 8,
+                minute = 20,
+                label = "  Gym  ",
+                isEnabled = false,
+                repeatDays = setOf(DayOfWeek.FRIDAY),
+            ),
+        )
 
-            val updatedState = awaitItem()
-            assertEquals(2, updatedState.alarms.size)
-            val created = updatedState.alarms.first { it.id == "alarm-2" }
-            assertEquals(8, created.hour)
-            assertEquals(20, created.minute)
-            assertEquals("Gym", created.label)
-            assertEquals(setOf(DayOfWeek.FRIDAY), created.repeatDays)
-            assertTrue(created.isEnabled)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals(2, state.alarms.size)
+        val created = state.alarms.first { it.id == "alarm-2" }
+        assertEquals(8, created.hour)
+        assertEquals(20, created.minute)
+        assertEquals("Gym", created.label)
+        assertEquals(setOf(DayOfWeek.FRIDAY), created.repeatDays)
+        assertTrue(created.isEnabled)
     }
 
     @Test
-    fun saveAlarm_updatesExistingAlarm() = runTest {
+    fun existingAlarm_whenSaved_updatesAlarmInUiState() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            val initial = awaitItem()
-            val existing = initial.alarms.first()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.saveAlarm(
-                existing.copy(hour = 9, minute = 0, label = "Retro"),
-            )
+        val existing = viewModel.uiState.value.alarms.first()
+        viewModel.saveAlarm(existing.copy(hour = 9, minute = 0, label = "Retro"))
 
-            val updated = awaitItem()
-            assertEquals(1, updated.alarms.size)
-            assertEquals(9, updated.alarms.first().hour)
-            assertEquals("Retro", updated.alarms.first().label)
-            cancelAndIgnoreRemainingEvents()
-        }
+        val state = viewModel.uiState.value
+        assertEquals(1, state.alarms.size)
+        assertEquals(9, state.alarms.first().hour)
+        assertEquals("Retro", state.alarms.first().label)
     }
 
     @Test
-    fun toggleAlarm_updatesEnabledState() = runTest {
+    fun existingAlarm_whenToggled_updatesEnabledState() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.toggleAlarm("alarm-1", isEnabled = false)
-            val disabledState = awaitItem()
-            assertFalse(disabledState.alarms.first().isEnabled)
+        viewModel.toggleAlarm("alarm-1", isEnabled = false)
+        assertFalse(viewModel.uiState.value.alarms.first().isEnabled)
 
-            viewModel.toggleAlarm("alarm-1", isEnabled = true)
-            val enabledState = awaitItem()
-            assertTrue(enabledState.alarms.first().isEnabled)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.toggleAlarm("alarm-1", isEnabled = true)
+        assertTrue(viewModel.uiState.value.alarms.first().isEnabled)
     }
 
     @Test
-    fun deleteAlarm_removesAlarm() = runTest {
+    fun existingAlarm_whenDeleted_removesAlarmFromUiState() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            viewModel.deleteAlarm("alarm-1")
-            val afterDelete = awaitItem()
-            assertTrue(afterDelete.alarms.isEmpty())
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.deleteAlarm("alarm-1")
+
+        assertTrue(viewModel.uiState.value.alarms.isEmpty())
     }
 
     @Test
-    fun saveAlarmFailure_emitsRawMessageAndClearMessageClearsIt() = runTest {
+    fun saveAlarm_whenFailsWithMessage_exposesRawMessageUntilCleared() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            alarmRepository.nextError = IllegalStateException("Disk full")
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+        alarmRepository.nextError = IllegalStateException("Disk full")
 
-            viewModel.saveAlarm(testAlarm(id = "alarm-2", hour = 6, minute = 0))
+        viewModel.saveAlarm(testAlarm(id = "alarm-2", hour = 6, minute = 0))
+        assertEquals(UiText.Raw("Disk full"), viewModel.uiState.value.message)
 
-            val errorState = awaitItem()
-            assertEquals(UiText.Raw("Disk full"), errorState.message)
-
-            viewModel.clearMessage()
-            assertNull(awaitItem().message)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.clearMessage()
+        assertNull(viewModel.uiState.value.message)
     }
 
     @Test
-    fun saveAlarmFailureWithoutMessage_emitsUnknownErrorResource() = runTest {
+    fun saveAlarm_whenFailsWithoutMessage_exposesUnknownErrorResource() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            alarmRepository.nextError = IllegalStateException()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+        alarmRepository.nextError = IllegalStateException()
 
-            viewModel.saveAlarm(testAlarm(id = "alarm-2", hour = 6, minute = 0))
+        viewModel.saveAlarm(testAlarm(id = "alarm-2", hour = 6, minute = 0))
 
-            val errorState = awaitItem()
-            assertEquals(UiText.Resource(CommonR.string.error_unknown), errorState.message)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(UiText.Resource(CommonR.string.error_unknown), viewModel.uiState.value.message)
     }
 
     @Test
-    fun toggleAlarmFailureWithAppException_mapsViaAppExceptionToUiText() = runTest {
+    fun toggleAlarm_whenFailsWithAppException_mapsViaAppExceptionToUiText() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            alarmRepository.nextError = AppException(AppErrorEnum.SERVER)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+        alarmRepository.nextError = AppException(AppErrorEnum.SERVER)
 
-            viewModel.toggleAlarm("alarm-1", isEnabled = false)
+        viewModel.toggleAlarm("alarm-1", isEnabled = false)
 
-            val errorState = awaitItem()
-            assertEquals(UiText.Resource(CommonR.string.error_server), errorState.message)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(UiText.Resource(CommonR.string.error_server), viewModel.uiState.value.message)
     }
 
     @Test
-    fun deleteAlarmFailureWithoutMessage_emitsUnknownErrorResource() = runTest {
+    fun deleteAlarm_whenFailsWithoutMessage_exposesUnknownErrorResource() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            alarmRepository.nextError = IllegalStateException()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+        alarmRepository.nextError = IllegalStateException()
 
-            viewModel.deleteAlarm("alarm-1")
+        viewModel.deleteAlarm("alarm-1")
 
-            val errorState = awaitItem()
-            assertEquals(UiText.Resource(CommonR.string.error_unknown), errorState.message)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(UiText.Resource(CommonR.string.error_unknown), viewModel.uiState.value.message)
     }
 
     @Test
-    fun refreshExactAlarmPermission_updatesUiStateFromRepository() = runTest {
+    fun exactAlarmPermission_whenRefreshed_updatesUiStateFromRepository() = runTest {
         alarmRepository.canScheduleExactAlarmsResult = false
         val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        viewModel.uiState.test {
-            val initial = awaitItem()
-            assertFalse(initial.canScheduleExactAlarms)
+        assertFalse(viewModel.uiState.value.canScheduleExactAlarms)
 
-            alarmRepository.canScheduleExactAlarmsResult = true
-            viewModel.refreshExactAlarmPermission()
+        alarmRepository.canScheduleExactAlarmsResult = true
+        viewModel.refreshExactAlarmPermission()
 
-            val updated = awaitItem()
-            assertTrue(updated.canScheduleExactAlarms)
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertTrue(viewModel.uiState.value.canScheduleExactAlarms)
     }
 }

@@ -1,37 +1,18 @@
 package com.example.shine.core.data.sync
 
-import android.content.Context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import org.mockito.Mockito.mock
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 class ChannelSyncSchedulerTest {
 
-    private val context = mock(Context::class.java)
-    private val scheduler = ChannelSyncScheduler(context)
-
     @Test
-    fun calculateDelayUntilNextTargetTime_whenNowIsBeforeTarget_calculatesDelayForSameDay() {
-        val now = LocalDateTime.of(2026, 11, 13, 5, 0, 0, 0)
-
-        val delayMillis = scheduler.calculateDelayUntilNextTargetTime(
-            targetHour = 7,
-            targetMinute = 0,
-            now = now,
-        )
-
-        val expectedDelayMillis = TimeUnit.HOURS.toMillis(2)
-        assertEquals(expectedDelayMillis, delayMillis)
-    }
-
-    @Test
-    fun calculateDelayUntilNextTargetTime_whenNowIsAfterTarget_calculatesDelayForNextDay() {
+    fun targetTimeBeforeNow_whenCalculatingDelay_schedulesNextDay() {
         val now = LocalDateTime.of(2026, 11, 13, 14, 30, 0, 0)
 
-        val delayMillis = scheduler.calculateDelayUntilNextTargetTime(
+        val delayMillis = calculateDelayUntilNextChannelSync(
             targetHour = 7,
             targetMinute = 0,
             now = now,
@@ -43,51 +24,62 @@ class ChannelSyncSchedulerTest {
     }
 
     @Test
-    fun calculateDelayUntilNextTargetTime_whenNowIsExactlyTargetTime_calculatesDelayForNextDay() {
-        // 07:00:00.001 (1 millisecond after 07:00:00)
-        val now = LocalDateTime.of(2026, 11, 13, 7, 0, 0, 1_000_000)
+    fun targetTimeAfterNow_whenCalculatingDelay_schedulesSameDay() {
+        val now = LocalDateTime.of(2026, 11, 13, 5, 0, 0, 0)
 
-        val delayMillis = scheduler.calculateDelayUntilNextTargetTime(
+        val delayMillis = calculateDelayUntilNextChannelSync(
             targetHour = 7,
             targetMinute = 0,
             now = now,
         )
 
-        val expectedDelayMillis = TimeUnit.HOURS.toMillis(24) - 1
-        assertEquals(expectedDelayMillis, delayMillis)
+        assertEquals(TimeUnit.HOURS.toMillis(2), delayMillis)
     }
 
     @Test
-    fun calculateDelayUntilNextTargetTime_customTargetHourAndMinute() {
+    fun nowJustAfterTargetTime_whenCalculatingDelay_schedulesNextDay() {
+        // 07:00:00.001 (1 millisecond after 07:00:00)
+        val now = LocalDateTime.of(2026, 11, 13, 7, 0, 0, 1_000_000)
+
+        val delayMillis = calculateDelayUntilNextChannelSync(
+            targetHour = 7,
+            targetMinute = 0,
+            now = now,
+        )
+
+        assertEquals(TimeUnit.HOURS.toMillis(24) - 1, delayMillis)
+    }
+
+    @Test
+    fun customHourAndMinute_whenCalculatingDelay_returnsExactMinutes() {
         val now = LocalDateTime.of(2026, 11, 13, 8, 0, 0, 0)
 
-        val delayMillis = scheduler.calculateDelayUntilNextTargetTime(
+        val delayMillis = calculateDelayUntilNextChannelSync(
             targetHour = 8,
             targetMinute = 45,
             now = now,
         )
 
-        val expectedDelayMillis = TimeUnit.MINUTES.toMillis(45)
-        assertEquals(expectedDelayMillis, delayMillis)
+        assertEquals(TimeUnit.MINUTES.toMillis(45), delayMillis)
     }
 
     @Test
-    fun calculateDelayUntilNextTargetTime_invalidHour_throwsException() {
+    fun invalidHour_whenCalculatingDelay_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException::class.java) {
-            scheduler.calculateDelayUntilNextTargetTime(targetHour = 24, targetMinute = 0)
+            calculateDelayUntilNextChannelSync(targetHour = 24, targetMinute = 0)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            scheduler.calculateDelayUntilNextTargetTime(targetHour = -1, targetMinute = 0)
+            calculateDelayUntilNextChannelSync(targetHour = -1, targetMinute = 0)
         }
     }
 
     @Test
-    fun calculateDelayUntilNextTargetTime_invalidMinute_throwsException() {
+    fun invalidMinute_whenCalculatingDelay_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException::class.java) {
-            scheduler.calculateDelayUntilNextTargetTime(targetHour = 7, targetMinute = 60)
+            calculateDelayUntilNextChannelSync(targetHour = 7, targetMinute = 60)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            scheduler.calculateDelayUntilNextTargetTime(targetHour = 7, targetMinute = -1)
+            calculateDelayUntilNextChannelSync(targetHour = 7, targetMinute = -1)
         }
     }
 }

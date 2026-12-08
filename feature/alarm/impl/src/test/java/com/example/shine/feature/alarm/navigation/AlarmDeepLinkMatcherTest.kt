@@ -1,5 +1,9 @@
 package com.example.shine.feature.alarm.navigation
 
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.deeplink.DeepLinkUri
+import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
+import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
@@ -22,13 +26,21 @@ class AlarmDeepLinkMatcherTest {
     @Before
     fun setUp() {
         handler = AppDeepLinkHandler(
-            matchers = setOf(AlarmNavigationModule.provideAlarmDeepLinkMatcher()),
+            matchers = setOf(
+                UriDeepLinkMatcher(
+                    uriPattern = DeepLinkUri(AlarmConstants.OPEN_ALARMS_URI),
+                    serializer = AlarmListNavKey.serializer(),
+                ).withBackStack { matchResult ->
+                    listOf<NavKey>(HomeNavKey, matchResult.key)
+                },
+            ),
         )
     }
 
     @Test
-    fun handleIntent_openAlarmsUri_returnsHomeAndAlarmList() {
+    fun openAlarmsUri_whenMatched_returnsHomeAndAlarmList() {
         val intent = mockUriRule.createViewIntent(AlarmConstants.OPEN_ALARMS_URI)
+
         assertEquals(
             DeepLinkResult.Replace(listOf(HomeNavKey, AlarmListNavKey)),
             handler.handleIntent(intent),
@@ -36,8 +48,11 @@ class AlarmDeepLinkMatcherTest {
     }
 
     @Test
-    fun handleIntent_ringingAlarmUri_returnsNull() {
+    fun ringingAlarmUri_whenMatched_returnsNull() {
         val intent = mockUriRule.createViewIntent("shine://alarm/alarm-1")
+        val subPathIntent = mockUriRule.createViewIntent("${AlarmConstants.OPEN_ALARMS_URI}/alarm-1")
+
         assertNull(handler.handleIntent(intent))
+        assertNull(handler.handleIntent(subPathIntent))
     }
 }

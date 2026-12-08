@@ -27,7 +27,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun signIn_success_persistsSessionAndClearsError() = runTest {
+    fun validCredentials_whenSignedIn_persistsSessionAndClearsError() = runTest {
         viewModel.onEmailChange(" a@b.com ")
         viewModel.onPasswordChange("secret")
 
@@ -39,7 +39,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun signIn_failure_showsServerMessage() = runTest {
+    fun repositoryFailure_whenSignedIn_exposesServerMessage() = runTest {
         repository.nextError = AppException(AppErrorEnum.SERVER, errorMessage = "Wrong password")
 
         viewModel.signIn("a@b.com")
@@ -49,7 +49,7 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun editingInput_clearsError() = runTest {
+    fun errorDisplayed_whenInputEdited_clearsErrorMessage() = runTest {
         repository.nextError = AppException(AppErrorEnum.NO_INTERNET)
         viewModel.signIn("a@b.com")
 

@@ -16,13 +16,24 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface ChannelSyncScheduler {
+    fun scheduleImmediateSync()
+
+    fun scheduleDailySync(
+        targetHour: Int = SyncConstants.DEFAULT_DAILY_SYNC_HOUR,
+        targetMinute: Int = SyncConstants.DEFAULT_DAILY_SYNC_MINUTE,
+    )
+
+    fun cancelSync()
+}
+
 @Singleton
-class ChannelSyncScheduler @Inject constructor(
+class WorkManagerChannelSyncScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
+) : ChannelSyncScheduler {
     private val workManager by lazy { WorkManager.getInstance(context) }
 
-    fun scheduleImmediateSync() {
+    override fun scheduleImmediateSync() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -38,11 +49,11 @@ class ChannelSyncScheduler @Inject constructor(
         )
     }
 
-    fun scheduleDailySync(
-        targetHour: Int = SyncConstants.DEFAULT_DAILY_SYNC_HOUR,
-        targetMinute: Int = SyncConstants.DEFAULT_DAILY_SYNC_MINUTE,
+    override fun scheduleDailySync(
+        targetHour: Int,
+        targetMinute: Int,
     ) {
-        val delayMillis = calculateDelayUntilNextTargetTime(targetHour, targetMinute)
+        val delayMillis = calculateDelayUntilNextChannelSync(targetHour, targetMinute)
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -62,28 +73,28 @@ class ChannelSyncScheduler @Inject constructor(
         )
     }
 
-    fun cancelSync() {
+    override fun cancelSync() {
         workManager.cancelUniqueWork(SyncChannelsWorker.UNIQUE_WORK_NAME)
         workManager.cancelUniqueWork(SyncChannelsWorker.DAILY_SYNC_WORK_NAME)
     }
+}
 
-    internal fun calculateDelayUntilNextTargetTime(
-        targetHour: Int,
-        targetMinute: Int,
-        now: LocalDateTime = LocalDateTime.now(),
-    ): Long {
-        require(targetHour in 0..23) {
-            "targetHour must be between 0 and 23, but was $targetHour"
-        }
-        require(targetMinute in 0..59) {
-            "targetMinute must be between 0 and 59, but was $targetMinute"
-        }
-
-        val targetTime = LocalTime.of(targetHour, targetMinute, 0, 0)
-        var targetDateTime = now.with(targetTime)
-        if (!targetDateTime.isAfter(now)) {
-            targetDateTime = targetDateTime.plusDays(1)
-        }
-        return Duration.between(now, targetDateTime).toMillis()
+internal fun calculateDelayUntilNextChannelSync(
+    targetHour: Int,
+    targetMinute: Int,
+    now: LocalDateTime = LocalDateTime.now(),
+): Long {
+    require(targetHour in 0..23) {
+        "targetHour must be between 0 and 23, but was $targetHour"
     }
+    require(targetMinute in 0..59) {
+        "targetMinute must be between 0 and 59, but was $targetMinute"
+    }
+
+    val targetTime = LocalTime.of(targetHour, targetMinute, 0, 0)
+    var targetDateTime = now.with(targetTime)
+    if (!targetDateTime.isAfter(now)) {
+        targetDateTime = targetDateTime.plusDays(1)
+    }
+    return Duration.between(now, targetDateTime).toMillis()
 }

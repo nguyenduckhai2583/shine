@@ -26,6 +26,8 @@ import com.example.shine.core.data.session.ChannelSyncSessionPreloadTask
 import com.example.shine.core.data.session.DataSessionCleanupTask
 import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.data.socket.ConversationSocketMediator
+import com.example.shine.core.data.sync.ChannelSyncScheduler
+import com.example.shine.core.data.sync.WorkManagerChannelSyncScheduler
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.network.socket.SocketMediator
@@ -48,6 +50,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindChannelRepository(impl: ChannelRepositoryImpl): ChannelRepository
+
+    @Binds
+    abstract fun bindChannelSyncScheduler(impl: WorkManagerChannelSyncScheduler): ChannelSyncScheduler
 
     @Binds
     abstract fun bindDirectMessageRepository(impl: DirectMessageRepositoryImpl): DirectMessageRepository

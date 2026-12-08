@@ -1,14 +1,18 @@
 package com.example.shine.feature.dm
 
-import app.cash.turbine.test
 import com.example.shine.core.testing.data.testDirectMessage
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DirectMessageDetailViewModelTest {
 
     @get:Rule
@@ -17,21 +21,20 @@ class DirectMessageDetailViewModelTest {
     private val repository = FakeDirectMessageRepository()
 
     @Test
-    fun load_success_showsDirectMessage() = runTest {
+    fun dmExists_whenLoaded_showsSuccess() = runTest {
         repository.sendDirectMessages(listOf(DM))
 
         val viewModel = DirectMessageDetailViewModel(
             dmId = "1",
             directMessageRepository = repository,
         )
-        viewModel.uiState.test {
-            assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(DirectMessageDetailUiState.Success(DM), viewModel.uiState.value)
     }
 
     @Test
-    fun load_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
+    fun dmExists_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
         repository.sendDirectMessages(listOf(DM))
         val sharedUris = listOf("content://media/external/images/2")
 
@@ -40,29 +43,27 @@ class DirectMessageDetailViewModelTest {
             shareImageUris = sharedUris,
             directMessageRepository = repository,
         )
-        viewModel.uiState.test {
-            assertEquals(DirectMessageDetailUiState.Success(DM, sharedUris), awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(DirectMessageDetailUiState.Success(DM, sharedUris), viewModel.uiState.value)
     }
 
     @Test
-    fun dmNull_showsErrorUntilFetched() = runTest {
+    fun dmMissingInitially_whenEmittedLater_transitionsFromErrorToSuccess() = runTest {
         val viewModel = DirectMessageDetailViewModel(
             dmId = "1",
             directMessageRepository = repository,
         )
-        viewModel.uiState.test {
-            assertEquals(DirectMessageDetailUiState.Error(), awaitItem())
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-            repository.sendDirectMessages(listOf(DM))
-            assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        assertEquals(DirectMessageDetailUiState.Error(), viewModel.uiState.value)
+
+        repository.sendDirectMessages(listOf(DM))
+        assertEquals(DirectMessageDetailUiState.Success(DM), viewModel.uiState.value)
     }
 
     @Test
-    fun offlineFirst_withCachedData_stillShowsDirectMessage() = runTest {
+    fun cachedDmAvailable_whenRemoteFails_stillShowsDirectMessage() = runTest {
         repository.sendDirectMessages(listOf(DM))
         repository.nextError = RuntimeException("Offline")
 
@@ -70,10 +71,9 @@ class DirectMessageDetailViewModelTest {
             dmId = "1",
             directMessageRepository = repository,
         )
-        viewModel.uiState.test {
-            assertEquals(DirectMessageDetailUiState.Success(DM), awaitItem())
-            cancelAndIgnoreRemainingEvents()
-        }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(DirectMessageDetailUiState.Success(DM), viewModel.uiState.value)
     }
 
     companion object {

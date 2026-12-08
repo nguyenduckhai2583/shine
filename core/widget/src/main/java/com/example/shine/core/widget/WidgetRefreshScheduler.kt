@@ -14,13 +14,20 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface WidgetRefreshScheduler {
+    fun schedule()
+    suspend fun scheduleIfActive()
+    fun enqueueImmediateRefresh()
+    fun cancel()
+}
+
 @Singleton
-class WidgetRefreshScheduler @Inject constructor(
+class WorkManagerWidgetRefreshScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
+) : WidgetRefreshScheduler {
     private val workManager by lazy { WorkManager.getInstance(context) }
 
-    fun schedule() {
+    override fun schedule() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -36,7 +43,7 @@ class WidgetRefreshScheduler @Inject constructor(
         )
     }
 
-    suspend fun scheduleIfActive() {
+    override suspend fun scheduleIfActive() {
         val hasWidgets = runCatching {
             GlanceAppWidgetManager(context)
                 .getGlanceIds(ChannelsGlanceWidget::class.java)
@@ -47,7 +54,7 @@ class WidgetRefreshScheduler @Inject constructor(
         }
     }
 
-    fun enqueueImmediateRefresh() {
+    override fun enqueueImmediateRefresh() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -63,7 +70,7 @@ class WidgetRefreshScheduler @Inject constructor(
         )
     }
 
-    fun cancel() {
+    override fun cancel() {
         workManager.cancelUniqueWork(ChannelsWidgetRefreshWorker.PERIODIC_15_MIN_WORK_NAME)
         workManager.cancelUniqueWork(ChannelsWidgetRefreshWorker.IMMEDIATE_REFRESH_WORK_NAME)
     }

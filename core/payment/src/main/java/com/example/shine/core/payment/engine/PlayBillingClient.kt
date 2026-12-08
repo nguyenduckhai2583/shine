@@ -24,6 +24,7 @@ import com.example.shine.core.model.PaymentException
 import com.example.shine.core.model.PlayPurchase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -37,13 +38,38 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
+internal interface PlayBillingClient {
+    val updates: Flow<BillingUpdate>
+
+    suspend fun queryProductDetails(
+        productType: String,
+        productIds: List<String>,
+    ): Result<List<ProductDetails>>
+
+    suspend fun queryPurchases(productType: String): Result<List<PlayPurchase>>
+
+    suspend fun launchBillingFlow(
+        activity: Activity,
+        productId: String,
+        obfuscatedUserId: String,
+        configureProductParams: BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit = {},
+        configureFlowParams: BillingFlowParams.Builder.() -> Unit = {},
+    ): Result<Unit>
+
+    suspend fun acknowledge(purchaseToken: String): Result<Unit>
+
+    suspend fun consume(purchaseToken: String): Result<Unit>
+
+    fun disconnect()
+}
+
 @Singleton
-internal class PlayBillingClient @Inject constructor(
+internal class DefaultPlayBillingClient @Inject constructor(
     @ApplicationContext context: Context,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-) {
+) : PlayBillingClient {
     private val _updates = MutableSharedFlow<BillingUpdate>(extraBufferCapacity = 16)
-    val updates: SharedFlow<BillingUpdate> = _updates.asSharedFlow()
+    override val updates: SharedFlow<BillingUpdate> = _updates.asSharedFlow()
 
     private val productDetailsCache = MutableStateFlow<Map<String, ProductDetails>>(emptyMap())
     private val connectMutex = Mutex()
@@ -59,7 +85,7 @@ internal class PlayBillingClient @Inject constructor(
         .enableAutoServiceReconnection()
         .build()
 
-    suspend fun queryProductDetails(
+    override suspend fun queryProductDetails(
         productType: String,
         productIds: List<String>,
     ): Result<List<ProductDetails>> {
@@ -90,7 +116,7 @@ internal class PlayBillingClient @Inject constructor(
         return Result.success(details)
     }
 
-    suspend fun queryPurchases(productType: String): Result<List<PlayPurchase>> {
+    override suspend fun queryPurchases(productType: String): Result<List<PlayPurchase>> {
         ensureConnected().onFailure { error -> return Result.failure(error) }
 
         val params = QueryPurchasesParams.newBuilder()
@@ -108,17 +134,17 @@ internal class PlayBillingClient @Inject constructor(
         return Result.success(purchases)
     }
 
-    suspend fun launchBillingFlow(
+    override suspend fun launchBillingFlow(
         activity: Activity,
         productId: String,
         obfuscatedUserId: String,
-        configureProductParams: BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit = {},
-        configureFlowParams: BillingFlowParams.Builder.() -> Unit = {},
+        configureProductParams: BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit,
+        configureFlowParams: BillingFlowParams.Builder.() -> Unit,
     ): Result<Unit> {
         ensureConnected().onFailure { error -> return Result.failure(error) }
 
         val productDetails = productDetailsCache.value[productId] ?: return Result.failure(
-            PaymentException(PaymentError.ProductUnavailable)
+            PaymentException(PaymentError.ProductUnavailable),
         )
 
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -138,7 +164,7 @@ internal class PlayBillingClient @Inject constructor(
         return billingResult.toPaymentResult()
     }
 
-    suspend fun acknowledge(purchaseToken: String): Result<Unit> {
+    override suspend fun acknowledge(purchaseToken: String): Result<Unit> {
         ensureConnected().onFailure { error -> return Result.failure(error) }
 
         val params = AcknowledgePurchaseParams.newBuilder()
@@ -148,7 +174,7 @@ internal class PlayBillingClient @Inject constructor(
         return billingClient.acknowledgePurchase(params).toPaymentResult()
     }
 
-    suspend fun consume(purchaseToken: String): Result<Unit> {
+    override suspend fun consume(purchaseToken: String): Result<Unit> {
         ensureConnected().onFailure { error -> return Result.failure(error) }
 
         val params = ConsumeParams.newBuilder()
@@ -158,7 +184,7 @@ internal class PlayBillingClient @Inject constructor(
         return billingClient.consumePurchase(params).billingResult.toPaymentResult()
     }
 
-    fun disconnect() {
+    override fun disconnect() {
         productDetailsCache.value = emptyMap()
         if (billingClient.isReady) {
             billingClient.endConnection()

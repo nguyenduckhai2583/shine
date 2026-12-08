@@ -39,7 +39,7 @@ class SessionPreloaderTest {
                 receivedWorkspaceId = workspaceId
             }
         }
-        val preloader = SessionPreloader(tasks = setOf(task), scope = appScope)
+        val preloader = DefaultSessionPreloader(tasks = setOf(task), scope = appScope)
 
         preloader.preloadIfNeeded("ws-1")
         preloader.preloadIfNeeded("ws-2")
@@ -69,7 +69,7 @@ class SessionPreloaderTest {
             }
         }
 
-        val preloader = SessionPreloader(
+        val preloader = DefaultSessionPreloader(
             tasks = setOf(fireAndForgetTask, awaitedTask),
             scope = appScope,
         )
@@ -98,7 +98,7 @@ class SessionPreloaderTest {
             }
         }
 
-        val preloader = SessionPreloader(
+        val preloader = DefaultSessionPreloader(
             tasks = setOf(failingTask, siblingTask),
             scope = appScope,
         )
@@ -116,7 +116,7 @@ class SessionPreloaderTest {
                 calls++
             }
         }
-        val preloader = SessionPreloader(tasks = setOf(task), scope = appScope)
+        val preloader = DefaultSessionPreloader(tasks = setOf(task), scope = appScope)
 
         preloader.preloadIfNeeded("ws-1")
         preloader.reset()

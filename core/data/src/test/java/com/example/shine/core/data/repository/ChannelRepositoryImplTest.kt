@@ -2,8 +2,8 @@ package com.example.shine.core.data.repository
 
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
-import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.testdoubles.FakeChannelDao
+import com.example.shine.core.data.testdoubles.FakeChannelSyncScheduler
 import com.example.shine.core.data.testdoubles.FakeChatApi
 import com.example.shine.core.database.entity.ChannelEntity
 import com.example.shine.core.model.SyncStatus
@@ -16,21 +16,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.mock
-import org.mockito.Mockito.verify
 
 class ChannelRepositoryImplTest {
 
     private lateinit var api: FakeChatApi
     private lateinit var dao: FakeChannelDao
-    private lateinit var syncScheduler: ChannelSyncScheduler
+    private lateinit var syncScheduler: FakeChannelSyncScheduler
     private lateinit var repository: ChannelRepositoryImpl
 
     @Before
     fun setUp() {
         api = FakeChatApi()
         dao = FakeChannelDao()
-        syncScheduler = mock(ChannelSyncScheduler::class.java)
+        syncScheduler = FakeChannelSyncScheduler()
         repository = ChannelRepositoryImpl(
             api = api,
             channelDao = dao,
@@ -39,7 +37,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannels_fetchesFromApi_savesToRoom() = runTest {
+    fun getChannels_whenApiSucceeds_savesChannelsToDao() = runTest {
         api.channels.add(ChannelDto(id = "c1", name = "General"))
 
         val result = repository.getChannels("ws-1")
@@ -53,7 +51,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannels_apiFails_returnsFailure() = runTest {
+    fun getChannels_whenApiFails_returnsFailure() = runTest {
         api.nextError = AppException(AppErrorEnum.SERVER, "Server error")
 
         val result = repository.getChannels("ws-1")
@@ -62,7 +60,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannel_fetchesFromApi_savesToRoom() = runTest {
+    fun getChannel_whenApiSucceeds_savesChannelToDao() = runTest {
         api.channels.add(ChannelDto(id = "c1", name = "General Channel"))
 
         val result = repository.getChannel("c1", "ws-1")
@@ -75,7 +73,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannel_apiFails_returnsFailure() = runTest {
+    fun getChannel_whenApiFails_returnsFailure() = runTest {
         api.nextError = AppException(AppErrorEnum.SERVER, "Server error")
 
         val result = repository.getChannel("c1", "ws-1")
@@ -84,7 +82,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun createChannel_savesPendingLocally_andSchedulesImmediateSync() = runTest {
+    fun createChannel_savesPendingLocallyAndSchedulesImmediateSync() = runTest {
         val result = repository.createChannel("New Channel", "ws-1")
         assertTrue(result.isSuccess)
 
@@ -92,8 +90,7 @@ class ChannelRepositoryImplTest {
         assertEquals(1, daoChannels.size)
         assertEquals("New Channel", daoChannels[0].name)
         assertEquals(SyncStatus.PENDING, daoChannels[0].syncStatus)
-
-        verify(syncScheduler).scheduleImmediateSync()
+        assertTrue(syncScheduler.isImmediateSyncScheduled)
     }
 
     @Test
@@ -106,7 +103,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun onChannelCreated_upsertsChannelToDao() = runTest {
+    fun realtimeChannelCreated_upsertsChannelToDao() = runTest {
         val channel = testChannel(id = "c-realtime", name = "Realtime")
 
         repository.onChannelCreated(channel, "ws-1")
@@ -118,7 +115,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannelsFlow_emitsFromRoom() = runTest {
+    fun getChannelsFlow_emitsChannelsFromDao() = runTest {
         val entity = ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Flow Channel")
         dao.upsertChannel(entity)
 
@@ -128,7 +125,7 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getChannelFlow_emitsMatchingChannelFromRoom() = runTest {
+    fun getChannelFlow_emitsMatchingChannelFromDao() = runTest {
         val entity = ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Single Channel")
         dao.upsertChannel(entity)
 
@@ -137,11 +134,11 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun getRecentChannels_returnsLatestChannelsLimited() = runTest {
-        dao.upsertChannel(ChannelEntity(localId = "c1", workspaceId = "ws-1", name = "Old", createdAt = 1000L))
-        dao.upsertChannel(ChannelEntity(localId = "c2", workspaceId = "ws-1", name = "Medium", createdAt = 2000L))
-        dao.upsertChannel(ChannelEntity(localId = "c3", workspaceId = "ws-1", name = "Newest", createdAt = 3000L))
-        dao.upsertChannel(ChannelEntity(localId = "c4", workspaceId = "ws-1", name = "Older", createdAt = 500L))
+    fun getRecentChannels_returnsLatestChannelsWithinLimit() = runTest {
+        dao.upsertChannel(ChannelEntity(localId = "c1", workspaceId = "ws-1", name = "Old", lastActivityAt = 1000L))
+        dao.upsertChannel(ChannelEntity(localId = "c2", workspaceId = "ws-1", name = "Medium", lastActivityAt = 2000L))
+        dao.upsertChannel(ChannelEntity(localId = "c3", workspaceId = "ws-1", name = "Newest", lastActivityAt = 3000L))
+        dao.upsertChannel(ChannelEntity(localId = "c4", workspaceId = "ws-1", name = "Older", lastActivityAt = 500L))
 
         val recent = repository.getRecentChannels("ws-1", limit = 3)
         assertEquals(3, recent.size)
@@ -177,12 +174,12 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
-    fun clear_clearsRoomAndCancelsSync() = runTest {
+    fun clear_clearsDaoAndCancelsSync() = runTest {
         dao.upsertChannel(ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Test"))
 
         repository.clear()
 
         assertTrue(dao.getChannels("ws-1").isEmpty())
-        verify(syncScheduler).cancelSync()
+        assertTrue(syncScheduler.isSyncCancelled)
     }
 }
