@@ -5,12 +5,10 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.core.navigation.rememberDetailOnBack
 import com.example.shine.feature.camera.api.CameraCaptureNavKey
-import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.ProfileRoute
 import com.example.shine.feature.profile.ProfileViewModel
 import com.example.shine.feature.profile.api.PROFILE_AVATAR_RESULT_KEY
@@ -19,6 +17,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoSet
 
 @Module
@@ -43,10 +42,8 @@ object ProfileNavigationModule {
         }
     }
 
-    @IntoSet
     @Provides
-    fun provideProfileShortcutMatcher(): DeepLinkMatcher<NavKey, *> =
-        ProfileShortcutMatcher().withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
+    @ElementsIntoSet
+    fun provideProfileDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
+        profileDeepLinkMatchers()
 }

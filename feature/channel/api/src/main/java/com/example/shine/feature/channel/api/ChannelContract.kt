@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ChannelDetailNavKey(
     val channelId: String,
+    val messageId: String? = null,
     val shareImageUris: List<String> = emptyList(),
 ) : AuthenticatedNavKey
 
@@ -28,7 +29,7 @@ object ChannelDeepLinks {
         "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/{channelId}"
 
     fun channelWithMessagePattern(host: String): String =
-        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/{channelId}/.*"
+        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/{channelId}/{messageId}"
 }
 
 object ChannelIntent {

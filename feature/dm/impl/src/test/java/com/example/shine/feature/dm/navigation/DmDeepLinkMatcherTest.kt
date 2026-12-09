@@ -3,14 +3,10 @@ package com.example.shine.feature.dm.navigation
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
-import com.example.shine.core.navigation.deeplink.AppDeepLinkMatcher
+import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
-import com.example.shine.feature.dm.api.DmDeepLinks
 import com.example.shine.feature.home.api.HomeNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -28,25 +24,7 @@ class DmDeepLinkMatcherTest {
     @Before
     fun setUp() {
         handler = AppDeepLinkHandler(
-            matchers = setOf(
-                AppDeepLinkMatcher(
-                    baseHost = testHost,
-                    uriPattern = DeepLinkUri(DmDeepLinks.dmPattern(testHost)),
-                    serializer = DirectMessageDetailNavKey.serializer(),
-                ).withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-                AppDeepLinkMatcher(
-                    baseHost = testHost,
-                    uriPattern = DeepLinkUri(DmDeepLinks.dmWithMessagePattern(testHost)),
-                    serializer = DirectMessageDetailNavKey.serializer(),
-                ).withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-                DmDirectShareMatcher().withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-            ),
+            matchers = dmDeepLinkMatchers(DeepLinkConfig(host = testHost)),
         )
     }
 
@@ -61,11 +39,13 @@ class DmDeepLinkMatcherTest {
     }
 
     @Test
-    fun dmUrlWithSubdomainAndMessage_whenMatched_returnsHomeAndDmDetail() {
+    fun dmUrlWithSubdomainAndMessage_whenMatched_returnsHomeAndDmDetailWithMessageId() {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://ws.$testHost/chat/direct-messages/dm-123/msg-555/"))
 
         assertEquals(
-            DeepLinkResult.Replace(listOf(HomeNavKey, DirectMessageDetailNavKey("dm-123"))),
+            DeepLinkResult.Replace(
+                listOf(HomeNavKey, DirectMessageDetailNavKey(dmId = "dm-123", messageId = "msg-555")),
+            ),
             handler.handleIntent(intent),
         )
     }

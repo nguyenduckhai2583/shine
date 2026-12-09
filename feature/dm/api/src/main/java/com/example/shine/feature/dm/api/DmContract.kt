@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DirectMessageDetailNavKey(
     val dmId: String,
+    val messageId: String? = null,
     val shareImageUris: List<String> = emptyList(),
 ) : AuthenticatedNavKey
 
@@ -28,7 +29,7 @@ object DmDeepLinks {
         "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_DIRECT_MESSAGES/{dmId}"
 
     fun dmWithMessagePattern(host: String): String =
-        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_DIRECT_MESSAGES/{dmId}/.*"
+        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_DIRECT_MESSAGES/{dmId}/{messageId}"
 }
 
 object DmIntent {

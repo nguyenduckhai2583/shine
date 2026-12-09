@@ -3,14 +3,10 @@ package com.example.shine.feature.channel.navigation
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
-import com.example.shine.core.navigation.deeplink.AppDeepLinkMatcher
+import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.shortcut.AppShortcutManager
-import com.example.shine.feature.channel.api.ChannelDeepLinks
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import org.junit.Assert.assertEquals
@@ -29,28 +25,7 @@ class ChannelDeepLinkMatcherTest {
     @Before
     fun setUp() {
         handler = AppDeepLinkHandler(
-            matchers = setOf(
-                AppDeepLinkMatcher(
-                    baseHost = testHost,
-                    uriPattern = DeepLinkUri(ChannelDeepLinks.channelPattern(testHost)),
-                    serializer = ChannelDetailNavKey.serializer(),
-                ).withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-                AppDeepLinkMatcher(
-                    baseHost = testHost,
-                    uriPattern = DeepLinkUri(ChannelDeepLinks.channelWithMessagePattern(testHost)),
-                    serializer = ChannelDetailNavKey.serializer(),
-                ).withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-                ChannelShortcutMatcher().withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-                ChannelDirectShareMatcher().withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-            ),
+            matchers = channelDeepLinkMatchers(DeepLinkConfig(host = testHost)),
         )
     }
 
@@ -75,11 +50,13 @@ class ChannelDeepLinkMatcherTest {
     }
 
     @Test
-    fun channelWithMessageUrl_whenMatched_returnsHomeAndChannelDetail() {
+    fun channelWithMessageUrl_whenMatched_returnsHomeAndChannelDetailWithMessageId() {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://acme.$testHost/chat/channels/chan-123/msg-999"))
 
         assertEquals(
-            DeepLinkResult.Replace(listOf(HomeNavKey, ChannelDetailNavKey("chan-123"))),
+            DeepLinkResult.Replace(
+                listOf(HomeNavKey, ChannelDetailNavKey(channelId = "chan-123", messageId = "msg-999")),
+            ),
             handler.handleIntent(intent),
         )
     }

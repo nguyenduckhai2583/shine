@@ -5,17 +5,13 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.EntryProviderInstaller
-import com.example.shine.core.navigation.deeplink.AppDeepLinkMatcher
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.core.navigation.rememberDetailOnBack
 import com.example.shine.feature.channel.ChannelDetailRoute
 import com.example.shine.feature.channel.ChannelDetailViewModel
 import com.example.shine.feature.channel.ChannelsRoute
-import com.example.shine.feature.channel.api.ChannelDeepLinks
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.conversationsettings.ConversationType
 import com.example.shine.feature.conversationsettings.api.ConversationSettingsNavKey
@@ -27,6 +23,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoMap
 import dagger.multibindings.IntoSet
 
@@ -43,7 +40,13 @@ object ChannelNavigationModule {
         ) { key ->
             val viewModel =
                 hiltViewModel<ChannelDetailViewModel, ChannelDetailViewModel.Factory>(
-                    creationCallback = { factory -> factory.create(key.channelId, key.shareImageUris) },
+                    creationCallback = { factory ->
+                        factory.create(
+                            channelId = key.channelId,
+                            messageId = key.messageId,
+                            shareImageUris = key.shareImageUris,
+                        )
+                    },
                 )
             ChannelDetailRoute(
                 viewModel = viewModel,
@@ -72,43 +75,10 @@ object ChannelNavigationModule {
         )
     }
 
-    @IntoSet
     @Provides
-    fun provideChannelDeepLinkMatcher(
+    @ElementsIntoSet
+    fun provideChannelDeepLinkMatchers(
         config: DeepLinkConfig,
-    ): DeepLinkMatcher<NavKey, *> =
-        AppDeepLinkMatcher(
-            baseHost = config.host,
-            uriPattern = DeepLinkUri(ChannelDeepLinks.channelPattern(config.host)),
-            serializer = ChannelDetailNavKey.serializer(),
-        ).withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
-
-    @IntoSet
-    @Provides
-    fun provideChannelWithMessageDeepLinkMatcher(
-        config: DeepLinkConfig,
-    ): DeepLinkMatcher<NavKey, *> =
-        AppDeepLinkMatcher(
-            baseHost = config.host,
-            uriPattern = DeepLinkUri(ChannelDeepLinks.channelWithMessagePattern(config.host)),
-            serializer = ChannelDetailNavKey.serializer(),
-        ).withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
-
-    @IntoSet
-    @Provides
-    fun provideChannelShortcutMatcher(): DeepLinkMatcher<NavKey, *> =
-        ChannelShortcutMatcher().withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
-
-    @IntoSet
-    @Provides
-    fun provideChannelDirectShareMatcher(): DeepLinkMatcher<NavKey, *> =
-        ChannelDirectShareMatcher().withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
+    ): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
+        channelDeepLinkMatchers(config)
 }

@@ -34,6 +34,23 @@ class DirectMessageDetailViewModelTest {
     }
 
     @Test
+    fun dmExists_withMessageId_exposesMessageIdInSuccessState() = runTest {
+        repository.sendDirectMessages(listOf(DM))
+
+        val viewModel = DirectMessageDetailViewModel(
+            dmId = "1",
+            messageId = "msg-555",
+            directMessageRepository = repository,
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(
+            DirectMessageDetailUiState.Success(directMessage = DM, messageId = "msg-555"),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
     fun dmExists_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
         repository.sendDirectMessages(listOf(DM))
         val sharedUris = listOf("content://media/external/images/2")
@@ -45,7 +62,10 @@ class DirectMessageDetailViewModelTest {
         )
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        assertEquals(DirectMessageDetailUiState.Success(DM, sharedUris), viewModel.uiState.value)
+        assertEquals(
+            DirectMessageDetailUiState.Success(directMessage = DM, shareImageUris = sharedUris),
+            viewModel.uiState.value,
+        )
     }
 
     @Test

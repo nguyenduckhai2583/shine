@@ -19,6 +19,7 @@ sealed interface DirectMessageDetailUiState {
     data object Loading : DirectMessageDetailUiState
     data class Success(
         val directMessage: DirectMessage,
+        val messageId: String? = null,
         val shareImageUris: List<String> = emptyList(),
     ) : DirectMessageDetailUiState
     data class Error(val message: UiText = UiText.Resource(R.string.error_unknown)) : DirectMessageDetailUiState
@@ -26,7 +27,8 @@ sealed interface DirectMessageDetailUiState {
 
 @HiltViewModel(assistedFactory = DirectMessageDetailViewModel.Factory::class)
 class DirectMessageDetailViewModel @AssistedInject constructor(
-    @Assisted private val dmId: String,
+    @Assisted("dmId") private val dmId: String,
+    @Assisted("messageId") private val messageId: String? = null,
     @Assisted private val shareImageUris: List<String> = emptyList(),
     private val directMessageRepository: DirectMessageRepository,
 ) : BaseViewModel() {
@@ -37,6 +39,7 @@ class DirectMessageDetailViewModel @AssistedInject constructor(
             if (dm != null) {
                 DirectMessageDetailUiState.Success(
                     directMessage = dm,
+                    messageId = messageId,
                     shareImageUris = shareImageUris,
                 )
             } else {
@@ -59,6 +62,10 @@ class DirectMessageDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(dmId: String, shareImageUris: List<String>): DirectMessageDetailViewModel
+        fun create(
+            @Assisted("dmId") dmId: String,
+            @Assisted("messageId") messageId: String? = null,
+            shareImageUris: List<String> = emptyList(),
+        ): DirectMessageDetailViewModel
     }
 }

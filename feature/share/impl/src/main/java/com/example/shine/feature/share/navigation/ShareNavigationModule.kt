@@ -12,6 +12,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoSet
 
 @Module
@@ -33,7 +34,8 @@ object ShareNavigationModule {
         }
     }
 
-    @IntoSet
     @Provides
-    fun provideShareMatcher(): DeepLinkMatcher<NavKey, *> = ShareIntentMatcher()
+    @ElementsIntoSet
+    fun provideShareDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
+        shareDeepLinkMatchers()
 }

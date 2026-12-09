@@ -64,6 +64,25 @@ class ChannelDetailViewModelTest {
     }
 
     @Test
+    fun channelExists_withMessageId_exposesMessageIdInSuccessState() = runTest {
+        repository.sendChannels(listOf(CHANNEL))
+
+        val viewModel = ChannelDetailViewModel(
+            channelId = "1",
+            messageId = "msg-999",
+            channelRepository = repository,
+            sessionManager = sessionManager,
+            shortcutManager = shortcutManager,
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertEquals(
+            ChannelDetailUiState.Success(channel = CHANNEL, messageId = "msg-999"),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
     fun channelExists_withShareImageUris_exposesShareImageUrisInSuccessState() = runTest {
         repository.sendChannels(listOf(CHANNEL))
         val sharedUris = listOf("content://media/external/images/1")
@@ -77,7 +96,10 @@ class ChannelDetailViewModelTest {
         )
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
-        assertEquals(ChannelDetailUiState.Success(CHANNEL, sharedUris), viewModel.uiState.value)
+        assertEquals(
+            ChannelDetailUiState.Success(channel = CHANNEL, shareImageUris = sharedUris),
+            viewModel.uiState.value,
+        )
     }
 
     @Test

@@ -1,8 +1,6 @@
 package com.example.shine.feature.profile.navigation
 
 import android.content.Intent
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.shortcut.AppShortcutManager
@@ -17,13 +15,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ProfileShortcutMatcherTest {
 
-    private val handler = AppDeepLinkHandler(
-        matchers = setOf(
-            ProfileShortcutMatcher().withBackStack { matchResult ->
-                listOf<NavKey>(HomeNavKey, matchResult.key)
-            },
-        ),
-    )
+    private val handler = AppDeepLinkHandler(matchers = profileDeepLinkMatchers())
 
     @Test
     fun profileShortcutAction_whenMatched_returnsHomeAndProfile() {

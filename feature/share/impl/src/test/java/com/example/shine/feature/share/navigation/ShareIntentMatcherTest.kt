@@ -16,9 +16,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ShareIntentMatcherTest {
 
-    private val handler = AppDeepLinkHandler(
-        matchers = setOf(ShareIntentMatcher()),
-    )
+    private val handler = AppDeepLinkHandler(matchers = shareDeepLinkMatchers())
 
     private fun createSendIntent(
         action: String? = Intent.ACTION_SEND,

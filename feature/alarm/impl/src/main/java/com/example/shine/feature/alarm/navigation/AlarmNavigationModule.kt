@@ -5,21 +5,17 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.withBackStack
-import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.core.navigation.rememberDetailOnBack
 import com.example.shine.feature.alarm.AlarmRoute
 import com.example.shine.feature.alarm.AlarmViewModel
 import com.example.shine.feature.alarm.api.AlarmListNavKey
-import com.example.shine.feature.home.api.HomeNavKey
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoSet
 
 @Module
@@ -41,13 +37,8 @@ object AlarmNavigationModule {
         }
     }
 
-    @IntoSet
     @Provides
-    fun provideAlarmDeepLinkMatcher(): DeepLinkMatcher<NavKey, *> =
-        UriDeepLinkMatcher(
-            uriPattern = DeepLinkUri(AlarmConstants.OPEN_ALARMS_URI),
-            serializer = AlarmListNavKey.serializer(),
-        ).withBackStack { matchResult ->
-            listOf<NavKey>(HomeNavKey, matchResult.key)
-        }
+    @ElementsIntoSet
+    fun provideAlarmDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
+        alarmDeepLinkMatchers()
 }

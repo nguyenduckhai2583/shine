@@ -2,10 +2,6 @@ package com.example.shine.feature.alarm.navigation
 
 import android.content.Intent
 import android.net.Uri
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import androidx.navigation3.runtime.deeplink.UriDeepLinkMatcher
-import androidx.navigation3.runtime.deeplink.withBackStack
 import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
@@ -25,16 +21,7 @@ class AlarmDeepLinkMatcherTest {
 
     @Before
     fun setUp() {
-        handler = AppDeepLinkHandler(
-            matchers = setOf(
-                UriDeepLinkMatcher(
-                    uriPattern = DeepLinkUri(AlarmConstants.OPEN_ALARMS_URI),
-                    serializer = AlarmListNavKey.serializer(),
-                ).withBackStack { matchResult ->
-                    listOf<NavKey>(HomeNavKey, matchResult.key)
-                },
-            ),
-        )
+        handler = AppDeepLinkHandler(matchers = alarmDeepLinkMatchers())
     }
 
     @Test

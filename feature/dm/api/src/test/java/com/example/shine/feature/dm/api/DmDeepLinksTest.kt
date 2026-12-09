@@ -21,7 +21,7 @@ class DmDeepLinksTest {
             DmDeepLinks.dmPattern("employer.hodfords.uk"),
         )
         assertEquals(
-            "https://employer.hodfords.uk/chat/direct-messages/{dmId}/.*",
+            "https://employer.hodfords.uk/chat/direct-messages/{dmId}/{messageId}",
             DmDeepLinks.dmWithMessagePattern("employer.hodfords.uk"),
         )
     }

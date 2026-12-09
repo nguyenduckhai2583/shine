@@ -24,6 +24,7 @@ sealed interface ChannelDetailUiState {
     data object Loading : ChannelDetailUiState
     data class Success(
         val channel: Channel,
+        val messageId: String? = null,
         val shareImageUris: List<String> = emptyList(),
     ) : ChannelDetailUiState
     data class Error(val message: UiText = UiText.Resource(R.string.error_unknown)) : ChannelDetailUiState
@@ -31,7 +32,8 @@ sealed interface ChannelDetailUiState {
 
 @HiltViewModel(assistedFactory = ChannelDetailViewModel.Factory::class)
 class ChannelDetailViewModel @AssistedInject constructor(
-    @Assisted private val channelId: String,
+    @Assisted("channelId") private val channelId: String,
+    @Assisted("messageId") private val messageId: String? = null,
     @Assisted private val shareImageUris: List<String> = emptyList(),
     private val channelRepository: ChannelRepository,
     private val sessionManager: SessionManager,
@@ -44,6 +46,7 @@ class ChannelDetailViewModel @AssistedInject constructor(
             if (channel != null) {
                 ChannelDetailUiState.Success(
                     channel = channel,
+                    messageId = messageId,
                     shareImageUris = shareImageUris,
                 )
             } else {
@@ -73,6 +76,10 @@ class ChannelDetailViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(channelId: String, shareImageUris: List<String>): ChannelDetailViewModel
+        fun create(
+            @Assisted("channelId") channelId: String,
+            @Assisted("messageId") messageId: String? = null,
+            shareImageUris: List<String> = emptyList(),
+        ): ChannelDetailViewModel
     }
 }

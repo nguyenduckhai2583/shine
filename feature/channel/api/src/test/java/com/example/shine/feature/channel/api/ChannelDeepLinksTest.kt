@@ -21,7 +21,7 @@ class ChannelDeepLinksTest {
             ChannelDeepLinks.channelPattern("employer.hodfords.uk"),
         )
         assertEquals(
-            "https://employer.hodfords.uk/chat/channels/{channelId}/.*",
+            "https://employer.hodfords.uk/chat/channels/{channelId}/{messageId}",
             ChannelDeepLinks.channelWithMessagePattern("employer.hodfords.uk"),
         )
     }
