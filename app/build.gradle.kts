@@ -25,6 +25,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.shine.android.test)
 }
 
@@ -146,6 +148,10 @@ dependencies {
     implementation(projects.feature.map.impl)
     implementation(projects.feature.share.api)
     implementation(projects.feature.share.impl)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -5,6 +5,10 @@
 # Keep annotations and generic signatures for reflection/serialization
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
+# Keep file names, line numbers, and custom exceptions for readable Firebase Crashlytics stack traces
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception
+
 # Kotlinx Serialization rules
 -keepclassmembers class * {
     @kotlinx.serialization.SerialName <fields>;

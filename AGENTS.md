@@ -146,6 +146,9 @@ Shine/
    - Trong ViewModel, chỉ launch coroutines trong `viewModelScope`.
    - Thu thập Flow trên UI Compose bằng `collectAsStateWithLifecycle()`.
 4. **Bảo tồn Comment & Tài liệu:** Giữ nguyên các comment giải thích nghiệp vụ quan trọng trong code hiện có.
+5. **Kiểm tra Inspection sau khi chỉnh sửa (Post-Edit Verification):**
+   - Sau khi tạo hoặc sửa bất kỳ file Kotlin/Java nào (bao gồm cả file `test`, `androidTest`, `testFixtures` và `:core:testing`), agent **bắt buộc** chạy `studio_analyze_file` trên **tất cả** các file vừa chạm vào.
+   - Xử lý triệt để mọi `ERROR` và `WARNING` (unused imports/properties/parameters, redundant annotations, Kotlin inspection warnings) trước khi chạy test/build cuối cùng và bàn giao kết quả.
 
 ---
 

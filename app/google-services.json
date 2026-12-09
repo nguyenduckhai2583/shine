@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "954237855948",
+    "project_id": "gh-actions-cd83d",
+    "storage_bucket": "gh-actions-cd83d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:954237855948:android:7ffaa0c9e87a9eddcaba69",
+        "android_client_info": {
+          "package_name": "com.example.shine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLuPqGjW5Zqq0lh8w3qagDlllkwsCEcVM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:954237855948:android:052b44f90be71656caba69",
+        "android_client_info": {
+          "package_name": "com.example.shine.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLuPqGjW5Zqq0lh8w3qagDlllkwsCEcVM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
