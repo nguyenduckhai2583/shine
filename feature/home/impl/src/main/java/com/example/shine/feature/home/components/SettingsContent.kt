@@ -20,13 +20,19 @@ import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +41,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.shine.core.common.permission.AppPermission
+import com.example.shine.core.common.permission.PermissionStatus
+import com.example.shine.core.common.permission.rememberPermissionState
+import com.example.shine.core.designsystem.component.PermissionSettingsDialog
 import com.example.shine.feature.home.HomeUiState
 import com.example.shine.feature.home.R
 
@@ -48,6 +58,21 @@ fun SettingsContent(
     onAlarmClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
 ) {
+    var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(value = false) }
+    val notificationPermissionState = rememberPermissionState(AppPermission.PostNotifications) { status ->
+        if (status == PermissionStatus.PermanentDenied) {
+            showNotificationSettingsDialog = true
+        }
+    }
+    val isNotificationsEnabled = notificationPermissionState.status == PermissionStatus.Granted
+    val onToggleNotifications: (Boolean) -> Unit = { enable ->
+        if (enable) {
+            notificationPermissionState.request()
+        } else {
+            notificationPermissionState.openSettings()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -192,6 +217,35 @@ fun SettingsContent(
         )
 
         ListItem(
+            modifier = Modifier.clickable { onToggleNotifications(!isNotificationsEnabled) },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Notifications,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = { Text(stringResource(R.string.settings_notifications_title)) },
+            supportingContent = {
+                Text(
+                    stringResource(
+                        if (isNotificationsEnabled) {
+                            R.string.settings_notifications_enabled
+                        } else {
+                            R.string.settings_notifications_disabled
+                        },
+                    ),
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = isNotificationsEnabled,
+                    onCheckedChange = onToggleNotifications,
+                )
+            },
+        )
+
+        ListItem(
             modifier = Modifier.clickable(onClick = onProfileClick),
             leadingContent = {
                 Icon(
@@ -224,6 +278,15 @@ fun SettingsContent(
             headlineContent = {
                 Text("Sign out", color = MaterialTheme.colorScheme.error)
             },
+        )
+    }
+
+    if (showNotificationSettingsDialog) {
+        PermissionSettingsDialog(
+            title = stringResource(R.string.settings_notifications_dialog_title),
+            message = stringResource(R.string.settings_notifications_dialog_message),
+            onOpenSettings = notificationPermissionState::openSettings,
+            onDismiss = { showNotificationSettingsDialog = false },
         )
     }
 }

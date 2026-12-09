@@ -6,6 +6,7 @@ import com.example.shine.core.network.AuthApi
 import com.example.shine.core.network.AuthInterceptor
 import com.example.shine.core.network.ChatApi
 import com.example.shine.core.network.ErrorMappingCallAdapterFactory
+import com.example.shine.core.network.NotificationApi
 import com.example.shine.core.network.PaymentApi
 import com.example.shine.core.network.PlanixApi
 import com.example.shine.core.network.RetryInterceptor
@@ -112,6 +113,12 @@ object NetworkModule {
     @Singleton
     fun providePaymentApi(retrofit: Retrofit): PaymentApi =
         retrofit.create(PaymentApi::class.java)
+
+    @Suppress("unused")
+    @Provides
+    @Singleton
+    fun provideNotificationApi(retrofit: Retrofit): NotificationApi =
+        retrofit.create(NotificationApi::class.java)
 
     @Provides
     @Singleton

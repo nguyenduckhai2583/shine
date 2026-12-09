@@ -10,7 +10,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".ShineApplication"
@@ -58,7 +57,7 @@
                     android:host="alarms" />
             </intent-filter>
 
-            <!-- Opened internally by :core:widget and :core:shortcut without referencing MainActivity. Not BROWSABLE. -->
+            <!-- Opened internally by :core:widget, :core:shortcut, and :core:notification without referencing MainActivity. Not BROWSABLE. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

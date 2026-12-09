@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.shine.core.common.permission.AppPermission
+import com.example.shine.core.common.permission.PermissionStatus
+import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Workspace
@@ -53,6 +57,13 @@ fun HomeRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Channels) }
+    val notificationPermissionState = rememberPermissionState(AppPermission.PostNotifications)
+
+    LaunchedEffect(notificationPermissionState.status) {
+        if (notificationPermissionState.status == PermissionStatus.Idle) {
+            notificationPermissionState.request()
+        }
+    }
 
     HomeScreen(
         uiState = uiState,
@@ -139,8 +150,9 @@ fun HomeScreen(
                         selectedTab = selectedTab,
                         uiState = uiState,
                         isDrawerEnabled = !uiState.isSwitchingWorkspace,
-                        onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
-                    )
+                    ) {
+                        coroutineScope.launch { drawerState.open() }
+                    }
                 },
             ) { innerPadding ->
                 Box(
@@ -222,7 +234,7 @@ private fun HomeScreenPreview() {
             uiState = HomeUiState(
                 displayName = "Jane Doe",
                 workspaces = listOf(
-                    Workspace("1", "Default Workspace", true, "default"),
+                    Workspace("1", "Default Workspace", isActive = true, "default"),
                 ),
                 selectedWorkspaceId = "1",
             ),

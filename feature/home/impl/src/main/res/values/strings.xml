@@ -3,4 +3,9 @@
     <string name="settings_alarms_subtitle">Manage local alarms and reminders</string>
     <string name="settings_map_title">Map</string>
     <string name="settings_map_subtitle">View your current foreground location</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_enabled">Push notifications are enabled</string>
+    <string name="settings_notifications_disabled">Push notifications are disabled</string>
+    <string name="settings_notifications_dialog_title">Notification permission required</string>
+    <string name="settings_notifications_dialog_message">Notification permission was permanently denied. Please open app settings to enable notifications.</string>
 </resources>

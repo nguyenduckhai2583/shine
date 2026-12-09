@@ -11,4 +11,6 @@
     <string name="media_picker_gallery_desc_photo">Select a photo from device gallery</string>
     <string name="media_picker_gallery_desc_video">Select a video from device gallery</string>
     <string name="media_picker_gallery_desc_all">Select media from device gallery</string>
+    <string name="permission_dialog_open_settings">Open Settings</string>
+    <string name="permission_dialog_cancel">Cancel</string>
 </resources>

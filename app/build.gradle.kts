@@ -120,6 +120,7 @@ dependencies {
     implementation(projects.core.location)
     implementation(projects.core.alarm)
     implementation(projects.core.navigation)
+    implementation(projects.core.notification)
     implementation(projects.core.shortcut)
     implementation(projects.core.widget)
     implementation(projects.feature.auth.api)

@@ -14,6 +14,8 @@ import com.example.shine.core.data.repository.DirectMessageRepository
 import com.example.shine.core.data.repository.DirectMessageRepositoryImpl
 import com.example.shine.core.data.repository.LocationRepository
 import com.example.shine.core.data.repository.LocationRepositoryImpl
+import com.example.shine.core.data.repository.NotificationRepository
+import com.example.shine.core.data.repository.NotificationRepositoryImpl
 import com.example.shine.core.data.repository.PaymentRepository
 import com.example.shine.core.data.repository.PaymentRepositoryImpl
 import com.example.shine.core.data.repository.PlanixRepository
@@ -28,9 +30,9 @@ import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.data.socket.ConversationSocketMediator
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerChannelSyncScheduler
+import com.example.shine.core.network.socket.SocketMediator
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
-import com.example.shine.core.network.socket.SocketMediator
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -74,6 +76,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
+
+    @Binds
+    abstract fun bindNotificationRepository(impl: NotificationRepositoryImpl): NotificationRepository
 
     @Binds
     @IntoSet
