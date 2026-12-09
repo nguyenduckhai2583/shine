@@ -1,6 +1,7 @@
 package com.example.shine.core.network
 
 import com.example.shine.core.session.SessionManager
+import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -14,18 +15,17 @@ class AuthInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val token = sessionManager.currentToken()
-        if (token == null || request.header(AUTHORIZATION) != null) {
+        if (request.header(AUTHORIZATION) != null) {
             return chain.proceed(request)
         }
 
-        val workspaceId = sessionManager.currentWorkspaceId()
-        val response = chain.proceed(request.withAuth(token, workspaceId))
+        val session = runBlocking { sessionManager.getSession() } ?: return chain.proceed(request)
+        val response = chain.proceed(request.withAuth(session.token, session.workspaceId))
         return when (response.code) {
             HTTP_UNAUTHORIZED, HTTP_TOKEN_EXPIRED -> {
-                val newToken = tokenRefresher.refresh(token) ?: return response
+                val newToken = tokenRefresher.refresh(session.token) ?: return response
                 response.close()
-                chain.proceed(request.withAuth(newToken, workspaceId))
+                chain.proceed(request.withAuth(newToken, session.workspaceId))
             }
             else -> response
         }

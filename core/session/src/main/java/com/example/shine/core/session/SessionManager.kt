@@ -9,39 +9,49 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Single source of truth for in-memory session, current workspace, and application authentication state.
- * Observes [SessionLocalDataSource] and exposes reactive state flows and synchronous getters.
+ * Observes [SessionLocalDataSource] and exposes reactive state flows and suspending getters backed by the in-memory cache.
  */
 @Singleton
 class SessionManager @Inject constructor(
-    private val sessionLocalDataSource: SessionLocalDataSource,
+    sessionLocalDataSource: SessionLocalDataSource,
     @ApplicationScope scope: CoroutineScope,
 ) {
-    val session: StateFlow<Session?> = sessionLocalDataSource.session
+    private val cache: StateFlow<SessionCache> = sessionLocalDataSource.session
+        .map<Session?, SessionCache> { SessionCache.Loaded(it) }
         .stateIn(
             scope = scope,
             started = SharingStarted.Eagerly,
-            initialValue = null,
+            initialValue = SessionCache.Loading,
         )
 
-    val workspaceId: Flow<String?> = sessionLocalDataSource.session
-        .map { it?.workspaceId }
+    val session: Flow<Session?> = cache
+        .filterIsInstance<SessionCache.Loaded>()
+        .map { it.session }
         .distinctUntilChanged()
 
-    val authState: StateFlow<AuthState> = sessionLocalDataSource.session
-        .map { currentSession ->
-            when {
-                currentSession == null -> AuthState.Unauthenticated
-                currentSession.workspaceId.isNullOrEmpty() -> AuthState.SelectWorkspace
-                else -> AuthState.Authenticated
+    val workspaceId: Flow<String?> = cache
+        .filterIsInstance<SessionCache.Loaded>()
+        .map { it.session?.workspaceId }
+        .distinctUntilChanged()
+
+    val authState: StateFlow<AuthState> = cache
+        .map { state ->
+            when (state) {
+                SessionCache.Loading -> AuthState.Initializing
+                is SessionCache.Loaded -> when {
+                    state.session == null -> AuthState.Unauthenticated
+                    state.session.workspaceId.isNullOrEmpty() -> AuthState.SelectWorkspace
+                    else -> AuthState.Authenticated
+                }
             }
         }
         .distinctUntilChanged()
@@ -51,13 +61,17 @@ class SessionManager @Inject constructor(
             initialValue = AuthState.Initializing,
         )
 
-    fun currentToken(): String? = session.value?.token ?: runBlocking { sessionLocalDataSource.session.first()?.token }
+    suspend fun getSession(): Session? =
+        (cache.first { it is SessionCache.Loaded } as SessionCache.Loaded).session
 
-    fun currentWorkspaceId(): String? = session.value?.workspaceId ?: runBlocking { sessionLocalDataSource.session.first()?.workspaceId }
+    suspend fun currentToken(): String? = getSession()?.token
 
-    fun currentUserId(): String? = session.value?.user?.id ?: runBlocking { sessionLocalDataSource.session.first()?.user?.id }
+    suspend fun currentWorkspaceId(): String? = getSession()?.workspaceId
 
-    fun currentSession(): Session? = session.value ?: runBlocking { sessionLocalDataSource.session.first() }
+    suspend fun currentUserId(): String? = getSession()?.user?.id
 
-    suspend fun getSession(): Session? = session.value ?: sessionLocalDataSource.session.first()
+    private sealed interface SessionCache {
+        data object Loading : SessionCache
+        data class Loaded(val session: Session?) : SessionCache
+    }
 }
