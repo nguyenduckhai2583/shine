@@ -1,8 +1,8 @@
 package com.example.shine.core.data.repository
 
 import com.example.shine.core.common.di.IoDispatcher
-import com.example.shine.core.common.notification.FcmTokenProvider
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.fcm.FcmTokenProvider
 import com.example.shine.core.network.NotificationApi
 import com.example.shine.core.network.dto.DeleteFcmTokenRequestDto
 import com.example.shine.core.network.dto.RegisterFcmTokenRequestDto

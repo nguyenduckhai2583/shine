@@ -1,7 +1,6 @@
-package com.example.shine.core.notification
+package com.example.shine.core.fcm
 
 import com.example.shine.core.common.crash.CrashReporter
-import com.example.shine.core.common.notification.FcmTokenProvider
 import com.google.firebase.Firebase
 import com.google.firebase.messaging.messaging
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -10,7 +9,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 
 @Singleton
-class FirebaseFcmTokenProvider @Inject constructor(
+class FcmTokenProviderImpl @Inject constructor(
     private val crashReporter: CrashReporter,
 ) : FcmTokenProvider {
 
@@ -19,7 +18,8 @@ class FirebaseFcmTokenProvider @Inject constructor(
         Firebase.messaging.token.addOnCompleteListener { task ->
             if (!continuation.isActive) return@addOnCompleteListener
             if (task.isSuccessful) {
-                continuation.resume(task.result?.takeIf { it.isNotBlank() })
+                val token = task.result
+                continuation.resume(if (!token.isNullOrBlank()) token else null)
             } else {
                 task.exception?.let(crashReporter::recordException)
                 continuation.resume(null)

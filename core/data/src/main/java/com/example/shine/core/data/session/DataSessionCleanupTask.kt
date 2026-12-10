@@ -2,6 +2,7 @@ package com.example.shine.core.data.session
 
 import com.example.shine.core.data.alarm.AlarmScheduler
 import com.example.shine.core.data.sync.ChannelSyncScheduler
+import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.database.ShineDatabase
 import com.example.shine.core.database.di.InMemoryDatabase
 import com.example.shine.core.session.SessionCleanupTask
@@ -13,13 +14,15 @@ class DataSessionCleanupTask @Inject constructor(
     private val database: ShineDatabase,
     @InMemoryDatabase private val inMemoryDatabase: ShineDatabase,
     private val channelSyncScheduler: ChannelSyncScheduler,
+    private val fcmTokenSyncScheduler: FcmTokenSyncScheduler,
     private val alarmScheduler: AlarmScheduler,
 ) : SessionCleanupTask {
 
     override suspend fun cleanUp() {
         channelSyncScheduler.cancelSync()
-        database.alarmDao().getAllAlarms().forEach { alarm ->
-            alarmScheduler.cancel(alarm.id)
+        fcmTokenSyncScheduler.cancelSync()
+        for ((id) in database.alarmDao().getAllAlarms()) {
+            alarmScheduler.cancel(id)
         }
         database.clearAll()
         inMemoryDatabase.clearAll()

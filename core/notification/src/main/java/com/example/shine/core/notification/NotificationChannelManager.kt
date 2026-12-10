@@ -14,9 +14,12 @@ class NotificationChannelManager @Inject constructor(
     private val notificationManager: NotificationManager
         get() = context.getSystemService(NotificationManager::class.java)
 
+    val defaultChannelId: String
+        get() = context.getString(R.string.default_notification_channel_id)
+
     fun ensureChannels() {
         val generalChannel = NotificationChannel(
-            context.getString(R.string.default_notification_channel_id),
+            defaultChannelId,
             context.getString(R.string.notification_channel_general_name),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {

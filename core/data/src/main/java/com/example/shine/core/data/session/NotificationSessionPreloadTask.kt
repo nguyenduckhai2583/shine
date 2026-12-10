@@ -1,4 +1,4 @@
-package com.example.shine.core.notification.session
+package com.example.shine.core.data.session
 
 import com.example.shine.core.data.repository.NotificationRepository
 import com.example.shine.core.session.SessionPreloadTask

@@ -1,4 +1,4 @@
-package com.example.shine.core.common.notification
+package com.example.shine.core.fcm
 
 interface FcmTokenProvider {
     suspend fun getToken(): String?

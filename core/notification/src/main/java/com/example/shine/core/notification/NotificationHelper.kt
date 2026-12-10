@@ -10,8 +10,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.example.shine.feature.home.api.HomeIntent
-import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
@@ -25,32 +23,36 @@ class NotificationHelper @Inject constructor(
     private val notificationIdGenerator = AtomicInteger(INITIAL_NOTIFICATION_ID)
 
     @SuppressLint("MissingPermission")
-    fun showNotification(remoteMessage: RemoteMessage) {
+    fun showNotification(
+        title: String?,
+        body: String?,
+        messageId: String? = null,
+        contentIntent: Intent? = null,
+    ) {
         if (!canPostNotifications()) return
-
-        val notification = remoteMessage.notification ?: return
-        val title = notification.title?.takeIf { it.isNotBlank() }
-            ?: context.applicationInfo.loadLabel(context.packageManager).toString()
-                .ifBlank { context.getString(R.string.notification_default_title) }
-        val body = notification.body?.takeIf { it.isNotBlank() } ?: return
+        if (title.isNullOrBlank() || body.isNullOrBlank()) return
 
         channelManager.ensureChannels()
-        val channelId = context.getString(R.string.default_notification_channel_id)
-        val notificationId = remoteMessage.messageId?.hashCode()
-            ?: notificationIdGenerator.getAndIncrement()
+        val notificationId = if (!messageId.isNullOrBlank()) {
+            messageId.hashCode()
+        } else {
+            notificationIdGenerator.getAndIncrement()
+        }
 
-        val launchIntent = HomeIntent.create(
-            context = context,
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
-        )
-        val contentIntent = PendingIntent.getActivity(
-            context,
-            notificationId,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val launchIntent = contentIntent
+            ?: context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+        val pendingIntent = launchIntent?.let { intent ->
+            PendingIntent.getActivity(
+                context,
+                notificationId,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
 
-        val builder = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelManager.defaultChannelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))
             .setContentTitle(title)
@@ -58,13 +60,11 @@ class NotificationHelper @Inject constructor(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(contentIntent)
+            .apply {
+                pendingIntent?.let(::setContentIntent)
+            }
 
-        NotificationManagerCompat.from(context).notify(
-            notification.tag,
-            notificationId,
-            builder.build(),
-        )
+        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
     }
 
     private fun canPostNotifications(): Boolean {

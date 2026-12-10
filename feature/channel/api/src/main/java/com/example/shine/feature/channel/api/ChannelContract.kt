@@ -19,17 +19,17 @@ object ChannelDeepLinks {
     const val PATH_CHAT = "chat"
     const val PATH_CHANNELS = "channels"
 
-    fun channelUriString(host: String, channelId: String): String =
-        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/$channelId"
+    private fun baseUrl(host: String) = "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS"
 
-    fun channelUri(host: String, channelId: String): Uri =
-        channelUriString(host, Uri.encode(channelId)).toUri()
+    fun channelUri(host: String, channelId: String, messageId: String? = null): Uri {
+        val path = listOfNotNull(channelId, messageId?.takeIf { it.isNotBlank() })
+            .joinToString(separator = "/") { Uri.encode(it) }
+        return "${baseUrl(host)}/$path".toUri()
+    }
 
-    fun channelPattern(host: String): String =
-        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/{channelId}"
+    fun channelPattern(host: String): String = "${baseUrl(host)}/{channelId}"
 
-    fun channelWithMessagePattern(host: String): String =
-        "${InternalDeepLinks.SCHEME_HTTPS}://$host/$PATH_CHAT/$PATH_CHANNELS/{channelId}/{messageId}"
+    fun channelWithMessagePattern(host: String): String = "${channelPattern(host)}/{messageId}"
 }
 
 object ChannelIntent {
@@ -38,8 +38,12 @@ object ChannelIntent {
         context: Context,
         host: String,
         channelId: String,
+        messageId: String? = null,
         flags: Int = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP,
-    ): Intent = Intent(Intent.ACTION_VIEW, ChannelDeepLinks.channelUri(host = host, channelId = channelId)).apply {
+    ): Intent = Intent(
+        Intent.ACTION_VIEW,
+        ChannelDeepLinks.channelUri(host = host, channelId = channelId, messageId = messageId),
+    ).apply {
         setPackage(context.packageName)
         this.flags = flags
     }

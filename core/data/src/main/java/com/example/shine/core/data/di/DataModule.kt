@@ -26,10 +26,13 @@ import com.example.shine.core.data.repository.WorkspaceRepository
 import com.example.shine.core.data.repository.WorkspaceRepositoryImpl
 import com.example.shine.core.data.session.ChannelSyncSessionPreloadTask
 import com.example.shine.core.data.session.DataSessionCleanupTask
+import com.example.shine.core.data.session.NotificationSessionPreloadTask
 import com.example.shine.core.data.session.UserSessionPreloadTask
 import com.example.shine.core.data.socket.ConversationSocketMediator
 import com.example.shine.core.data.sync.ChannelSyncScheduler
+import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerChannelSyncScheduler
+import com.example.shine.core.data.sync.WorkManagerFcmTokenSyncScheduler
 import com.example.shine.core.network.socket.SocketMediator
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
@@ -55,6 +58,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindChannelSyncScheduler(impl: WorkManagerChannelSyncScheduler): ChannelSyncScheduler
+
+    @Binds
+    abstract fun bindFcmTokenSyncScheduler(impl: WorkManagerFcmTokenSyncScheduler): FcmTokenSyncScheduler
 
     @Binds
     abstract fun bindDirectMessageRepository(impl: DirectMessageRepositoryImpl): DirectMessageRepository
@@ -91,6 +97,10 @@ abstract class DataModule {
     @Binds
     @IntoSet
     abstract fun bindChannelSyncSessionPreloadTask(impl: ChannelSyncSessionPreloadTask): SessionPreloadTask
+
+    @Binds
+    @IntoSet
+    abstract fun bindNotificationSessionPreloadTask(impl: NotificationSessionPreloadTask): SessionPreloadTask
 
     @Binds
     @IntoSet

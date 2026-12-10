@@ -11,12 +11,7 @@ android {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
-    implementation(projects.core.data)
-    implementation(projects.core.session)
-    implementation(projects.feature.home.api)
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging)
     implementation(libs.androidx.core.ktx)
 
     testImplementation(projects.core.testing)

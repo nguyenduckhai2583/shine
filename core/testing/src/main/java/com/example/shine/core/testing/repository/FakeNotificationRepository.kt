@@ -6,10 +6,11 @@ class FakeNotificationRepository : NotificationRepository {
     val registeredTokens = mutableListOf<String?>()
     var deleteCurrentTokenCallCount = 0
         private set
+    var nextRegisterResult: Result<Unit> = Result.success(Unit)
 
     override suspend fun registerFcmToken(token: String?): Result<Unit> {
         registeredTokens += token
-        return Result.success(Unit)
+        return nextRegisterResult
     }
 
     override suspend fun deleteCurrentFcmToken(): Result<Unit> {
