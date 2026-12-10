@@ -29,6 +29,7 @@ rootProject.name = "Shine"
 include(":app")
 include(":core:model")
 include(":core:common")
+include(":core:crashlytics")
 include(":core:database")
 include(":core:datastore")
 include(":core:session")

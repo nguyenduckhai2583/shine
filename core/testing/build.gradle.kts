@@ -8,6 +8,7 @@ android {
 
 dependencies {
     api(projects.core.common)
+    api(projects.core.crashlytics)
     api(projects.core.data)
     api(projects.core.domain)
     api(projects.core.location)

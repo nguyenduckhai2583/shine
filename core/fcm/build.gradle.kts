@@ -12,6 +12,7 @@ android {
 dependencies {
     api(projects.core.model)
     implementation(projects.core.common)
+    implementation(projects.core.crashlytics)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)

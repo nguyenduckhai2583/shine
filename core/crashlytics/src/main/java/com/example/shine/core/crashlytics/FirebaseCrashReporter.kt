@@ -1,6 +1,5 @@
-package com.example.shine.core.crash
+package com.example.shine.core.crashlytics
 
-import com.example.shine.core.common.crash.CrashReporter
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
@@ -8,10 +7,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FirebaseCrashReporter @Inject constructor() : CrashReporter {
+class FirebaseCrashReporter internal constructor(
+    private val crashlyticsProvider: () -> FirebaseCrashlytics,
+) : CrashReporter {
+
+    @Inject
+    constructor() : this({ Firebase.crashlytics })
 
     private val crashlytics: FirebaseCrashlytics
-        get() = Firebase.crashlytics
+        get() = crashlyticsProvider()
 
     override fun setUserId(userId: String?) {
         crashlytics.setUserId(userId.orEmpty())

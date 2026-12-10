@@ -1,6 +1,6 @@
 package com.example.shine.core.fcm
 
-import com.example.shine.core.common.crash.CrashReporter
+import com.example.shine.core.crashlytics.CrashReporter
 import com.google.firebase.Firebase
 import com.google.firebase.messaging.messaging
 import kotlinx.coroutines.suspendCancellableCoroutine

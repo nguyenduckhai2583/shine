@@ -1,6 +1,6 @@
 package com.example.shine.core.testing.util
 
-import com.example.shine.core.common.crash.CrashReporter
+import com.example.shine.core.crashlytics.CrashReporter
 
 class FakeCrashReporter : CrashReporter {
     var userId: String? = null

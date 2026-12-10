@@ -1,4 +1,4 @@
-package com.example.shine.core.common.crash
+package com.example.shine.core.crashlytics
 
 /**
  * Abstraction for crash and non-fatal error reporting across feature and data modules

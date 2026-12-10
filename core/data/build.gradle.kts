@@ -22,6 +22,7 @@ dependencies {
     api(projects.core.datastore)
     api(projects.core.session)
     implementation(projects.core.common)
+    implementation(projects.core.crashlytics)
     implementation(projects.core.database)
     implementation(projects.core.network)
     implementation(projects.core.payment)

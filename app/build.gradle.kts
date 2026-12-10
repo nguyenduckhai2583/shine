@@ -109,6 +109,7 @@ android {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
+    implementation(projects.core.crashlytics)
     implementation(projects.core.database)
     implementation(projects.core.datastore)
     implementation(projects.core.session)
@@ -152,7 +153,6 @@ dependencies {
     implementation(projects.feature.share.impl)
 
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.analytics)
 
     implementation(libs.androidx.core.ktx)
