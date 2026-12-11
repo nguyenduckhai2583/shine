@@ -57,15 +57,6 @@
                 <data android:pathPrefix="/chat/direct-messages/" />
             </intent-filter>
 
-            <!-- Opened by AlarmManager.AlarmClockInfo.showIntent from :core:alarm. Not BROWSABLE. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data
-                    android:scheme="shine"
-                    android:host="alarms" />
-            </intent-filter>
-
             <!-- Opened internally by :core:widget, :core:shortcut, and :core:notification without referencing MainActivity. Not BROWSABLE. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -73,6 +64,15 @@
                 <data
                     android:scheme="shine"
                     android:host="home" />
+            </intent-filter>
+
+            <!-- Opened internally by :core:alarm (AlarmClockInfo.showIntent) without referencing MainActivity. Not BROWSABLE. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="shine"
+                    android:host="alarms" />
             </intent-filter>
 
             <intent-filter>

@@ -7,7 +7,6 @@ import android.util.Log
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +17,7 @@ import javax.inject.Inject
 class BootAlarmReceiver : BroadcastReceiver() {
 
     @Inject
-    lateinit var alarmRepository: AlarmRepository
+    lateinit var alarmEventHandler: AlarmEventHandler
 
     @Inject
     @ApplicationScope
@@ -42,7 +41,7 @@ class BootAlarmReceiver : BroadcastReceiver() {
         applicationScope.launch(ioDispatcher) {
             try {
                 suspendRunCatching {
-                    alarmRepository.rescheduleAllEnabledAlarms()
+                    alarmEventHandler.rescheduleAll()
                 }.onFailure { error ->
                     Log.e(TAG, "Failed to reschedule alarms on action=${intent.action}", error)
                 }

@@ -1,4 +1,4 @@
-package com.example.shine.core.data.alarm
+package com.example.shine.alarm
 
 import com.example.shine.core.model.Alarm
 import org.junit.Assert.assertEquals
@@ -93,8 +93,8 @@ class AlarmTimeCalculatorTest {
     @Test
     fun calculateSnoozeTriggerMillis_addsMinutes() {
         val nowMillis = 1_700_000_000_000L
-        val result = AlarmTimeCalculator.calculateSnoozeTriggerMillis(nowMillis, snoozeMinutes = 5)
-        assertEquals(nowMillis + 300_000L, result)
+        val actualMillis = AlarmTimeCalculator.calculateSnoozeTriggerMillis(nowMillis, snoozeMinutes = 5)
+        assertEquals(1_700_000_300_000L, actualMillis)
     }
 
     @Test(expected = IllegalArgumentException::class)

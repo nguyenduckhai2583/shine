@@ -1,6 +1,6 @@
 package com.example.shine.core.data.testdoubles
 
-import com.example.shine.core.data.alarm.AlarmScheduler
+import com.example.shine.alarm.AlarmScheduler
 import com.example.shine.core.model.Alarm
 
 class FakeAlarmScheduler : AlarmScheduler {

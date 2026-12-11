@@ -8,7 +8,6 @@ import androidx.core.content.ContextCompat
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +18,7 @@ import javax.inject.Inject
 class AlarmReceiver : BroadcastReceiver() {
 
     @Inject
-    lateinit var alarmRepository: AlarmRepository
+    lateinit var alarmEventHandler: AlarmEventHandler
 
     @Inject
     lateinit var notificationHelper: AlarmNotificationHelper
@@ -80,7 +79,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                suspendRunCatching { alarmRepository.snoozeAlarm(alarmId) }
+                suspendRunCatching { alarmEventHandler.snooze(alarmId) }
             } finally {
                 pendingResult.finish()
             }
@@ -93,14 +92,12 @@ class AlarmReceiver : BroadcastReceiver() {
         fun stopIntent(context: Context, alarmId: String): Intent =
             Intent(context, AlarmReceiver::class.java).apply {
                 action = AlarmConstants.ACTION_STOP_ALARM
-                data = AlarmConstants.alarmDataUri(alarmId)
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
 
         fun snoozeIntent(context: Context, alarmId: String): Intent =
             Intent(context, AlarmReceiver::class.java).apply {
                 action = AlarmConstants.ACTION_SNOOZE_ALARM
-                data = AlarmConstants.alarmDataUri(alarmId)
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
     }

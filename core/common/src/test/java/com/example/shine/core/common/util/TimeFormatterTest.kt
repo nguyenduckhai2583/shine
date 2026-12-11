@@ -1,4 +1,4 @@
-package com.example.shine.core.designsystem.util
+package com.example.shine.core.common.util
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -41,12 +41,12 @@ class TimeFormatterTest {
     @Test
     fun formatTimeAgo_between1And6Days_returnsDaysAgo() {
         assertEquals("1d ago", TimeFormatter.formatTimeAgo(fixedNow - 86400, nowSeconds = fixedNow))
-        assertEquals("6d ago", TimeFormatter.formatTimeAgo(fixedNow - 86400 * 6, nowSeconds = fixedNow))
+        assertEquals("6d ago", TimeFormatter.formatTimeAgo(fixedNow - (86400 * 6), nowSeconds = fixedNow))
     }
 
     @Test
     fun formatTimeAgo_7DaysOrMore_returnsShortFormattedDate() {
-        val targetSeconds = fixedNow - 86400 * 10
+        val targetSeconds = fixedNow - (86400 * 10)
         val expected = DateFormat.getDateInstance(DateFormat.SHORT).format(Date(targetSeconds * 1000))
         assertEquals(expected, TimeFormatter.formatTimeAgo(targetSeconds, nowSeconds = fixedNow))
     }

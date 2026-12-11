@@ -6,6 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.shine.core.designsystem"
+
+    testOptions {
+        unitTests.all {
+            it.failOnNoDiscoveredTests.set(false)
+        }
+    }
 }
 
 dependencies {

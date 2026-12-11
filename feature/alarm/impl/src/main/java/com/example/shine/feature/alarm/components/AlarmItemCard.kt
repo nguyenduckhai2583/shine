@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.shine.core.common.ui.UiText
-import com.example.shine.core.designsystem.util.TimeFormatter
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.model.Alarm
 import com.example.shine.feature.alarm.R
 import java.time.DayOfWeek

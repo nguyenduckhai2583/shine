@@ -1,4 +1,4 @@
-package com.example.shine.core.data.alarm
+package com.example.shine.alarm
 
 import com.example.shine.core.model.Alarm
 import java.time.ZonedDateTime
@@ -9,8 +9,8 @@ object AlarmTimeCalculator {
         alarm: Alarm,
         now: ZonedDateTime = ZonedDateTime.now(),
     ): Long {
-        require(alarm.hour in 0..23) { "Alarm hour must be in 0..23, was ${alarm.hour}" }
-        require(alarm.minute in 0..59) { "Alarm minute must be in 0..59, was ${alarm.minute}" }
+        require(alarm.hour in (0..23)) { "Alarm hour must be in 0..23, was ${alarm.hour}" }
+        require(alarm.minute in (0..59)) { "Alarm minute must be in 0..59, was ${alarm.minute}" }
 
         if (alarm.repeatDays.isEmpty()) {
             val todayCandidate = now.toLocalDate()
@@ -32,7 +32,7 @@ object AlarmTimeCalculator {
                 .plusDays(offset)
                 .atTime(alarm.hour, alarm.minute)
                 .atZone(now.zone)
-            if (candidate.dayOfWeek in alarm.repeatDays && candidate.isAfter(now)) {
+            if ((candidate.dayOfWeek in alarm.repeatDays) && candidate.isAfter(now)) {
                 return candidate.toInstant().toEpochMilli()
             }
         }
@@ -45,6 +45,6 @@ object AlarmTimeCalculator {
         snoozeMinutes: Int = AlarmScheduler.DEFAULT_SNOOZE_MINUTES,
     ): Long {
         require(snoozeMinutes > 0) { "snoozeMinutes must be positive, was $snoozeMinutes" }
-        return nowMillis + snoozeMinutes * 60_000L
+        return nowMillis + (snoozeMinutes * 60_000L)
     }
 }

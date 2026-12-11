@@ -1,4 +1,4 @@
-package com.example.shine.core.data.alarm
+package com.example.shine.alarm
 
 import com.example.shine.core.model.Alarm
 

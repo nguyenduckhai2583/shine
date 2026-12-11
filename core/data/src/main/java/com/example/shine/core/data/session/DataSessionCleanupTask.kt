@@ -1,6 +1,6 @@
 package com.example.shine.core.data.session
 
-import com.example.shine.core.data.alarm.AlarmScheduler
+import com.example.shine.alarm.AlarmScheduler
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.database.ShineDatabase

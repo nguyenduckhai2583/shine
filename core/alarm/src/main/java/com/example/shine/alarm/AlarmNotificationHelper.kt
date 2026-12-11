@@ -7,7 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import com.example.shine.core.alarm.R
-import com.example.shine.core.designsystem.util.TimeFormatter
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.model.Alarm
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -16,6 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class AlarmNotificationHelper @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val alarmIntentFactory: AlarmIntentFactory,
 ) {
     private val notificationManager: NotificationManager
         get() = context.getSystemService(NotificationManager::class.java)
@@ -45,16 +46,17 @@ class AlarmNotificationHelper @Inject constructor(
      */
     fun buildInitialRingingNotification(alarmId: String): Notification =
         baseRingingNotification(alarmId)
-            .setContentTitle(context.getString(R.string.alarm_default_label))
-            .setContentText(context.getString(R.string.alarm_ringing_subtitle))
+            .setContentTitle(context.getString(R.string.alarm_notification_default_label))
+            .setContentText(context.getString(R.string.alarm_notification_ringing_subtitle))
             .setFullScreenIntent(activityPendingIntent(alarmId), true)
             .build()
 
     /** Replaces the initial notification with the alarm's label and time. */
     fun updateRingingNotification(alarm: Alarm) {
+        val formattedTime = TimeFormatter.formatClockTime(alarm.hour, alarm.minute)
         val notification = baseRingingNotification(alarm.id)
-            .setContentTitle(alarm.label.ifBlank { context.getString(R.string.alarm_default_label) })
-            .setContentText(TimeFormatter.formatClockTime(alarm.hour, alarm.minute))
+            .setContentTitle(alarm.label.ifBlank { context.getString(R.string.alarm_notification_default_label) })
+            .setContentText(formattedTime)
             .build()
         notificationManager.notify(AlarmConstants.RINGING_NOTIFICATION_ID, notification)
     }
@@ -85,14 +87,14 @@ class AlarmNotificationHelper @Inject constructor(
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(activityPendingIntent(alarmId))
-            .addAction(0, context.getString(R.string.alarm_action_snooze), snoozePendingIntent)
-            .addAction(0, context.getString(R.string.alarm_action_dismiss), dismissPendingIntent)
+            .addAction(0, context.getString(R.string.alarm_notification_action_snooze), snoozePendingIntent)
+            .addAction(0, context.getString(R.string.alarm_notification_action_dismiss), dismissPendingIntent)
     }
 
     private fun activityPendingIntent(alarmId: String): PendingIntent = PendingIntent.getActivity(
         context,
         0,
-        AlarmRingingActivity.createIntent(context, alarmId),
+        alarmIntentFactory.ringingIntent(alarmId),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

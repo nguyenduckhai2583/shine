@@ -27,4 +27,7 @@
     <string name="alarm_exact_alarm_permission_message">Allow \"Alarms &amp; reminders\" in system settings so alarms ring on time and can play sound in the background.</string>
     <string name="alarm_action_allow">Allow</string>
     <string name="alarm_action_open_settings">Open Settings</string>
+    <string name="alarm_ringing_subtitle">Alarm is ringing</string>
+    <string name="alarm_action_dismiss">Dismiss</string>
+    <string name="alarm_action_snooze_minutes">Snooze (%1$d min)</string>
 </resources>

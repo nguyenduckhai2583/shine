@@ -1,9 +1,8 @@
 <resources>
     <string name="alarm_notification_channel_name">Alarms</string>
     <string name="alarm_notification_channel_description">Notifications for active ringing alarms</string>
-    <string name="alarm_default_label">Alarm</string>
-    <string name="alarm_action_dismiss">Dismiss</string>
-    <string name="alarm_action_snooze">Snooze</string>
-    <string name="alarm_action_snooze_minutes">Snooze (%1$d min)</string>
-    <string name="alarm_ringing_subtitle">Alarm is ringing</string>
+    <string name="alarm_notification_default_label">Alarm</string>
+    <string name="alarm_notification_ringing_subtitle">Alarm is ringing</string>
+    <string name="alarm_notification_action_dismiss">Dismiss</string>
+    <string name="alarm_notification_action_snooze">Snooze</string>
 </resources>

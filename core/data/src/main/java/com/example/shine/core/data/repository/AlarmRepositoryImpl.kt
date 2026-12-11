@@ -1,12 +1,15 @@
 package com.example.shine.core.data.repository
 
+import com.example.shine.alarm.AlarmScheduler
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.data.alarm.AlarmScheduler
 import com.example.shine.core.database.dao.AlarmDao
 import com.example.shine.core.database.entity.toDomain
 import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.model.Alarm
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,6 +20,8 @@ class AlarmRepositoryImpl @Inject constructor(
     private val alarmScheduler: AlarmScheduler,
 ) : AlarmRepository {
 
+    private val ringingAlarmId = MutableStateFlow<String?>(null)
+
     override fun canScheduleExactAlarms(): Boolean =
         alarmScheduler.canScheduleExactAlarms()
 
@@ -24,6 +29,16 @@ class AlarmRepositoryImpl @Inject constructor(
         alarmDao.observeAllAlarms().map { entities ->
             entities.map { it.toDomain() }
         }
+
+    override fun observeRingingAlarmId(): StateFlow<String?> = ringingAlarmId.asStateFlow()
+
+    override fun markAlarmRinging(alarmId: String) {
+        ringingAlarmId.value = alarmId
+    }
+
+    override fun clearAlarmRinging(alarmId: String) {
+        ringingAlarmId.compareAndSet(alarmId, null)
+    }
 
     override suspend fun getAlarmById(id: String): Alarm? =
         alarmDao.getAlarmById(id)?.toDomain()
@@ -65,7 +80,7 @@ class AlarmRepositoryImpl @Inject constructor(
             if (alarm.isRepeating) {
                 alarmScheduler.schedule(alarm)
             } else {
-                alarmDao.updateEnabled(alarm.id, false)
+                alarmDao.updateEnabled(alarm.id, isEnabled = false)
             }
         }
         return alarm
@@ -77,8 +92,8 @@ class AlarmRepositoryImpl @Inject constructor(
     }
 
     override suspend fun cancelAllScheduledAlarms() {
-        alarmDao.getAllAlarms().forEach { entity ->
-            alarmScheduler.cancel(entity.id)
+        alarmDao.getAllAlarms().forEach { (id) ->
+            alarmScheduler.cancel(id)
         }
     }
 }

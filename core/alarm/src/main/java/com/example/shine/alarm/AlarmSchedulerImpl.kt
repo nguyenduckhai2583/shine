@@ -5,9 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.core.net.toUri
-import com.example.shine.core.data.alarm.AlarmScheduler
-import com.example.shine.core.data.alarm.AlarmTimeCalculator
 import com.example.shine.core.model.Alarm
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -16,6 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class AlarmSchedulerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val alarmIntentFactory: AlarmIntentFactory,
 ) : AlarmScheduler {
 
     private val alarmManager: AlarmManager
@@ -61,15 +59,10 @@ class AlarmSchedulerImpl @Inject constructor(
 
     private fun scheduleAtMillis(triggerAtMillis: Long, pendingIntent: PendingIntent) {
         if (canScheduleExactAlarms()) {
-            // Opens the alarm list via the app's deep link handling; setPackage keeps the
-            // implicit intent from being resolved by any other application.
             val showIntent = PendingIntent.getActivity(
                 context,
                 0,
-                Intent(Intent.ACTION_VIEW, AlarmConstants.OPEN_ALARMS_URI.toUri()).apply {
-                    setPackage(context.packageName)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                },
+                alarmIntentFactory.showAlarmsIntent(),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             try {
@@ -92,11 +85,10 @@ class AlarmSchedulerImpl @Inject constructor(
     private fun cancelPendingIntent(alarmId: String, action: String) {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             this.action = action
-            this.data = AlarmConstants.alarmDataUri(alarmId)
         }
         val existing = PendingIntent.getBroadcast(
             context,
-            0,
+            alarmId.hashCode(),
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -112,12 +104,11 @@ class AlarmSchedulerImpl @Inject constructor(
     ): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             this.action = action
-            this.data = AlarmConstants.alarmDataUri(alarmId)
             putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
         }
         return PendingIntent.getBroadcast(
             context,
-            0,
+            alarmId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

@@ -18,6 +18,7 @@ android {
 }
 
 dependencies {
+    api(projects.core.alarm)
     api(projects.core.model)
     api(projects.core.datastore)
     api(projects.core.session)

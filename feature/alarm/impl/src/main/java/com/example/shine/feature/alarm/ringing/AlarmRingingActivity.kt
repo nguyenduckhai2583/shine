@@ -1,9 +1,7 @@
-package com.example.shine.alarm
+package com.example.shine.feature.alarm.ringing
 
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -49,13 +47,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.shine.core.alarm.R
-import com.example.shine.core.data.alarm.AlarmScheduler
+import com.example.shine.alarm.AlarmConstants
+import com.example.shine.alarm.AlarmReceiver
+import com.example.shine.alarm.AlarmScheduler
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.theme.ShineTheme
-import com.example.shine.core.designsystem.util.TimeFormatter
 import com.example.shine.core.model.Alarm
+import com.example.shine.feature.alarm.R
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -63,32 +62,19 @@ class AlarmRingingActivity : ComponentActivity() {
 
     private val viewModel: AlarmRingingViewModel by viewModels()
 
-    // The service broadcasts this when it stops ringing (dismiss, snooze, auto-stop...).
-    private val ringingStoppedReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            finishAndRemoveTask()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableLockScreenDisplay()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        ContextCompat.registerReceiver(
-            this,
-            ringingStoppedReceiver,
-            IntentFilter(AlarmConstants.ACTION_RINGING_STOPPED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
         viewModel.loadAlarm(intent.alarmId())
 
         setContent {
             ShineTheme {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-                LaunchedEffect(uiState.isAlarmMissing) {
-                    if (uiState.isAlarmMissing) {
+                LaunchedEffect(uiState.shouldClose) {
+                    if (uiState.shouldClose) {
                         finishAndRemoveTask()
                     }
                 }
@@ -100,11 +86,10 @@ class AlarmRingingActivity : ComponentActivity() {
                         sendBroadcast(AlarmReceiver.snoozeIntent(this, alarm.id))
                         finishAndRemoveTask()
                     },
-                    onDismiss = {
-                        sendBroadcast(AlarmReceiver.stopIntent(this, alarm.id))
-                        finishAndRemoveTask()
-                    },
-                )
+                ) {
+                    sendBroadcast(AlarmReceiver.stopIntent(this, alarm.id))
+                    finishAndRemoveTask()
+                }
             }
         }
     }
@@ -113,11 +98,6 @@ class AlarmRingingActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         viewModel.loadAlarm(intent.alarmId())
-    }
-
-    override fun onDestroy() {
-        unregisterReceiver(ringingStoppedReceiver)
-        super.onDestroy()
     }
 
     private fun enableLockScreenDisplay() {
@@ -139,7 +119,6 @@ class AlarmRingingActivity : ComponentActivity() {
             Intent(context, AlarmRingingActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_NO_USER_ACTION
-                data = AlarmConstants.alarmDataUri(alarmId)
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
 
@@ -170,7 +149,7 @@ private fun AlarmRingingScreen(
         minute = alarm.minute,
         locale = LocalLocale.current.platformLocale,
     )
-    val displayLabel = alarm.label.ifBlank { stringResource(R.string.alarm_default_label) }
+    val displayLabel = alarm.label.ifBlank { stringResource(R.string.alarm_fallback_label) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),

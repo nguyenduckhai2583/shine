@@ -1,6 +1,5 @@
 package com.example.shine.alarm
 
-import com.example.shine.core.data.alarm.AlarmScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

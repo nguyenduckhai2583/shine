@@ -4,6 +4,8 @@ import com.example.shine.core.data.repository.AlarmRepository
 import com.example.shine.core.model.Alarm
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -12,8 +14,9 @@ class FakeAlarmRepository(
 ) : AlarmRepository {
 
     private val alarmsFlow = MutableStateFlow(
-        initialAlarms.associateBy { it.id },
+        initialAlarms.associateBy(Alarm::id),
     )
+    private val ringingAlarmIdFlow = MutableStateFlow<String?>(null)
 
     var canScheduleExactAlarmsResult: Boolean = true
     var nextError: Throwable? = null
@@ -27,8 +30,18 @@ class FakeAlarmRepository(
 
     override fun observeAlarms(): Flow<List<Alarm>> =
         alarmsFlow.map { map ->
-            map.values.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
+            map.values.sortedWith(compareBy(Alarm::hour, Alarm::minute, Alarm::id))
         }
+
+    override fun observeRingingAlarmId(): StateFlow<String?> = ringingAlarmIdFlow.asStateFlow()
+
+    override fun markAlarmRinging(alarmId: String) {
+        ringingAlarmIdFlow.value = alarmId
+    }
+
+    override fun clearAlarmRinging(alarmId: String) {
+        ringingAlarmIdFlow.compareAndSet(alarmId, null)
+    }
 
     override suspend fun getAlarmById(id: String): Alarm? = alarmsFlow.value[id]
 

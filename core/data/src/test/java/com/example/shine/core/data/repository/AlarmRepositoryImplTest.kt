@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
@@ -48,32 +49,32 @@ class AlarmRepositoryImplTest {
         alarmScheduler.scheduledAlarms.clear()
         alarmScheduler.cancelledAlarmIds.clear()
 
-        val updated = repository.saveAlarm(
+        val (_, hour, minute, _, isEnabled) = repository.saveAlarm(
             created.copy(hour = 9, minute = 15, label = "Updated", isEnabled = false),
         ).getOrThrow()
 
         assertEquals(listOf(created.id), alarmScheduler.cancelledAlarmIds)
         assertTrue(alarmScheduler.scheduledAlarms.isEmpty())
-        assertEquals(9, updated.hour)
-        assertEquals(15, updated.minute)
-        assertFalse(updated.isEnabled)
+        assertEquals(9, hour)
+        assertEquals(15, minute)
+        assertFalse(isEnabled)
     }
 
     @Test
     fun toggleAlarm_updatesDaoAndScheduler() = runTest {
-        val saved = repository.saveAlarm(Alarm(id = "alarm-1", hour = 6, minute = 45)).getOrThrow()
+        val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 6, minute = 45)).getOrThrow()
         alarmScheduler.scheduledAlarms.clear()
         alarmScheduler.cancelledAlarmIds.clear()
 
-        val disableResult = repository.toggleAlarm(saved.id, isEnabled = false)
+        val disableResult = repository.toggleAlarm(alarmId, isEnabled = false)
         assertTrue(disableResult.isSuccess)
-        assertEquals(listOf(saved.id), alarmScheduler.cancelledAlarmIds)
-        assertFalse(repository.getAlarmById(saved.id)!!.isEnabled)
+        assertEquals(listOf(alarmId), alarmScheduler.cancelledAlarmIds)
+        assertFalse(repository.getAlarmById(alarmId)!!.isEnabled)
 
-        val enableResult = repository.toggleAlarm(saved.id, isEnabled = true)
+        val enableResult = repository.toggleAlarm(alarmId, isEnabled = true)
         assertTrue(enableResult.isSuccess)
         assertEquals(1, alarmScheduler.scheduledAlarms.size)
-        assertTrue(repository.getAlarmById(saved.id)!!.isEnabled)
+        assertTrue(repository.getAlarmById(alarmId)!!.isEnabled)
     }
 
     @Test
@@ -88,12 +89,12 @@ class AlarmRepositoryImplTest {
 
     @Test
     fun deleteAlarm_cancelsAndDeletes() = runTest {
-        val saved = repository.saveAlarm(Alarm(id = "alarm-1", hour = 10, minute = 0)).getOrThrow()
+        val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 10, minute = 0)).getOrThrow()
         alarmScheduler.cancelledAlarmIds.clear()
 
-        val deleteResult = repository.deleteAlarm(saved.id)
+        val deleteResult = repository.deleteAlarm(alarmId)
         assertTrue(deleteResult.isSuccess)
-        assertEquals(listOf(saved.id), alarmScheduler.cancelledAlarmIds)
+        assertEquals(listOf(alarmId), alarmScheduler.cancelledAlarmIds)
         assertTrue(repository.observeAlarms().first().isEmpty())
     }
 
@@ -111,13 +112,13 @@ class AlarmRepositoryImplTest {
 
     @Test
     fun handleAlarmTriggered_oneTimeAlarm_disablesAfterFiring() = runTest {
-        val saved = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = true)).getOrThrow()
+        val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = true)).getOrThrow()
         alarmScheduler.scheduledAlarms.clear()
 
-        val triggered = repository.handleAlarmTriggered(saved.id, isSnooze = false)
+        val triggered = repository.handleAlarmTriggered(alarmId, isSnooze = false)
 
         assertNotNull(triggered)
-        assertFalse(repository.getAlarmById(saved.id)!!.isEnabled)
+        assertFalse(repository.getAlarmById(alarmId)!!.isEnabled)
         assertTrue(alarmScheduler.scheduledAlarms.isEmpty())
     }
 
@@ -143,10 +144,10 @@ class AlarmRepositoryImplTest {
 
     @Test
     fun handleAlarmTriggered_snoozeDoesNotDisableOneTimeAlarmTwiceOrReschedule() = runTest {
-        val saved = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = false)).getOrThrow()
+        val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = false)).getOrThrow()
         alarmScheduler.scheduledAlarms.clear()
 
-        val triggered = repository.handleAlarmTriggered(saved.id, isSnooze = true)
+        val triggered = repository.handleAlarmTriggered(alarmId, isSnooze = true)
 
         assertNotNull(triggered)
         assertTrue(alarmScheduler.scheduledAlarms.isEmpty())
@@ -163,13 +164,13 @@ class AlarmRepositoryImplTest {
 
     @Test
     fun cancelAllScheduledAlarms_cancelsEveryAlarm() = runTest {
-        val first = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0)).getOrThrow()
-        val second = repository.saveAlarm(Alarm(id = "alarm-2", hour = 8, minute = 0)).getOrThrow()
+        val (firstId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0)).getOrThrow()
+        val (secondId) = repository.saveAlarm(Alarm(id = "alarm-2", hour = 8, minute = 0)).getOrThrow()
         alarmScheduler.cancelledAlarmIds.clear()
 
         repository.cancelAllScheduledAlarms()
 
-        assertEquals(listOf(first.id, second.id), alarmScheduler.cancelledAlarmIds)
+        assertEquals(listOf(firstId, secondId), alarmScheduler.cancelledAlarmIds)
     }
 
     @Test
@@ -179,5 +180,20 @@ class AlarmRepositoryImplTest {
 
         alarmScheduler.canScheduleExactAlarmsResult = true
         assertTrue(repository.canScheduleExactAlarms())
+    }
+
+    @Test
+    fun markAndClearAlarmRinging_updatesStateAndAvoidsClearingDifferentAlarm() {
+        assertNull(repository.observeRingingAlarmId().value)
+
+        repository.markAlarmRinging("alarm-1")
+        assertEquals("alarm-1", repository.observeRingingAlarmId().value)
+
+        repository.markAlarmRinging("alarm-2")
+        repository.clearAlarmRinging("alarm-1")
+        assertEquals("alarm-2", repository.observeRingingAlarmId().value)
+
+        repository.clearAlarmRinging("alarm-2")
+        assertNull(repository.observeRingingAlarmId().value)
     }
 }

@@ -11,7 +11,6 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import com.example.shine.core.common.di.MainDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +31,7 @@ class AlarmRingingService : Service() {
     lateinit var notificationHelper: AlarmNotificationHelper
 
     @Inject
-    lateinit var alarmRepository: AlarmRepository
+    lateinit var alarmEventHandler: AlarmEventHandler
 
     @Inject
     lateinit var alarmAudioPlayer: AlarmAudioPlayer
@@ -48,6 +47,7 @@ class AlarmRingingService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var autoSnoozeJob: Job? = null
     private var handleTriggerJob: Job? = null
+    private var currentAlarmId: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -68,9 +68,11 @@ class AlarmRingingService : Service() {
         val alarmId = intent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
         val isSnooze = intent.getBooleanExtra(AlarmConstants.EXTRA_IS_SNOOZE, false)
 
-        // startForegroundService() obliges us to call startForeground() within a few seconds,
-        // so it must happen before touching the database. The notification is refreshed with the
-        // alarm's label/time once it has been loaded.
+        if (alarmId.isNotBlank()) {
+            currentAlarmId = alarmId
+            alarmEventHandler.onRingingStarted(alarmId)
+        }
+
         val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else {
@@ -84,6 +86,8 @@ class AlarmRingingService : Service() {
                 foregroundServiceType,
             )
         } catch (e: Exception) {
+            currentAlarmId?.let { alarmEventHandler.onRingingStopped(it) }
+            currentAlarmId = null
             stopSelf(startId)
             throw e
         }
@@ -94,7 +98,6 @@ class AlarmRingingService : Service() {
         }
 
         acquireWakeLock()
-        // Sound and vibration don't depend on the alarm details: never delay them on the database.
         alarmAudioPlayer.start()
         alarmVibrator.start()
         scheduleAutoSnooze(alarmId, startId)
@@ -104,24 +107,18 @@ class AlarmRingingService : Service() {
     private fun handleTrigger(alarmId: String, isSnooze: Boolean, startId: Int) {
         handleTriggerJob?.cancel()
         handleTriggerJob = serviceScope?.launch {
-            // NonCancellable: dismissing the alarm right away destroys the service and cancels
-            // serviceScope; the trigger bookkeeping (disable one-time alarm / reschedule the next
-            // occurrence of a repeating alarm) must not be interrupted halfway.
-            // No IO dispatcher needed: Room suspend DAOs are main-safe.
             val result = withContext(NonCancellable) {
-                suspendRunCatching { alarmRepository.handleAlarmTriggered(alarmId, isSnooze) }
+                suspendRunCatching { alarmEventHandler.onAlarmTriggered(alarmId, isSnooze) }
             }
             result
                 .onSuccess { alarm ->
                     if (alarm == null) {
-                        // The alarm was deleted before it fired: nothing to ring for.
                         stopRingingAndSelf(startId)
                     } else {
                         notificationHelper.updateRingingNotification(alarm)
                     }
                 }
                 .onFailure { error ->
-                    // Keep ringing: missing a wake-up is worse than a stale notification.
                     Log.e(TAG, "Failed to handle triggered alarm id=$alarmId", error)
                 }
         }
@@ -163,7 +160,7 @@ class AlarmRingingService : Service() {
         autoSnoozeJob = serviceScope?.launch {
             delay(AlarmConstants.RINGING_TIMEOUT_MS.milliseconds)
             withContext(NonCancellable) {
-                alarmRepository.snoozeAlarm(alarmId)
+                alarmEventHandler.snooze(alarmId)
             }
             stopRingingAndSelf(startId)
         }
@@ -181,11 +178,8 @@ class AlarmRingingService : Service() {
         stopRingingResources()
         serviceScope?.cancel()
         serviceScope = null
-        // Lets AlarmRingingActivity close itself, whatever the reason the service stopped
-        // (dismiss, snooze, auto-stop, deleted alarm).
-        sendBroadcast(
-            Intent(AlarmConstants.ACTION_RINGING_STOPPED).setPackage(packageName),
-        )
+        currentAlarmId?.let { alarmEventHandler.onRingingStopped(it) }
+        currentAlarmId = null
         super.onDestroy()
     }
 

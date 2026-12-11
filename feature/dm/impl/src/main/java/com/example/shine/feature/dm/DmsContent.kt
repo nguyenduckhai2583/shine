@@ -36,8 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.theme.ShineTheme
-import com.example.shine.core.designsystem.util.TimeFormatter
 import com.example.shine.core.model.DirectMessage
 
 @Composable

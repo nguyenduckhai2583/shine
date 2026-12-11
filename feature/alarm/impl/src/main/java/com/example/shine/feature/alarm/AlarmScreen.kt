@@ -48,10 +48,10 @@ import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.openExactAlarmSettings
 import com.example.shine.core.common.permission.rememberPermissionState
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
-import com.example.shine.core.designsystem.util.TimeFormatter
 import com.example.shine.core.model.Alarm
 import com.example.shine.feature.alarm.components.AlarmEditorBottomSheet
 import com.example.shine.feature.alarm.components.AlarmItemCard
