@@ -13,10 +13,6 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
     implementation(projects.core.session)
-    implementation(projects.core.data)
-    implementation(projects.core.navigation)
-    implementation(projects.feature.channel.api)
-    implementation(projects.feature.home.api)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.glance)

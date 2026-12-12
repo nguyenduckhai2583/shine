@@ -4,9 +4,8 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.shine.core.data.repository.ChannelRepository
-import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.isSignedIn
+import com.example.shine.core.session.SessionManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
@@ -14,26 +13,24 @@ import dagger.assisted.AssistedInject
 class ChannelsWidgetRefreshWorker @AssistedInject constructor(
     @Assisted private val appContext: Context,
     @Assisted workerParams: WorkerParameters,
-    private val channelRepository: ChannelRepository,
+    private val widgetDelegate: WidgetDelegate,
     private val sessionManager: SessionManager,
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
         val session = sessionManager.getSession()
         val workspaceId = session?.workspaceId
-        if (!session.isSignedIn || workspaceId == null) {
+        if ((!session.isSignedIn) || (workspaceId == null)) {
             return Result.success()
         }
 
-        return channelRepository.getChannels(workspaceId).fold(
-            onSuccess = {
-                ChannelsWidgetUpdater.update(appContext)
-                Result.success()
-            },
-            onFailure = {
-                if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
-            },
-        )
+        val refreshResult = widgetDelegate.refreshChannels(workspaceId)
+        return if (refreshResult.isSuccess) {
+            ChannelsWidgetUpdater.update(appContext)
+            Result.success()
+        } else {
+            if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
+        }
     }
 
     companion object {

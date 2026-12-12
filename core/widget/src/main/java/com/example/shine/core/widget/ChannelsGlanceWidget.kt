@@ -31,8 +31,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.isSignedIn
-import com.example.shine.feature.channel.api.ChannelIntent
-import com.example.shine.feature.home.api.HomeIntent
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,14 +48,14 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
         )
 
         val sessionManager = entryPoint.sessionManager()
-        val channelRepository = entryPoint.channelRepository()
-        val deepLinkHost = entryPoint.deepLinkConfig().host
+        val widgetDelegate = entryPoint.widgetDelegate()
+        val widgetIntentFactory = entryPoint.widgetIntentFactory()
 
         val (initialSession, initialChannels) = withContext(Dispatchers.IO) {
             val session = sessionManager.getSession()
             val workspaceId = session?.workspaceId
-            val channels = if (session.isSignedIn && workspaceId != null) {
-                channelRepository.getRecentChannels(workspaceId = workspaceId, limit = 3)
+            val channels = if ((session.isSignedIn) && (workspaceId != null)) {
+                widgetDelegate.getRecentChannels(workspaceId = workspaceId, limit = MAX_WIDGET_CHANNELS)
             } else {
                 emptyList()
             }
@@ -67,7 +65,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
         val channelsFlow = sessionManager.workspaceId
             .flatMapLatest { workspaceId ->
                 if (workspaceId != null) {
-                    channelRepository.getChannelsFlow(workspaceId = workspaceId, limit = 3)
+                    widgetDelegate.observeRecentChannels(workspaceId = workspaceId, limit = MAX_WIDGET_CHANNELS)
                 } else {
                     flowOf(emptyList())
                 }
@@ -81,7 +79,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
             GlanceTheme {
                 WidgetRoot(
                     context = context,
-                    deepLinkHost = deepLinkHost,
+                    widgetIntentFactory = widgetIntentFactory,
                     isSignedIn = isSignedIn,
                     channels = if (isSignedIn) channels else emptyList(),
                 )
@@ -92,30 +90,36 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
     @Composable
     private fun WidgetRoot(
         context: Context,
-        deepLinkHost: String,
+        widgetIntentFactory: WidgetIntentFactory,
         isSignedIn: Boolean,
         channels: List<Channel>,
     ) {
         if (!isSignedIn) {
-            UnauthenticatedContent(context = context)
+            UnauthenticatedContent(
+                context = context,
+                widgetIntentFactory = widgetIntentFactory,
+            )
         } else {
             ChannelsListContent(
                 context = context,
-                deepLinkHost = deepLinkHost,
+                widgetIntentFactory = widgetIntentFactory,
                 channels = channels,
             )
         }
     }
 
     @Composable
-    private fun UnauthenticatedContent(context: Context) {
+    private fun UnauthenticatedContent(
+        context: Context,
+        widgetIntentFactory: WidgetIntentFactory,
+    ) {
         Box(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(GlanceTheme.colors.surface)
                 .cornerRadius(16.dp)
                 .padding(16.dp)
-                .clickable(actionStartActivity(HomeIntent.create(context))),
+                .clickable(actionStartActivity(widgetIntentFactory.homeIntent())),
             contentAlignment = Alignment.Center,
         ) {
             Column(
@@ -144,7 +148,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
     @Composable
     private fun ChannelsListContent(
         context: Context,
-        deepLinkHost: String,
+        widgetIntentFactory: WidgetIntentFactory,
         channels: List<Channel>,
     ) {
         Column(
@@ -164,7 +168,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
                     text = "Channels",
                     modifier = GlanceModifier
                         .defaultWeight()
-                        .clickable(actionStartActivity(HomeIntent.create(context))),
+                        .clickable(actionStartActivity(widgetIntentFactory.homeIntent())),
                     style = TextStyle(
                         color = GlanceTheme.colors.onSurface,
                         fontSize = 14.sp,
@@ -188,7 +192,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .clickable(actionStartActivity(HomeIntent.create(context))),
+                        .clickable(actionStartActivity(widgetIntentFactory.homeIntent())),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -205,8 +209,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
                 ) {
                     channels.forEach { channel ->
                         ChannelItemRow(
-                            context = context,
-                            deepLinkHost = deepLinkHost,
+                            widgetIntentFactory = widgetIntentFactory,
                             channel = channel,
                         )
                         Spacer(modifier = GlanceModifier.height(4.dp))
@@ -218,8 +221,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
 
     @Composable
     private fun ChannelItemRow(
-        context: Context,
-        deepLinkHost: String,
+        widgetIntentFactory: WidgetIntentFactory,
         channel: Channel,
     ) {
         Row(
@@ -229,13 +231,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
                 .cornerRadius(8.dp)
                 .padding(horizontal = 8.dp, vertical = 6.dp)
                 .clickable(
-                    actionStartActivity(
-                        ChannelIntent.create(
-                            context = context,
-                            host = deepLinkHost,
-                            channelId = channel.id,
-                        ),
-                    ),
+                    actionStartActivity(widgetIntentFactory.channelIntent(channel.id)),
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -258,5 +254,9 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
                 ),
             )
         }
+    }
+
+    private companion object {
+        const val MAX_WIDGET_CHANNELS = 3
     }
 }
