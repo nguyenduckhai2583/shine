@@ -1,18 +1,16 @@
 package com.example.shine.core.shortcut.session
 
-import com.example.shine.core.data.repository.ChannelRepository
-import com.example.shine.core.data.repository.DirectMessageRepository
 import com.example.shine.core.model.Conversation
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.shortcut.AppShortcutManager
 import com.example.shine.core.shortcut.ShareShortcutTarget
+import com.example.shine.core.shortcut.ShortcutDelegate
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ShareShortcutPreloadTask @Inject constructor(
-    private val channelRepository: ChannelRepository,
-    private val directMessageRepository: DirectMessageRepository,
+    private val shortcutDelegate: ShortcutDelegate,
     private val shortcutManager: AppShortcutManager,
 ) : SessionPreloadTask {
 
@@ -20,10 +18,10 @@ class ShareShortcutPreloadTask @Inject constructor(
 
     override suspend fun preload(workspaceId: String) {
         val conversations: List<Conversation> =
-            channelRepository.getRecentChannels(
+            shortcutDelegate.getRecentChannels(
                 workspaceId = workspaceId,
                 limit = AppShortcutManager.MAX_SHARE_SHORTCUTS,
-            ) + directMessageRepository.getRecentDirectMessages(
+            ) + shortcutDelegate.getRecentDirectMessages(
                 limit = AppShortcutManager.MAX_SHARE_SHORTCUTS,
             )
 

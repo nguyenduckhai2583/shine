@@ -1,16 +1,12 @@
 package com.example.shine.core.shortcut
 
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.Person
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.model.ConversationType
-import com.example.shine.core.navigation.deeplink.DeepLinkConfig
-import com.example.shine.feature.channel.api.ChannelIntent
-import com.example.shine.feature.dm.api.DmIntent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
@@ -23,17 +19,16 @@ import javax.inject.Singleton
 @Singleton
 class AppShortcutManagerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val deepLinkConfig: DeepLinkConfig,
+    private val intentFactory: ShortcutIntentFactory,
     private val iconLoader: ShareShortcutIconLoader,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AppShortcutManager {
 
     override fun updateRecentChannelShortcut(channelId: String, channelName: String) {
-        val intent = createChannelShortcutIntent(
-            context = context,
-            host = deepLinkConfig.host,
-            channelId = channelId,
-        )
+        val intent = intentFactory.channelIntent(channelId).apply {
+            putExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION, AppShortcutManager.ACTION_OPEN_CHANNEL)
+            putExtra(AppShortcutManager.EXTRA_CHANNEL_ID, channelId)
+        }
 
         val formattedName = formatChannelName(channelName)
         val shortcut = ShortcutInfoCompat.Builder(context, AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL)
@@ -85,18 +80,10 @@ class AppShortcutManagerImpl @Inject constructor(
                 -> target.name.ifBlank { "?" }
             }
             val intent = when (target.type) {
-                ConversationType.CHANNEL -> ChannelIntent.create(
-                    context = context,
-                    host = deepLinkConfig.host,
-                    channelId = target.id,
-                )
+                ConversationType.CHANNEL -> intentFactory.channelIntent(target.id)
                 ConversationType.DIRECT,
                 ConversationType.GROUP,
-                -> DmIntent.create(
-                    context = context,
-                    host = deepLinkConfig.host,
-                    dmId = target.id,
-                )
+                -> intentFactory.dmIntent(target.id)
                 ConversationType.THREAD -> error("Unsupported share shortcut type: ${target.type}")
             }
             val person = Person.Builder()
@@ -162,19 +149,4 @@ class AppShortcutManagerImpl @Inject constructor(
 
     private fun formatChannelName(name: String): String =
         if (name.startsWith("#")) name else "#$name"
-
-    internal companion object {
-        fun createChannelShortcutIntent(
-            context: Context,
-            host: String,
-            channelId: String,
-        ): Intent = ChannelIntent.create(
-            context = context,
-            host = host,
-            channelId = channelId,
-        ).apply {
-            putExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION, AppShortcutManager.ACTION_OPEN_CHANNEL)
-            putExtra(AppShortcutManager.EXTRA_CHANNEL_ID, channelId)
-        }
-    }
 }
