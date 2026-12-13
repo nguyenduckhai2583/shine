@@ -1,6 +1,7 @@
 package com.example.shine.core.data.repository
 
 import com.example.shine.alarm.AlarmScheduler
+import com.example.shine.alarm.model.AlarmSchedule
 import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.database.dao.AlarmDao
 import com.example.shine.core.database.entity.toDomain
@@ -47,7 +48,14 @@ class AlarmRepositoryImpl @Inject constructor(
         alarmDao.upsertAlarm(alarm.toEntity())
         alarmScheduler.cancel(alarm.id)
         if (alarm.isEnabled) {
-            alarmScheduler.schedule(alarm)
+            alarmScheduler.schedule(
+                AlarmSchedule(
+                    id = alarm.id,
+                    hour = alarm.hour,
+                    minute = alarm.minute,
+                    repeatDays = alarm.repeatDays,
+                ),
+            )
         }
         alarm
     }
@@ -57,7 +65,14 @@ class AlarmRepositoryImpl @Inject constructor(
             ?: throw IllegalArgumentException("Alarm not found for id=$id")
         alarmDao.updateEnabled(id, isEnabled)
         if (isEnabled) {
-            alarmScheduler.schedule(existing.copy(isEnabled = true))
+            alarmScheduler.schedule(
+                AlarmSchedule(
+                    id = existing.id,
+                    hour = existing.hour,
+                    minute = existing.minute,
+                    repeatDays = existing.repeatDays,
+                ),
+            )
         } else {
             alarmScheduler.cancel(id)
         }
@@ -70,7 +85,15 @@ class AlarmRepositoryImpl @Inject constructor(
 
     override suspend fun rescheduleAllEnabledAlarms() {
         alarmDao.getEnabledAlarms().forEach { entity ->
-            alarmScheduler.schedule(entity.toDomain())
+            val alarm = entity.toDomain()
+            alarmScheduler.schedule(
+                AlarmSchedule(
+                    id = alarm.id,
+                    hour = alarm.hour,
+                    minute = alarm.minute,
+                    repeatDays = alarm.repeatDays,
+                ),
+            )
         }
     }
 
@@ -78,7 +101,14 @@ class AlarmRepositoryImpl @Inject constructor(
         val alarm = alarmDao.getAlarmById(alarmId)?.toDomain() ?: return null
         if (!isSnooze) {
             if (alarm.isRepeating) {
-                alarmScheduler.schedule(alarm)
+                alarmScheduler.schedule(
+                    AlarmSchedule(
+                        id = alarm.id,
+                        hour = alarm.hour,
+                        minute = alarm.minute,
+                        repeatDays = alarm.repeatDays,
+                    ),
+                )
             } else {
                 alarmDao.updateEnabled(alarm.id, isEnabled = false)
             }
@@ -88,7 +118,7 @@ class AlarmRepositoryImpl @Inject constructor(
 
     override suspend fun snoozeAlarm(alarmId: String, snoozeMinutes: Int) {
         val alarm = alarmDao.getAlarmById(alarmId)?.toDomain() ?: return
-        alarmScheduler.scheduleSnooze(alarm, snoozeMinutes)
+        alarmScheduler.scheduleSnooze(alarm.id, snoozeMinutes)
     }
 
     override suspend fun cancelAllScheduledAlarms() {

@@ -5,15 +5,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.example.shine.core.model.Alarm
+import com.example.shine.alarm.model.AlarmSchedule
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AlarmSchedulerImpl @Inject constructor(
+internal class DefaultAlarmScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val alarmIntentFactory: AlarmIntentFactory,
 ) : AlarmScheduler {
 
     private val alarmManager: AlarmManager
@@ -22,24 +21,24 @@ class AlarmSchedulerImpl @Inject constructor(
     override fun canScheduleExactAlarms(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
-    override fun schedule(alarm: Alarm) {
-        if (!alarm.isEnabled || alarm.id.isBlank()) return
-        val triggerAtMillis = AlarmTimeCalculator.calculateNextTriggerMillis(alarm)
+    override fun schedule(schedule: AlarmSchedule) {
+        if (schedule.id.isBlank()) return
+        val triggerAtMillis = AlarmTimeCalculator.calculateNextTriggerMillis(schedule)
         val pendingIntent = buildAlarmPendingIntent(
-            alarmId = alarm.id,
+            alarmId = schedule.id,
             action = AlarmConstants.ACTION_ALARM_TRIGGERED,
         )
         scheduleAtMillis(triggerAtMillis, pendingIntent)
     }
 
-    override fun scheduleSnooze(alarm: Alarm, snoozeMinutes: Int) {
-        if (alarm.id.isBlank()) return
+    override fun scheduleSnooze(alarmId: String, snoozeMinutes: Int) {
+        if (alarmId.isBlank()) return
         val triggerAtMillis = AlarmTimeCalculator.calculateSnoozeTriggerMillis(
             nowMillis = System.currentTimeMillis(),
             snoozeMinutes = snoozeMinutes,
         )
         val pendingIntent = buildAlarmPendingIntent(
-            alarmId = alarm.id,
+            alarmId = alarmId,
             action = AlarmConstants.ACTION_ALARM_SNOOZE_TRIGGERED,
         )
         scheduleAtMillis(triggerAtMillis, pendingIntent)
@@ -62,7 +61,7 @@ class AlarmSchedulerImpl @Inject constructor(
             val showIntent = PendingIntent.getActivity(
                 context,
                 0,
-                alarmIntentFactory.showAlarmsIntent(),
+                buildShowAlarmsIntent(),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             try {
@@ -82,9 +81,24 @@ class AlarmSchedulerImpl @Inject constructor(
         )
     }
 
+    private fun buildShowAlarmsIntent(): Intent {
+        val actionIntent = Intent(AlarmConstants.ACTION_SHOW_ALARMS).apply {
+            setPackage(context.packageName)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        if (context.packageManager.resolveActivity(actionIntent, 0) != null) {
+            return actionIntent
+        }
+        return context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            ?: actionIntent
+    }
+
     private fun cancelPendingIntent(alarmId: String, action: String) {
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            this.action = action
+        val intent = Intent(action).apply {
+            setPackage(context.packageName)
         }
         val existing = PendingIntent.getBroadcast(
             context,
@@ -102,8 +116,8 @@ class AlarmSchedulerImpl @Inject constructor(
         alarmId: String,
         action: String,
     ): PendingIntent {
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            this.action = action
+        val intent = Intent(action).apply {
+            setPackage(context.packageName)
             putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
         }
         return PendingIntent.getBroadcast(

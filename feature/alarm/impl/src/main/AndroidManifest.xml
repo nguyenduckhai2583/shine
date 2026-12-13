@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application>
         <activity
             android:name="com.example.shine.feature.alarm.ringing.AlarmRingingActivity"
@@ -12,5 +18,29 @@
             android:taskAffinity=""
             android:turnScreenOn="true"
             tools:targetApi="o_mr1" />
+
+        <service
+            android:name="com.example.shine.feature.alarm.ringing.AlarmRingingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name="com.example.shine.feature.alarm.receiver.AlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.shine.alarm.ACTION_ALARM_TRIGGERED" />
+                <action android:name="com.example.shine.alarm.ACTION_ALARM_SNOOZE_TRIGGERED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name="com.example.shine.feature.alarm.receiver.BootAlarmReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -1,7 +1,7 @@
-package com.example.shine.alarm
+package com.example.shine.feature.alarm.ringing
 
 import android.app.Application
-import android.content.Intent
+import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.testing.data.testAlarm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,37 +17,22 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class, sdk = [33])
 class AlarmNotificationHelperTest {
 
-    private class FakeAlarmIntentFactory(
-        private val application: Application,
-    ) : AlarmIntentFactory {
-        override fun showAlarmsIntent(): Intent =
-            Intent("com.example.shine.TEST_SHOW_ALARMS").setPackage(application.packageName)
-
-        override fun ringingIntent(alarmId: String): Intent =
-            Intent("com.example.shine.TEST_RINGING")
-                .setPackage(application.packageName)
-                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-    }
-
     private lateinit var application: Application
     private lateinit var helper: AlarmNotificationHelper
 
     @Before
     fun setUp() {
         application = RuntimeEnvironment.getApplication()
-        helper = AlarmNotificationHelper(
-            context = application,
-            alarmIntentFactory = FakeAlarmIntentFactory(application),
-        )
+        helper = AlarmNotificationHelper(context = application)
     }
 
     @Test
-    fun buildInitialRingingNotification_usesFactoryRingingIntentAndClearActionData() {
+    fun buildInitialRingingNotification_usesRingingActivityIntentAndClearActionData() {
         val notification = helper.buildInitialRingingNotification("alarm-7")
 
         val contentShadow = shadowOf(notification.contentIntent)
         val fullScreenShadow = shadowOf(notification.fullScreenIntent)
-        assertEquals("com.example.shine.TEST_RINGING", contentShadow.savedIntent.action)
+        assertEquals(AlarmRingingActivity::class.java.name, contentShadow.savedIntent.component?.className)
         assertEquals("alarm-7", contentShadow.savedIntent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID))
         assertEquals("alarm-7", fullScreenShadow.savedIntent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID))
 
@@ -66,7 +51,7 @@ class AlarmNotificationHelperTest {
         helper.updateRingingNotification(alarm)
 
         val manager = application.getSystemService(android.app.NotificationManager::class.java)
-        val posted = shadowOf(manager).getNotification(AlarmConstants.RINGING_NOTIFICATION_ID)
+        val posted = shadowOf(manager).getNotification(AlarmServiceConstants.RINGING_NOTIFICATION_ID)
         assertEquals("Standup", posted.extras.getCharSequence(android.app.Notification.EXTRA_TITLE))
         assertEquals("06:05", posted.extras.getCharSequence(android.app.Notification.EXTRA_TEXT))
     }

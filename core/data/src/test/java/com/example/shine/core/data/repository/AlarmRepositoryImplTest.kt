@@ -1,5 +1,6 @@
 package com.example.shine.core.data.repository
 
+import com.example.shine.alarm.model.AlarmSchedule
 import com.example.shine.core.data.testdoubles.FakeAlarmDao
 import com.example.shine.core.data.testdoubles.FakeAlarmScheduler
 import com.example.shine.core.model.Alarm
@@ -35,7 +36,17 @@ class AlarmRepositoryImplTest {
         val saved = result.getOrThrow()
         assertEquals("alarm-1", saved.id)
         assertEquals(listOf("alarm-1"), alarmScheduler.cancelledAlarmIds)
-        assertEquals(listOf(saved), alarmScheduler.scheduledAlarms)
+        assertEquals(
+            listOf(
+                AlarmSchedule(
+                    id = saved.id,
+                    hour = saved.hour,
+                    minute = saved.minute,
+                    repeatDays = saved.repeatDays,
+                ),
+            ),
+            alarmScheduler.scheduledAlarms,
+        )
 
         val persisted = repository.observeAlarms().first()
         assertEquals(listOf(saved), persisted)
@@ -139,7 +150,17 @@ class AlarmRepositoryImplTest {
 
         assertNotNull(triggered)
         assertTrue(repository.getAlarmById(saved.id)!!.isEnabled)
-        assertEquals(listOf(saved), alarmScheduler.scheduledAlarms)
+        assertEquals(
+            listOf(
+                AlarmSchedule(
+                    id = saved.id,
+                    hour = saved.hour,
+                    minute = saved.minute,
+                    repeatDays = saved.repeatDays,
+                ),
+            ),
+            alarmScheduler.scheduledAlarms,
+        )
     }
 
     @Test
@@ -159,7 +180,7 @@ class AlarmRepositoryImplTest {
 
         repository.snoozeAlarm(saved.id, snoozeMinutes = 5)
 
-        assertEquals(listOf(saved to 5), alarmScheduler.scheduledSnoozes)
+        assertEquals(listOf(saved.id to 5), alarmScheduler.scheduledSnoozes)
     }
 
     @Test

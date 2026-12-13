@@ -49,12 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.alarm.AlarmConstants
-import com.example.shine.alarm.AlarmReceiver
 import com.example.shine.alarm.AlarmScheduler
 import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Alarm
 import com.example.shine.feature.alarm.R
+import com.example.shine.feature.alarm.receiver.AlarmReceiver
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

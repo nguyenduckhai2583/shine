@@ -4,7 +4,7 @@ import android.app.AlarmManager
 import android.app.Application
 import android.app.PendingIntent
 import android.content.Intent
-import com.example.shine.core.testing.data.testAlarm
+import com.example.shine.alarm.model.AlarmSchedule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -18,38 +18,23 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [30])
-class AlarmSchedulerImplTest {
-
-    private class FakeAlarmIntentFactory(
-        private val application: Application,
-    ) : AlarmIntentFactory {
-        override fun showAlarmsIntent(): Intent =
-            Intent("com.example.shine.TEST_SHOW_ALARMS").setPackage(application.packageName)
-
-        override fun ringingIntent(alarmId: String): Intent =
-            Intent("com.example.shine.TEST_RINGING")
-                .setPackage(application.packageName)
-                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-    }
+class DefaultAlarmSchedulerTest {
 
     private lateinit var application: Application
     private lateinit var alarmManager: AlarmManager
-    private lateinit var scheduler: AlarmSchedulerImpl
+    private lateinit var scheduler: DefaultAlarmScheduler
 
     @Before
     fun setUp() {
         application = RuntimeEnvironment.getApplication()
         alarmManager = application.getSystemService(AlarmManager::class.java)
-        scheduler = AlarmSchedulerImpl(
-            context = application,
-            alarmIntentFactory = FakeAlarmIntentFactory(application),
-        )
+        scheduler = DefaultAlarmScheduler(context = application)
     }
 
     @Test
     fun scheduleMultipleAlarms_keepsEachPendingIntentDistinctByRequestCode() {
-        scheduler.schedule(testAlarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = true))
-        scheduler.schedule(testAlarm(id = "alarm-2", hour = 8, minute = 0, isEnabled = true))
+        scheduler.schedule(AlarmSchedule(id = "alarm-1", hour = 7, minute = 0))
+        scheduler.schedule(AlarmSchedule(id = "alarm-2", hour = 8, minute = 0))
 
         val firstPendingIntent = findScheduledPendingIntent("alarm-1")
         val secondPendingIntent = findScheduledPendingIntent("alarm-2")
@@ -60,6 +45,8 @@ class AlarmSchedulerImplTest {
         val secondShadow = shadowOf(secondPendingIntent!!)
         assertEquals("alarm-1".hashCode(), firstShadow.requestCode)
         assertEquals("alarm-2".hashCode(), secondShadow.requestCode)
+        assertEquals(application.packageName, firstShadow.savedIntent.`package`)
+        assertEquals(application.packageName, secondShadow.savedIntent.`package`)
         assertNull(firstShadow.savedIntent.data)
         assertNull(secondShadow.savedIntent.data)
         assertEquals("alarm-1", firstShadow.savedIntent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID))
@@ -67,13 +54,13 @@ class AlarmSchedulerImplTest {
 
         val showIntent = alarmManager.nextAlarmClock?.showIntent
         assertNotNull(showIntent)
-        assertEquals("com.example.shine.TEST_SHOW_ALARMS", shadowOf(showIntent!!).savedIntent.action)
+        assertEquals(AlarmConstants.ACTION_SHOW_ALARMS, shadowOf(showIntent!!).savedIntent.action)
     }
 
     @Test
     fun cancelAlarm_cancelsOnlyMatchingAlarmByRequestCode() {
-        scheduler.schedule(testAlarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = true))
-        scheduler.schedule(testAlarm(id = "alarm-2", hour = 8, minute = 0, isEnabled = true))
+        scheduler.schedule(AlarmSchedule(id = "alarm-1", hour = 7, minute = 0))
+        scheduler.schedule(AlarmSchedule(id = "alarm-2", hour = 8, minute = 0))
 
         scheduler.cancel("alarm-1")
 
@@ -87,8 +74,8 @@ class AlarmSchedulerImplTest {
         PendingIntent.getBroadcast(
             application,
             alarmId.hashCode(),
-            Intent(application, AlarmReceiver::class.java).apply {
-                action = AlarmConstants.ACTION_ALARM_TRIGGERED
+            Intent(AlarmConstants.ACTION_ALARM_TRIGGERED).apply {
+                setPackage(application.packageName)
             },
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )

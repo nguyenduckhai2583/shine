@@ -1,11 +1,11 @@
 package com.example.shine.alarm
 
-import com.example.shine.core.model.Alarm
+import com.example.shine.alarm.model.AlarmSchedule
 
 interface AlarmScheduler {
     fun canScheduleExactAlarms(): Boolean
-    fun schedule(alarm: Alarm)
-    fun scheduleSnooze(alarm: Alarm, snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES)
+    fun schedule(schedule: AlarmSchedule)
+    fun scheduleSnooze(alarmId: String, snoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES)
     fun cancel(alarmId: String)
 
     companion object {

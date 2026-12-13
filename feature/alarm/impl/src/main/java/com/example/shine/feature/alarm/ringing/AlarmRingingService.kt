@@ -1,4 +1,4 @@
-package com.example.shine.alarm
+package com.example.shine.feature.alarm.ringing
 
 import android.app.Service
 import android.content.Context
@@ -9,8 +9,12 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.ServiceCompat
+import com.example.shine.alarm.AlarmAudioPlayer
+import com.example.shine.alarm.AlarmConstants
+import com.example.shine.alarm.AlarmVibrator
 import com.example.shine.core.common.di.MainDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.data.repository.AlarmRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +35,7 @@ class AlarmRingingService : Service() {
     lateinit var notificationHelper: AlarmNotificationHelper
 
     @Inject
-    lateinit var alarmEventHandler: AlarmEventHandler
+    lateinit var alarmRepository: AlarmRepository
 
     @Inject
     lateinit var alarmAudioPlayer: AlarmAudioPlayer
@@ -58,7 +62,7 @@ class AlarmRingingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            AlarmConstants.ACTION_START_RINGING -> startRinging(intent, startId)
+            AlarmServiceConstants.ACTION_START_RINGING -> startRinging(intent, startId)
             else -> stopSelf(startId)
         }
         return START_NOT_STICKY
@@ -66,11 +70,11 @@ class AlarmRingingService : Service() {
 
     private fun startRinging(intent: Intent, startId: Int) {
         val alarmId = intent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
-        val isSnooze = intent.getBooleanExtra(AlarmConstants.EXTRA_IS_SNOOZE, false)
+        val isSnooze = intent.getBooleanExtra(AlarmServiceConstants.EXTRA_IS_SNOOZE, false)
 
         if (alarmId.isNotBlank()) {
             currentAlarmId = alarmId
-            alarmEventHandler.onRingingStarted(alarmId)
+            alarmRepository.markAlarmRinging(alarmId)
         }
 
         val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -81,12 +85,12 @@ class AlarmRingingService : Service() {
         try {
             ServiceCompat.startForeground(
                 this,
-                AlarmConstants.RINGING_NOTIFICATION_ID,
+                AlarmServiceConstants.RINGING_NOTIFICATION_ID,
                 notificationHelper.buildInitialRingingNotification(alarmId),
                 foregroundServiceType,
             )
         } catch (e: Exception) {
-            currentAlarmId?.let { alarmEventHandler.onRingingStopped(it) }
+            currentAlarmId?.let { alarmRepository.clearAlarmRinging(it) }
             currentAlarmId = null
             stopSelf(startId)
             throw e
@@ -108,7 +112,7 @@ class AlarmRingingService : Service() {
         handleTriggerJob?.cancel()
         handleTriggerJob = serviceScope?.launch {
             val result = withContext(NonCancellable) {
-                suspendRunCatching { alarmEventHandler.onAlarmTriggered(alarmId, isSnooze) }
+                suspendRunCatching { alarmRepository.handleAlarmTriggered(alarmId, isSnooze) }
             }
             result
                 .onSuccess { alarm ->
@@ -137,7 +141,7 @@ class AlarmRingingService : Service() {
             PowerManager.PARTIAL_WAKE_LOCK,
             "Shine:AlarmRingingWakeLock",
         ).apply {
-            acquire(AlarmConstants.RINGING_TIMEOUT_MS)
+            acquire(AlarmServiceConstants.RINGING_TIMEOUT_MS)
         }
     }
 
@@ -151,16 +155,17 @@ class AlarmRingingService : Service() {
     }
 
     /**
-     * If the user neither snoozes nor dismisses within [AlarmConstants.RINGING_TIMEOUT_MS], silence the alarm and
-     * snooze it. The snoozed alarm triggers this service again, so it keeps repeating until the
-     * user reacts. Manual snooze/dismiss destroys the service first, which cancels this job.
+     * If the user neither snoozes nor dismisses within [AlarmServiceConstants.RINGING_TIMEOUT_MS],
+     * silence the alarm and snooze it. The snoozed alarm triggers this service again, so it keeps
+     * repeating until the user reacts. Manual snooze/dismiss destroys the service first, which
+     * cancels this job.
      */
     private fun scheduleAutoSnooze(alarmId: String, startId: Int) {
         autoSnoozeJob?.cancel()
         autoSnoozeJob = serviceScope?.launch {
-            delay(AlarmConstants.RINGING_TIMEOUT_MS.milliseconds)
+            delay(AlarmServiceConstants.RINGING_TIMEOUT_MS.milliseconds)
             withContext(NonCancellable) {
-                alarmEventHandler.snooze(alarmId)
+                alarmRepository.snoozeAlarm(alarmId)
             }
             stopRingingAndSelf(startId)
         }
@@ -178,7 +183,7 @@ class AlarmRingingService : Service() {
         stopRingingResources()
         serviceScope?.cancel()
         serviceScope = null
-        currentAlarmId?.let { alarmEventHandler.onRingingStopped(it) }
+        currentAlarmId?.let { alarmRepository.clearAlarmRinging(it) }
         currentAlarmId = null
         super.onDestroy()
     }
@@ -188,9 +193,9 @@ class AlarmRingingService : Service() {
 
         fun startIntent(context: Context, alarmId: String, isSnooze: Boolean): Intent =
             Intent(context, AlarmRingingService::class.java).apply {
-                action = AlarmConstants.ACTION_START_RINGING
+                action = AlarmServiceConstants.ACTION_START_RINGING
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-                putExtra(AlarmConstants.EXTRA_IS_SNOOZE, isSnooze)
+                putExtra(AlarmServiceConstants.EXTRA_IS_SNOOZE, isSnooze)
             }
     }
 }

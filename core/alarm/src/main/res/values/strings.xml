@@ -1,8 +1,0 @@
-<resources>
-    <string name="alarm_notification_channel_name">Alarms</string>
-    <string name="alarm_notification_channel_description">Notifications for active ringing alarms</string>
-    <string name="alarm_notification_default_label">Alarm</string>
-    <string name="alarm_notification_ringing_subtitle">Alarm is ringing</string>
-    <string name="alarm_notification_action_dismiss">Dismiss</string>
-    <string name="alarm_notification_action_snooze">Snooze</string>
-</resources>

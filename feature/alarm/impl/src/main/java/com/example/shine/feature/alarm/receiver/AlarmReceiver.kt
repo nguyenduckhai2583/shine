@@ -1,13 +1,18 @@
-package com.example.shine.alarm
+package com.example.shine.feature.alarm.receiver
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.example.shine.alarm.AlarmConstants
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.data.repository.AlarmRepository
+import com.example.shine.feature.alarm.ringing.AlarmNotificationHelper
+import com.example.shine.feature.alarm.ringing.AlarmRingingService
+import com.example.shine.feature.alarm.ringing.AlarmServiceConstants
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +23,7 @@ import javax.inject.Inject
 class AlarmReceiver : BroadcastReceiver() {
 
     @Inject
-    lateinit var alarmEventHandler: AlarmEventHandler
+    lateinit var alarmRepository: AlarmRepository
 
     @Inject
     lateinit var notificationHelper: AlarmNotificationHelper
@@ -39,10 +44,10 @@ class AlarmReceiver : BroadcastReceiver() {
             AlarmConstants.ACTION_ALARM_SNOOZE_TRIGGERED ->
                 startRinging(context, intent, isSnooze = true)
 
-            AlarmConstants.ACTION_STOP_ALARM ->
+            AlarmServiceConstants.ACTION_STOP_ALARM ->
                 handleStopAlarm(context)
 
-            AlarmConstants.ACTION_SNOOZE_ALARM ->
+            AlarmServiceConstants.ACTION_SNOOZE_ALARM ->
                 handleSnoozeAlarm(context, intent)
         }
     }
@@ -79,7 +84,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         applicationScope.launch(ioDispatcher) {
             try {
-                suspendRunCatching { alarmEventHandler.snooze(alarmId) }
+                suspendRunCatching { alarmRepository.snoozeAlarm(alarmId) }
             } finally {
                 pendingResult.finish()
             }
@@ -91,13 +96,13 @@ class AlarmReceiver : BroadcastReceiver() {
 
         fun stopIntent(context: Context, alarmId: String): Intent =
             Intent(context, AlarmReceiver::class.java).apply {
-                action = AlarmConstants.ACTION_STOP_ALARM
+                action = AlarmServiceConstants.ACTION_STOP_ALARM
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
 
         fun snoozeIntent(context: Context, alarmId: String): Intent =
             Intent(context, AlarmReceiver::class.java).apply {
-                action = AlarmConstants.ACTION_SNOOZE_ALARM
+                action = AlarmServiceConstants.ACTION_SNOOZE_ALARM
                 putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
             }
     }

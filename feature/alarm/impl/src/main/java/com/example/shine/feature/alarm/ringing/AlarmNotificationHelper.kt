@@ -1,4 +1,4 @@
-package com.example.shine.alarm
+package com.example.shine.feature.alarm.ringing
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -6,9 +6,10 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationCompat
-import com.example.shine.core.alarm.R
 import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.model.Alarm
+import com.example.shine.feature.alarm.R
+import com.example.shine.feature.alarm.receiver.AlarmReceiver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,17 +17,16 @@ import javax.inject.Singleton
 @Singleton
 class AlarmNotificationHelper @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val alarmIntentFactory: AlarmIntentFactory,
 ) {
     private val notificationManager: NotificationManager
         get() = context.getSystemService(NotificationManager::class.java)
 
     fun ensureNotificationChannel() {
-        val existing = notificationManager.getNotificationChannel(AlarmConstants.NOTIFICATION_CHANNEL_ID)
+        val existing = notificationManager.getNotificationChannel(AlarmServiceConstants.NOTIFICATION_CHANNEL_ID)
         if (existing != null) return
 
         val channel = NotificationChannel(
-            AlarmConstants.NOTIFICATION_CHANNEL_ID,
+            AlarmServiceConstants.NOTIFICATION_CHANNEL_ID,
             context.getString(R.string.alarm_notification_channel_name),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
@@ -58,7 +58,7 @@ class AlarmNotificationHelper @Inject constructor(
             .setContentTitle(alarm.label.ifBlank { context.getString(R.string.alarm_notification_default_label) })
             .setContentText(formattedTime)
             .build()
-        notificationManager.notify(AlarmConstants.RINGING_NOTIFICATION_ID, notification)
+        notificationManager.notify(AlarmServiceConstants.RINGING_NOTIFICATION_ID, notification)
     }
 
     private fun baseRingingNotification(alarmId: String): NotificationCompat.Builder {
@@ -78,7 +78,7 @@ class AlarmNotificationHelper @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        return NotificationCompat.Builder(context, AlarmConstants.NOTIFICATION_CHANNEL_ID)
+        return NotificationCompat.Builder(context, AlarmServiceConstants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_alarm_notification)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -94,11 +94,11 @@ class AlarmNotificationHelper @Inject constructor(
     private fun activityPendingIntent(alarmId: String): PendingIntent = PendingIntent.getActivity(
         context,
         0,
-        alarmIntentFactory.ringingIntent(alarmId),
+        AlarmRingingActivity.createIntent(context, alarmId),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
     fun cancelRingingNotification() {
-        notificationManager.cancel(AlarmConstants.RINGING_NOTIFICATION_ID)
+        notificationManager.cancel(AlarmServiceConstants.RINGING_NOTIFICATION_ID)
     }
 }

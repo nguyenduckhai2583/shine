@@ -8,8 +8,8 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 @Suppress("unused")
-abstract class AlarmModule {
+internal abstract class AlarmModule {
 
     @Binds
-    abstract fun bindAlarmScheduler(impl: AlarmSchedulerImpl): AlarmScheduler
+    abstract fun bindAlarmScheduler(impl: DefaultAlarmScheduler): AlarmScheduler
 }

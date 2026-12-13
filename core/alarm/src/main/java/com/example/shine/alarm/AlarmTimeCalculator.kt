@@ -1,27 +1,27 @@
 package com.example.shine.alarm
 
-import com.example.shine.core.model.Alarm
+import com.example.shine.alarm.model.AlarmSchedule
 import java.time.ZonedDateTime
 
 object AlarmTimeCalculator {
 
     fun calculateNextTriggerMillis(
-        alarm: Alarm,
+        schedule: AlarmSchedule,
         now: ZonedDateTime = ZonedDateTime.now(),
     ): Long {
-        require(alarm.hour in (0..23)) { "Alarm hour must be in 0..23, was ${alarm.hour}" }
-        require(alarm.minute in (0..59)) { "Alarm minute must be in 0..59, was ${alarm.minute}" }
+        require(schedule.hour in (0..23)) { "Alarm hour must be in 0..23, was ${schedule.hour}" }
+        require(schedule.minute in (0..59)) { "Alarm minute must be in 0..59, was ${schedule.minute}" }
 
-        if (alarm.repeatDays.isEmpty()) {
+        if (schedule.repeatDays.isEmpty()) {
             val todayCandidate = now.toLocalDate()
-                .atTime(alarm.hour, alarm.minute)
+                .atTime(schedule.hour, schedule.minute)
                 .atZone(now.zone)
             val target = if (todayCandidate.isAfter(now)) {
                 todayCandidate
             } else {
                 now.toLocalDate()
                     .plusDays(1)
-                    .atTime(alarm.hour, alarm.minute)
+                    .atTime(schedule.hour, schedule.minute)
                     .atZone(now.zone)
             }
             return target.toInstant().toEpochMilli()
@@ -30,14 +30,14 @@ object AlarmTimeCalculator {
         for (offset in 0L..7L) {
             val candidate = now.toLocalDate()
                 .plusDays(offset)
-                .atTime(alarm.hour, alarm.minute)
+                .atTime(schedule.hour, schedule.minute)
                 .atZone(now.zone)
-            if ((candidate.dayOfWeek in alarm.repeatDays) && candidate.isAfter(now)) {
+            if ((candidate.dayOfWeek in schedule.repeatDays) && candidate.isAfter(now)) {
                 return candidate.toInstant().toEpochMilli()
             }
         }
 
-        error("Could not compute next trigger time for repeating alarm $alarm")
+        error("Could not compute next trigger time for repeating alarm $schedule")
     }
 
     fun calculateSnoozeTriggerMillis(

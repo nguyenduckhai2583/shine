@@ -68,11 +68,8 @@
 
             <!-- Opened internally by :core:alarm (AlarmClockInfo.showIntent) without referencing MainActivity. Not BROWSABLE. -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
+                <action android:name="com.example.shine.alarm.ACTION_SHOW_ALARMS" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data
-                    android:scheme="shine"
-                    android:host="alarms" />
             </intent-filter>
 
             <intent-filter>
