@@ -6,12 +6,11 @@ import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.data.mapper.toEntity
 import com.example.shine.core.database.ShineDatabase
 import com.example.shine.core.database.entity.ProjectEntity
 import com.example.shine.core.database.entity.ProjectRemoteKeyEntity
-import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.network.PlanixApi
-import com.example.shine.core.network.dto.toDomain
 
 @OptIn(ExperimentalPagingApi::class)
 class PlanixRemoteMediator(
@@ -49,8 +48,8 @@ class PlanixRemoteMediator(
                 perPage = state.config.pageSize,
             )
 
-            val projects = response.items.orEmpty().map { it.toDomain() }
-            val endOfPaginationReached = !response.hasNextPage || projects.isEmpty()
+            val entities = response.items.orEmpty().map { it.toEntity() }
+            val endOfPaginationReached = !response.hasNextPage || entities.isEmpty()
 
             database.runTransaction {
                 if (loadType == LoadType.REFRESH) {
@@ -61,15 +60,13 @@ class PlanixRemoteMediator(
                 val prevKey = if (page == 1) null else page - 1
                 val nextKey = if (endOfPaginationReached) null else page + 1
 
-                val remoteKeys = projects.map { project ->
+                val remoteKeys = entities.map { project ->
                     ProjectRemoteKeyEntity(
                         projectId = project.id,
                         prevKey = prevKey,
                         nextKey = nextKey,
                     )
                 }
-
-                val entities = projects.map { it.toEntity() }
 
                 projectRemoteKeyDao.insertAll(remoteKeys)
                 projectDao.insertProjects(entities)

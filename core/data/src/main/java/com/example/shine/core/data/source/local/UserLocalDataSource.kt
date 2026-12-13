@@ -1,8 +1,8 @@
 package com.example.shine.core.data.source.local
 
 import com.example.shine.core.database.dao.UserDao
+import com.example.shine.core.database.entity.UserEntity
 import com.example.shine.core.database.entity.toDomain
-import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,12 +21,8 @@ class UserLocalDataSource @Inject constructor(
 
     suspend fun getUser(id: String): User? = userDao.getUser(id)?.toDomain()
 
-    suspend fun replaceUsers(users: List<User>) {
-        userDao.replaceUsers(users.map { it.toEntity() })
-    }
-
-    suspend fun upsertUsers(users: List<User>) {
-        userDao.upsertUsers(users.map { it.toEntity() })
+    suspend fun replaceUsers(users: List<UserEntity>) {
+        userDao.replaceUsers(users)
     }
 
     suspend fun clear() {

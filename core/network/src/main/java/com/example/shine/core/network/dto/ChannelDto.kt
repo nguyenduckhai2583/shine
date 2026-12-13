@@ -31,17 +31,3 @@ fun ChannelDto.toDomain() = Channel(
     createdAt = createdAt,
     lastActivityAt = lastActivityAt,
 )
-
-fun ChannelDto.toEntity(workspaceId: String) = com.example.shine.core.database.entity.ChannelEntity(
-    id = id,
-    localId = id,
-    workspaceId = workspaceId,
-    name = name.orEmpty(),
-    isPrivate = isPrivate == true,
-    isEncrypted = isEncrypted == true,
-    isDefault = isDefault == true,
-    categoryName = category?.name,
-    createdAt = createdAt ?: System.currentTimeMillis(),
-    lastActivityAt = lastActivityAt ?: System.currentTimeMillis(),
-    syncStatus = com.example.shine.core.model.SyncStatus.SYNCED,
-)

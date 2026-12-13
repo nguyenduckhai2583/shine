@@ -21,17 +21,16 @@ data class FileDto(
     val path: String? = null,
 )
 
-fun ProjectDto.toDomain(): Project {
-    val resolvedAvatarUrl = logo?.signedUrl?.takeIf { it.isNotEmpty() }
+fun ProjectDto.resolveLogoUrl(): String? =
+    logo?.signedUrl?.takeIf { it.isNotEmpty() }
         ?: logoUrl?.takeIf { it.isNotEmpty() }
         ?: defaultLogoPath?.takeIf { it.isNotEmpty() }
 
-    return Project(
-        id = id,
-        name = name.orEmpty(),
-        prefix = prefix,
-        status = status,
-        logoUrl = resolvedAvatarUrl,
-        leaderName = null,
-    )
-}
+fun ProjectDto.toDomain(): Project = Project(
+    id = id,
+    name = name.orEmpty(),
+    prefix = prefix,
+    status = status,
+    logoUrl = resolveLogoUrl(),
+    leaderName = null,
+)

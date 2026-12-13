@@ -1,6 +1,7 @@
 package com.example.shine.core.data.repository
 
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.data.mapper.toEntity
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.database.dao.ChannelDao
 import com.example.shine.core.database.entity.ChannelEntity
@@ -9,7 +10,6 @@ import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.network.ChatApi
-import com.example.shine.core.network.dto.toDomain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -23,9 +23,8 @@ class ChannelRepositoryImpl @Inject constructor(
 ) : ChannelRepository {
 
     override suspend fun getChannels(workspaceId: String): Result<Unit> = suspendRunCatching {
-        val serverChannels = api.getChannels(workspaceId).map { it.toDomain() }
-        val serverEntities = serverChannels.map { channel ->
-            channel.toEntity(workspaceId = workspaceId)
+        val serverEntities = api.getChannels(workspaceId).map { dto ->
+            dto.toEntity(workspaceId = workspaceId)
         }
         channelDao.replaceSyncedChannels(workspaceId, serverEntities)
     }
@@ -34,8 +33,8 @@ class ChannelRepositoryImpl @Inject constructor(
         channelDao.getRecentChannels(workspaceId, limit).map { it.toDomain() }
 
     override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> = suspendRunCatching {
-        val channel = api.getConversation(id).toDomain()
-        channelDao.upsertChannel(channel.toEntity(workspaceId = workspaceId))
+        val entity = api.getConversation(id).toEntity(workspaceId = workspaceId)
+        channelDao.upsertChannel(entity)
     }
 
     override suspend fun createChannel(name: String, workspaceId: String): Result<Unit> = suspendRunCatching {

@@ -4,6 +4,7 @@ import android.net.Uri
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.data.mapper.toEntity
 import com.example.shine.core.data.source.local.ContentUriResolver
 import com.example.shine.core.data.source.local.UserLocalDataSource
 import com.example.shine.core.datastore.SessionLocalDataSource
@@ -37,8 +38,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getChatUsers(workspaceId: String?): Result<Unit> = suspendRunCatching {
-        val chatUsers = userApi.getChatUsers(workspaceId).map { it.toDomain() }
-        userLocalDataSource.replaceUsers(chatUsers)
+        val chatUserEntities = userApi.getChatUsers(workspaceId).map { it.toEntity() }
+        userLocalDataSource.replaceUsers(chatUserEntities)
     }
 
     override suspend fun updateAvatar(uri: Uri): Result<User> = suspendRunCatching {

@@ -1,13 +1,12 @@
 package com.example.shine.core.data.repository
 
 import com.example.shine.core.common.util.suspendRunCatching
+import com.example.shine.core.data.mapper.toEntity
 import com.example.shine.core.database.dao.WorkspaceDao
 import com.example.shine.core.database.entity.toDomain
-import com.example.shine.core.database.entity.toEntity
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.model.Workspace
 import com.example.shine.core.network.WorkspaceApi
-import com.example.shine.core.network.dto.toDomain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -25,9 +24,9 @@ class WorkspaceRepositoryImpl @Inject constructor(
 
     override suspend fun fetchWorkspaces(): Result<List<Workspace>> = suspendRunCatching {
         try {
-            val remoteWorkspaces = api.getWorkspaces().map { it.toDomain() }
-            workspaceDao.replaceWorkspaces(remoteWorkspaces.map { it.toEntity() })
-            remoteWorkspaces
+            val entities = api.getWorkspaces().map { it.toEntity() }
+            workspaceDao.replaceWorkspaces(entities)
+            entities.map { it.toDomain() }
         } catch (e: Exception) {
             val localWorkspaces = workspaceDao.getWorkspaces().map { it.toDomain() }
             localWorkspaces.ifEmpty { throw e }

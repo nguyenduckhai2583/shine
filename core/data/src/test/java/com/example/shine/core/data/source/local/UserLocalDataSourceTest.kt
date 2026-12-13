@@ -2,7 +2,6 @@ package com.example.shine.core.data.source.local
 
 import com.example.shine.core.data.testdoubles.FakeUserDao
 import com.example.shine.core.database.entity.UserEntity
-import com.example.shine.core.model.User
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -58,19 +57,11 @@ class UserLocalDataSourceTest {
     fun replaceUsers_replacesExistingUsersInDao() = runTest {
         userDao.upsertUsers(listOf(UserEntity(id = "old", email = "old@test.com")))
 
-        dataSource.replaceUsers(listOf(User(id = "1", email = "u1@test.com")))
+        dataSource.replaceUsers(listOf(UserEntity(id = "1", email = "u1@test.com")))
 
         val saved = userDao.getUsers()
         assertEquals(1, saved.size)
         assertEquals("1", saved[0].id)
-    }
-
-    @Test
-    fun upsertUsers_insertsAndUpdatesInDao() = runTest {
-        dataSource.upsertUsers(listOf(User(id = "1", email = "u1@test.com")))
-        dataSource.upsertUsers(listOf(User(id = "2", email = "u2@test.com")))
-
-        assertEquals(2, userDao.getUsers().size)
     }
 
     @Test
