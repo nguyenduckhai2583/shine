@@ -1,4 +1,4 @@
-package com.example.shine.core.crash
+package com.example.shine.core.crashlytics
 
 import com.example.shine.BuildConfig
 import com.example.shine.core.datastore.SessionLocalDataSource

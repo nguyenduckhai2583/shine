@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [33])
-class AppFcmEventHandlerTest {
+class AppFcmDelegateTest {
 
     private class FakeFcmTokenSyncScheduler : FcmTokenSyncScheduler {
         val scheduledTokens = mutableListOf<String?>()
@@ -35,7 +35,7 @@ class AppFcmEventHandlerTest {
     private lateinit var application: Application
     private lateinit var notificationManager: NotificationManager
     private lateinit var tokenSyncScheduler: FakeFcmTokenSyncScheduler
-    private lateinit var handler: AppFcmEventHandler
+    private lateinit var delegate: AppFcmDelegate
 
     @Before
     fun setUp() {
@@ -45,7 +45,7 @@ class AppFcmEventHandlerTest {
         shadowOf(notificationManager).setNotificationsEnabled(true)
 
         tokenSyncScheduler = FakeFcmTokenSyncScheduler()
-        handler = AppFcmEventHandler(
+        delegate = AppFcmDelegate(
             notificationHelper = NotificationHelper(
                 context = application,
                 channelManager = NotificationChannelManager(application),
@@ -60,14 +60,14 @@ class AppFcmEventHandlerTest {
 
     @Test
     fun onNewToken_schedulesTokenSync() {
-        handler.onNewToken("new-fcm-token")
+        delegate.onNewToken("new-fcm-token")
 
         assertEquals(listOf<String?>("new-fcm-token"), tokenSyncScheduler.scheduledTokens)
     }
 
     @Test
     fun onNotificationReceived_postsNotificationWithDeepLinkIntent() {
-        handler.onNotificationReceived(
+        delegate.onNotificationReceived(
             FcmNotificationPayload(
                 title = "#general",
                 description = "Hello Shine",

@@ -2,7 +2,7 @@ package com.example.shine.core.di
 
 import com.example.shine.alarm.AlarmEventHandler
 import com.example.shine.alarm.AlarmIntentFactory
-import com.example.shine.core.alarm.AppAlarmEventHandler
+import com.example.shine.core.alarm.AppAlarmDelegate
 import com.example.shine.core.alarm.AppAlarmIntentFactory
 import dagger.Binds
 import dagger.Module
@@ -15,7 +15,7 @@ import dagger.hilt.components.SingletonComponent
 abstract class AppAlarmModule {
 
     @Binds
-    abstract fun bindAlarmEventHandler(impl: AppAlarmEventHandler): AlarmEventHandler
+    abstract fun bindAlarmEventHandler(impl: AppAlarmDelegate): AlarmEventHandler
 
     @Binds
     abstract fun bindAlarmIntentFactory(impl: AppAlarmIntentFactory): AlarmIntentFactory

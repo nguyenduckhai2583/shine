@@ -7,7 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AppFcmEventHandler @Inject constructor(
+class AppFcmDelegate @Inject constructor(
     private val notificationHelper: NotificationHelper,
     private val fcmTokenSyncScheduler: FcmTokenSyncScheduler,
     private val intentFactory: PushNotificationIntentFactory,

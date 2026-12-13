@@ -1,7 +1,7 @@
 package com.example.shine.core.di
 
 import com.example.shine.core.common.startup.AppStartupTask
-import com.example.shine.core.crash.CrashlyticsStartupTask
+import com.example.shine.core.crashlytics.CrashlyticsStartupTask
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

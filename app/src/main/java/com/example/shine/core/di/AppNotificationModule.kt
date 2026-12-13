@@ -1,7 +1,7 @@
 package com.example.shine.core.di
 
 import com.example.shine.core.fcm.FcmEventHandler
-import com.example.shine.core.notification.AppFcmEventHandler
+import com.example.shine.core.notification.AppFcmDelegate
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -13,5 +13,5 @@ import dagger.hilt.components.SingletonComponent
 abstract class AppNotificationModule {
 
     @Binds
-    abstract fun bindFcmEventHandler(impl: AppFcmEventHandler): FcmEventHandler
+    abstract fun bindFcmEventHandler(impl: AppFcmDelegate): FcmEventHandler
 }

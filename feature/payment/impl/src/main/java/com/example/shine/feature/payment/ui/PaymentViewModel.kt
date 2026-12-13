@@ -9,7 +9,6 @@ import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentProduct
 import com.example.shine.core.model.PaymentStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +33,6 @@ class PaymentViewModel @Inject constructor(
 
     private val isLoading = MutableStateFlow(false)
     private val loadError = MutableStateFlow<UiText?>(null)
-    private var loadJob: Job? = null
 
     val uiState: StateFlow<PaymentUiState> = combine(
         isLoading,
@@ -62,10 +60,9 @@ class PaymentViewModel @Inject constructor(
     }
 
     fun load() {
-        if (loadJob?.isActive == true) return
         isLoading.value = true
         loadError.value = null
-        loadJob = execute(
+        execute(
             task = { paymentRepository.loadCatalog() },
             onError = { loadError.value = it },
             onComplete = { isLoading.value = false },

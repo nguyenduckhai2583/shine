@@ -1,9 +1,8 @@
-package com.example.shine.core.crash
+package com.example.shine.core.crashlytics
 
 import com.example.shine.BuildConfig
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.startup.AppStartupTask
-import com.example.shine.core.crashlytics.CrashReporter
 import com.example.shine.core.session.SessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
