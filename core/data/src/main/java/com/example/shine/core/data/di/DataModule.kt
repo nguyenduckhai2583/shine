@@ -1,6 +1,7 @@
 package com.example.shine.core.data.di
 
 import com.example.shine.core.common.startup.AppStartupTask
+import com.example.shine.core.data.payment.PaymentEventHandler
 import com.example.shine.core.data.payment.PaymentLifecycleManager
 import com.example.shine.core.data.repository.AlarmRepository
 import com.example.shine.core.data.repository.AlarmRepositoryImpl
@@ -81,6 +82,9 @@ abstract class DataModule {
     abstract fun bindPaymentRepository(impl: PaymentRepositoryImpl): PaymentRepository
 
     @Binds
+    internal abstract fun bindPaymentEventHandler(impl: PaymentRepositoryImpl): PaymentEventHandler
+
+    @Binds
     abstract fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
 
     @Binds
@@ -108,5 +112,5 @@ abstract class DataModule {
 
     @Binds
     @IntoSet
-    abstract fun bindPaymentLifecycleStartupTask(impl: PaymentLifecycleManager): AppStartupTask
+    internal abstract fun bindPaymentLifecycleStartupTask(impl: PaymentLifecycleManager): AppStartupTask
 }

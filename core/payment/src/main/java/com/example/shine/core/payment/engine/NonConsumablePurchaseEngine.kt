@@ -1,7 +1,6 @@
 package com.example.shine.core.payment.engine
 
-import com.example.shine.core.model.PaymentType
-import com.example.shine.core.model.PlayPurchase
+import com.example.shine.core.payment.model.ProductPurchase
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -10,11 +9,9 @@ internal class NonConsumablePurchaseEngine @Inject constructor(
     client: PlayBillingClient,
 ) : OneTimePurchaseEngine(client) {
 
-    override val type: PaymentType = PaymentType.NON_CONSUMABLE
-
-    override fun needsFinalization(purchase: PlayPurchase): Boolean =
+    override fun needsFinalization(purchase: ProductPurchase): Boolean =
         !purchase.isPending && !purchase.isAcknowledged
 
-    override suspend fun finalizePurchase(purchase: PlayPurchase): Result<Unit> =
+    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> =
         if (purchase.isAcknowledged) Result.success(Unit) else client.acknowledge(purchase.token)
 }

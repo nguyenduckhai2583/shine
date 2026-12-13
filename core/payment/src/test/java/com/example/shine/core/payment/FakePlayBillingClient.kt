@@ -1,68 +1,65 @@
 package com.example.shine.core.payment
 
 import android.app.Activity
-import com.android.billingclient.api.BillingFlowParams
-import com.android.billingclient.api.ProductDetails
-import com.example.shine.core.model.BillingUpdate
-import com.example.shine.core.model.PlayPurchase
+import com.example.shine.core.payment.engine.BillingFlowRequest
+import com.example.shine.core.payment.engine.BillingProductType
 import com.example.shine.core.payment.engine.PlayBillingClient
+import com.example.shine.core.payment.model.PaymentEvent
+import com.example.shine.core.payment.model.ProductInfo
+import com.example.shine.core.payment.model.ProductPurchase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 internal class FakePlayBillingClient : PlayBillingClient {
 
-    private val _updates = MutableSharedFlow<BillingUpdate>(extraBufferCapacity = 16)
-    override val updates: Flow<BillingUpdate> = _updates
+    private val _events = MutableSharedFlow<PaymentEvent>(extraBufferCapacity = 16)
+    override val events: Flow<PaymentEvent> = _events
 
-    var productDetailsResult: Result<List<ProductDetails>> = Result.success(emptyList())
-    var purchasesResult: Result<List<PlayPurchase>> = Result.success(emptyList())
+    var oneTimeProductsResult: Result<List<ProductInfo.OneTime>> = Result.success(emptyList())
+    var subscriptionProductsResult: Result<List<ProductInfo.Subscription>> = Result.success(emptyList())
+    var purchasesResult: Result<List<ProductPurchase>> = Result.success(emptyList())
     var launchBillingFlowResult: Result<Unit> = Result.success(Unit)
     var acknowledgeResult: Result<Unit> = Result.success(Unit)
     var consumeResult: Result<Unit> = Result.success(Unit)
 
-    var lastLaunchedProductId: String? = null
+    var lastFlowRequest: BillingFlowRequest? = null
         private set
-    var lastObfuscatedUserId: String? = null
-        private set
-    var lastProductConfigBlock: (BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit)? = null
-        private set
-    var lastFlowConfigBlock: (BillingFlowParams.Builder.() -> Unit)? = null
-        private set
-
-    val queriedProductTypes = mutableListOf<String>()
+    val queriedProductTypes = mutableListOf<BillingProductType>()
     val acknowledgedTokens = mutableListOf<String>()
     val consumedTokens = mutableListOf<String>()
     var isDisconnected: Boolean = false
         private set
 
-    suspend fun emitUpdate(update: BillingUpdate) {
-        _updates.emit(update)
+    suspend fun emitEvent(event: PaymentEvent) {
+        _events.emit(event)
     }
 
-    override suspend fun queryProductDetails(
-        productType: String,
+    override suspend fun queryOneTimeProducts(
         productIds: List<String>,
-    ): Result<List<ProductDetails>> {
-        queriedProductTypes += productType
-        return productDetailsResult
+    ): Result<List<ProductInfo.OneTime>> {
+        queriedProductTypes += BillingProductType.INAPP
+        return oneTimeProductsResult
     }
 
-    override suspend fun queryPurchases(productType: String): Result<List<PlayPurchase>> {
+    override suspend fun querySubscriptionProducts(
+        productIds: List<String>,
+    ): Result<List<ProductInfo.Subscription>> {
+        queriedProductTypes += BillingProductType.SUBS
+        return subscriptionProductsResult
+    }
+
+    override suspend fun queryPurchases(
+        productType: BillingProductType,
+    ): Result<List<ProductPurchase>> {
         queriedProductTypes += productType
         return purchasesResult
     }
 
     override suspend fun launchBillingFlow(
         activity: Activity,
-        productId: String,
-        obfuscatedUserId: String,
-        configureProductParams: BillingFlowParams.ProductDetailsParams.Builder.(ProductDetails) -> Unit,
-        configureFlowParams: BillingFlowParams.Builder.() -> Unit,
+        request: BillingFlowRequest,
     ): Result<Unit> {
-        lastLaunchedProductId = productId
-        lastObfuscatedUserId = obfuscatedUserId
-        lastProductConfigBlock = configureProductParams
-        lastFlowConfigBlock = configureFlowParams
+        lastFlowRequest = request
         return launchBillingFlowResult
     }
 

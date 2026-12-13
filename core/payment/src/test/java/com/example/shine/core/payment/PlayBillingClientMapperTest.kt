@@ -4,11 +4,11 @@ import com.android.billingclient.api.AccountIdentifiers
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.Purchase
-import com.example.shine.core.model.PaymentError
-import com.example.shine.core.model.PaymentException
-import com.example.shine.core.payment.engine.toPaymentError
-import com.example.shine.core.payment.engine.toPaymentResult
-import com.example.shine.core.payment.engine.toPlayPurchaseOrNull
+import com.example.shine.core.payment.mapper.toError
+import com.example.shine.core.payment.mapper.toProductPurchaseOrNull
+import com.example.shine.core.payment.mapper.toResult
+import com.example.shine.core.payment.model.BillingError
+import com.example.shine.core.payment.model.BillingException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,56 +23,56 @@ class PlayBillingClientMapperTest {
     fun `BillingResult OK maps to Result success`() {
         val billingResult = mockBillingResult(BillingClient.BillingResponseCode.OK)
 
-        val result = billingResult.toPaymentResult()
+        val result = billingResult.toResult()
 
         assertTrue(result.isSuccess)
     }
 
     @Test
-    fun `BillingResult non-OK maps to Result failure with PaymentException`() {
+    fun `BillingResult non-OK maps to Result failure with BillingException`() {
         val billingResult = mockBillingResult(
             code = BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
             debugMessage = "Network down",
         )
 
-        val result = billingResult.toPaymentResult()
+        val result = billingResult.toResult()
 
         assertTrue(result.isFailure)
-        val exception = result.exceptionOrNull() as PaymentException
-        assertEquals(PaymentError.TransactionFailed, exception.error)
+        val exception = result.exceptionOrNull() as BillingException
+        assertEquals(BillingError.TransactionFailed, exception.error)
     }
 
     @Test
-    fun `BillingResult maps response codes and PBL 9 sub-response codes to streamlined PaymentError`() {
+    fun `BillingResult maps response codes and PBL 9 sub-response codes to streamlined BillingError`() {
         assertEquals(
-            PaymentError.BillingUnavailable,
-            mockBillingResult(BillingClient.BillingResponseCode.BILLING_UNAVAILABLE).toPaymentError(),
+            BillingError.BillingUnavailable,
+            mockBillingResult(BillingClient.BillingResponseCode.BILLING_UNAVAILABLE).toError(),
         )
         assertEquals(
-            PaymentError.BillingUnavailable,
-            mockBillingResult(BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED).toPaymentError(),
+            BillingError.BillingUnavailable,
+            mockBillingResult(BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED).toError(),
         )
         assertEquals(
-            PaymentError.ProductUnavailable,
-            mockBillingResult(BillingClient.BillingResponseCode.ITEM_UNAVAILABLE).toPaymentError(),
+            BillingError.ProductUnavailable,
+            mockBillingResult(BillingClient.BillingResponseCode.ITEM_UNAVAILABLE).toError(),
         )
         assertEquals(
-            PaymentError.ProductUnavailable,
+            BillingError.ProductUnavailable,
             mockBillingResult(
                 code = BillingClient.BillingResponseCode.ERROR,
                 subCode = BillingClient.OnPurchasesUpdatedSubResponseCode.USER_INELIGIBLE,
-            ).toPaymentError(),
+            ).toError(),
         )
         assertEquals(
-            PaymentError.TransactionFailed,
+            BillingError.TransactionFailed,
             mockBillingResult(
                 code = BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
                 subCode = BillingClient.OnPurchasesUpdatedSubResponseCode.PAYMENT_DECLINED_DUE_TO_INSUFFICIENT_FUNDS,
-            ).toPaymentError(),
+            ).toError(),
         )
         assertEquals(
-            PaymentError.TransactionFailed,
-            mockBillingResult(BillingClient.BillingResponseCode.NETWORK_ERROR).toPaymentError(),
+            BillingError.TransactionFailed,
+            mockBillingResult(BillingClient.BillingResponseCode.NETWORK_ERROR).toError(),
         )
     }
 
@@ -84,7 +84,7 @@ class PlayBillingClientMapperTest {
             acknowledged = true,
             state = Purchase.PurchaseState.PURCHASED,
             obfuscatedAccountId = "user_42",
-        ).toPlayPurchaseOrNull()!!
+        ).toProductPurchaseOrNull()!!
 
         assertEquals("tok_1", purchased.token)
         assertEquals(listOf("shine_pro"), purchased.productIds)
@@ -101,11 +101,11 @@ class PlayBillingClientMapperTest {
             acknowledged = false,
             state = Purchase.PurchaseState.PENDING,
             obfuscatedAccountId = null,
-        ).toPlayPurchaseOrNull()!!
+        ).toProductPurchaseOrNull()!!
 
         assertFalse(pending.isAcknowledged)
         assertTrue(pending.isPending)
-        assertTrue(pending.belongsToUser("any_user"))
+        assertFalse(pending.belongsToUser("any_user"))
 
         val unspecified = mockPurchase(
             token = "tok_3",
@@ -113,7 +113,7 @@ class PlayBillingClientMapperTest {
             acknowledged = false,
             state = Purchase.PurchaseState.UNSPECIFIED_STATE,
             obfuscatedAccountId = null,
-        ).toPlayPurchaseOrNull()
+        ).toProductPurchaseOrNull()
 
         assertNull(unspecified)
     }

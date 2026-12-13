@@ -3,20 +3,22 @@ package com.example.shine.core.data.repository
 import android.app.Activity
 import com.example.shine.core.data.testdoubles.FakePaymentApi
 import com.example.shine.core.data.testdoubles.FakePaymentEngine
-import com.example.shine.core.session.testSessionManager
-import com.example.shine.core.model.BillingUpdate
 import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentError
 import com.example.shine.core.model.PaymentProduct
-import com.example.shine.core.model.PaymentType
-import com.example.shine.core.model.PlayPurchase
-import com.example.shine.core.model.PurchaseStatus
+import com.example.shine.core.model.PaymentStatus
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
 import com.example.shine.core.network.dto.EntitlementResponseDto
 import com.example.shine.core.network.dto.ProductIdsResponseDto
 import com.example.shine.core.network.dto.VerifyPurchaseRequestDto
 import com.example.shine.core.network.dto.VerifyPurchaseResponseDto
+import com.example.shine.core.payment.model.BillingError
+import com.example.shine.core.payment.model.BillingException
+import com.example.shine.core.payment.model.PaymentEvent
+import com.example.shine.core.payment.model.ProductInfo
+import com.example.shine.core.payment.model.ProductPurchase
+import com.example.shine.core.session.testSessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -39,7 +41,7 @@ class PaymentRepositoryImplTest {
                 balance = 250,
             )
         }
-        val engine = FakePaymentEngine(PaymentType.SUBSCRIPTION)
+        val engine = FakePaymentEngine()
         val repo = createRepository(engine, api, backgroundScope)
 
         val result = repo.refreshEntitlementAndRecoverPurchases()
@@ -55,13 +57,13 @@ class PaymentRepositoryImplTest {
 
     @Test
     fun `recovery verifies unfinalized purchase for current user and ignores purchase from another user`() = runTest {
-        val foreignStuckPurchase = PlayPurchase(
+        val foreignStuckPurchase = ProductPurchase(
             token = "tok_foreign",
             productIds = listOf("pack_large"),
             isAcknowledged = false,
             obfuscatedAccountId = "user_other",
         )
-        val ownStuckPurchase = PlayPurchase(
+        val ownStuckPurchase = ProductPurchase(
             token = "tok_own_stuck",
             productIds = listOf("pack_small"),
             isAcknowledged = false,
@@ -71,7 +73,7 @@ class PaymentRepositoryImplTest {
             entitlementResponse = EntitlementResponseDto(ownedProductIds = emptyList(), balance = 0)
             verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = true, balance = 100)
         }
-        val engine = FakePaymentEngine(PaymentType.CONSUMABLE).apply {
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.CONSUMABLE).apply {
             activePurchasesResult = Result.success(listOf(foreignStuckPurchase, ownStuckPurchase))
         }
         val repo = createRepository(engine, api, backgroundScope)
@@ -82,20 +84,20 @@ class PaymentRepositoryImplTest {
         assertEquals("tok_own_stuck", api.verifyRequests.single().purchaseToken)
         assertEquals(listOf("tok_own_stuck"), engine.finalizedTokens)
         assertEquals(100, repo.entitlement.value.balance)
-        assertEquals(PurchaseStatus.Idle, repo.purchaseStatus.value)
+        assertEquals(PaymentStatus.Idle, repo.paymentStatus.value)
     }
 
     @Test
-    fun `onBillingUpdate Purchased verifies with Backend, finalizes on engine, and updates status`() = runTest {
+    fun `onPaymentEvent Purchased verifies with Backend, finalizes on engine, and updates status`() = runTest {
         val api = FakePaymentApi().apply {
             verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = true, balance = 100)
         }
-        val engine = FakePaymentEngine(PaymentType.CONSUMABLE)
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.CONSUMABLE)
         val repo = createRepository(engine, api, backgroundScope)
 
-        repo.onBillingUpdate(
-            BillingUpdate.Purchased(
-                PlayPurchase(
+        repo.onPaymentEvent(
+            PaymentEvent.Purchased(
+                ProductPurchase(
                     token = "tok_consumable_1",
                     productIds = listOf("pack_small"),
                     isAcknowledged = false,
@@ -109,34 +111,31 @@ class PaymentRepositoryImplTest {
                 VerifyPurchaseRequestDto(
                     purchaseToken = "tok_consumable_1",
                     productId = "pack_small",
-                    paymentType = "CONSUMABLE",
                 ),
             ),
             api.verifyRequests,
         )
         assertEquals(listOf("tok_consumable_1"), engine.finalizedTokens)
         assertEquals(100, repo.entitlement.value.balance)
-        assertEquals(PurchaseStatus.Succeeded("pack_small"), repo.purchaseStatus.value)
+        assertEquals(PaymentStatus.Succeeded("pack_small"), repo.paymentStatus.value)
 
-        repo.clearPurchaseStatus()
-        assertEquals(PurchaseStatus.Idle, repo.purchaseStatus.value)
+        repo.clearPaymentStatus()
+        assertEquals(PaymentStatus.Idle, repo.paymentStatus.value)
     }
 
     @Test
-    fun `subscription purchase selects exact basePlan id and passes authenticated userId automatically`() = runTest {
-        val monthly = PaymentProduct.Subscription(
+    fun `loadCatalog maps ProductInfo to domain PaymentProduct and purchase forwards productId and basePlanId`() = runTest {
+        val monthlyInfo = ProductInfo.Subscription(
             productId = "shine_pro",
             basePlanId = "monthly",
-            offerId = null,
+            offerId = "intro",
             offerToken = "offer_m",
             title = "Pro Monthly",
             description = "Monthly",
             formattedPrice = "99.000 ₫",
-            priceAmountMicros = 99_000_000_000L,
-            currencyCode = "VND",
             billingPeriod = "P1M",
         )
-        val yearly = PaymentProduct.Subscription(
+        val yearlyInfo = ProductInfo.Subscription(
             productId = "shine_pro",
             basePlanId = "yearly",
             offerId = null,
@@ -144,28 +143,44 @@ class PaymentRepositoryImplTest {
             title = "Pro Yearly",
             description = "Yearly",
             formattedPrice = "799.000 ₫",
-            priceAmountMicros = 799_000_000_000L,
-            currencyCode = "VND",
             billingPeriod = "P1Y",
         )
         val api = FakePaymentApi().apply {
             productIdsResponse = ProductIdsResponseDto(listOf("shine_pro"))
         }
-        val engine = FakePaymentEngine(PaymentType.SUBSCRIPTION).apply {
-            queryProductsResult = Result.success(listOf(monthly, yearly))
+        val engine = FakePaymentEngine().apply {
+            queryProductsResult = Result.success(listOf(monthlyInfo, yearlyInfo))
         }
         val repo = createRepository(engine, api, backgroundScope)
 
         repo.loadCatalog()
 
+        val expectedMonthlyDomain = PaymentProduct.Subscription(
+            productId = "shine_pro",
+            basePlanId = "monthly",
+            title = "Pro Monthly",
+            description = "Monthly",
+            formattedPrice = "99.000 ₫",
+            billingPeriod = "P1M",
+        )
+        val expectedYearlyDomain = PaymentProduct.Subscription(
+            productId = "shine_pro",
+            basePlanId = "yearly",
+            title = "Pro Yearly",
+            description = "Yearly",
+            formattedPrice = "799.000 ₫",
+            billingPeriod = "P1Y",
+        )
+        assertEquals(listOf(expectedMonthlyDomain, expectedYearlyDomain), repo.products.value)
+
         val activity = mock(Activity::class.java)
-        repo.purchase(activity, yearly)
+        repo.purchase(activity, expectedYearlyDomain)
 
         assertEquals(
             listOf(
                 FakePaymentEngine.LaunchRequest(
-                    id = "shine_pro:yearly",
                     productId = "shine_pro",
+                    basePlanId = "yearly",
                     obfuscatedUserId = "user_1",
                 ),
             ),
@@ -174,14 +189,73 @@ class PaymentRepositoryImplTest {
     }
 
     @Test
-    fun `UserCancelled resets purchaseStatus to Idle without emitting error`() = runTest {
+    fun `purchase forwards domain PaymentProduct directly without requiring cached catalog`() = runTest {
+        val engine = FakePaymentEngine()
+        val repo = createRepository(engine, FakePaymentApi(), backgroundScope)
+
+        val subscription = PaymentProduct.Subscription(
+            productId = "shine_pro",
+            basePlanId = "monthly",
+            title = "Pro Monthly",
+            description = "Monthly",
+            formattedPrice = "99.000 ₫",
+            billingPeriod = "P1M",
+        )
+        val oneTime = PaymentProduct.OneTime(
+            productId = "coins_100",
+            title = "Coins",
+            description = "Pack",
+            formattedPrice = "25.000 ₫",
+        )
+
+        val activity = mock(Activity::class.java)
+        repo.purchase(activity, subscription)
+        repo.purchase(activity, oneTime)
+
+        assertEquals(
+            listOf(
+                FakePaymentEngine.LaunchRequest(
+                    productId = "shine_pro",
+                    basePlanId = "monthly",
+                    obfuscatedUserId = "user_1",
+                ),
+                FakePaymentEngine.LaunchRequest(
+                    productId = "coins_100",
+                    basePlanId = null,
+                    obfuscatedUserId = "user_1",
+                ),
+            ),
+            engine.launchRequests,
+        )
+    }
+
+    @Test
+    fun `purchase when engine launch fails sets Failed paymentStatus`() = runTest {
+        val engine = FakePaymentEngine().apply {
+            launchResult = Result.failure(BillingException(BillingError.ProductUnavailable))
+        }
+        val repo = createRepository(engine, FakePaymentApi(), backgroundScope)
+
+        val oneTime = PaymentProduct.OneTime(
+            productId = "coins_100",
+            title = "Coins",
+            description = "Pack",
+            formattedPrice = "25.000 ₫",
+        )
+        repo.purchase(mock(Activity::class.java), oneTime)
+
+        assertEquals(PaymentStatus.Failed(PaymentError.ProductUnavailable), repo.paymentStatus.value)
+    }
+
+    @Test
+    fun `UserCancelled resets paymentStatus to Idle without emitting error`() = runTest {
         val repo = createRepository(FakePaymentEngine(), FakePaymentApi(), backgroundScope)
 
-        repo.onBillingUpdate(BillingUpdate.Pending("shine_pro"))
-        assertEquals(PurchaseStatus.Pending("shine_pro"), repo.purchaseStatus.value)
+        repo.onPaymentEvent(PaymentEvent.Pending("shine_pro"))
+        assertEquals(PaymentStatus.Pending("shine_pro"), repo.paymentStatus.value)
 
-        repo.onBillingUpdate(BillingUpdate.UserCancelled)
-        assertEquals(PurchaseStatus.Idle, repo.purchaseStatus.value)
+        repo.onPaymentEvent(PaymentEvent.UserCancelled)
+        assertEquals(PaymentStatus.Idle, repo.paymentStatus.value)
     }
 
     @Test
@@ -189,12 +263,12 @@ class PaymentRepositoryImplTest {
         val api = FakePaymentApi().apply {
             verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = false)
         }
-        val engine = FakePaymentEngine(PaymentType.NON_CONSUMABLE)
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.NON_CONSUMABLE)
         val repo = createRepository(engine, api, backgroundScope)
 
-        repo.onBillingUpdate(
-            BillingUpdate.Purchased(
-                PlayPurchase(
+        repo.onPaymentEvent(
+            PaymentEvent.Purchased(
+                ProductPurchase(
                     token = "tok_bad",
                     productIds = listOf("remove_ads"),
                     isAcknowledged = false,
@@ -203,8 +277,33 @@ class PaymentRepositoryImplTest {
             ),
         )
 
-        assertEquals(PurchaseStatus.Failed(PaymentError.TransactionFailed), repo.purchaseStatus.value)
+        assertEquals(PaymentStatus.Failed(PaymentError.TransactionFailed), repo.paymentStatus.value)
         assertTrue(engine.finalizedTokens.isEmpty())
+    }
+
+    @Test
+    fun `when engine finalizePurchase fails after backend verification, status becomes Failed`() = runTest {
+        val api = FakePaymentApi().apply {
+            verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = true, ownedProductIds = listOf("remove_ads"))
+        }
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.NON_CONSUMABLE).apply {
+            finalizeResult = Result.failure(BillingException(BillingError.BillingUnavailable))
+        }
+        val repo = createRepository(engine, api, backgroundScope)
+
+        repo.onPaymentEvent(
+            PaymentEvent.Purchased(
+                ProductPurchase(
+                    token = "tok_unack",
+                    productIds = listOf("remove_ads"),
+                    isAcknowledged = false,
+                    obfuscatedAccountId = "user_1",
+                ),
+            ),
+        )
+
+        assertEquals(PaymentStatus.Failed(PaymentError.BillingUnavailable), repo.paymentStatus.value)
+        assertEquals(setOf("remove_ads"), repo.entitlement.value.ownedProductIds)
     }
 
     @Test
@@ -212,7 +311,7 @@ class PaymentRepositoryImplTest {
         val api = FakePaymentApi().apply {
             entitlementResponse = EntitlementResponseDto(ownedProductIds = listOf("shine_pro"), balance = 10)
         }
-        val engine = FakePaymentEngine(PaymentType.SUBSCRIPTION)
+        val engine = FakePaymentEngine()
         val repo = createRepository(engine, api, backgroundScope)
 
         repo.refreshEntitlementAndRecoverPurchases()
@@ -222,7 +321,7 @@ class PaymentRepositoryImplTest {
 
         assertTrue(repo.products.value.isEmpty())
         assertEquals(PaymentEntitlement(), repo.entitlement.value)
-        assertEquals(PurchaseStatus.Idle, repo.purchaseStatus.value)
+        assertEquals(PaymentStatus.Idle, repo.paymentStatus.value)
         assertEquals(1, engine.disconnectCalls)
     }
 

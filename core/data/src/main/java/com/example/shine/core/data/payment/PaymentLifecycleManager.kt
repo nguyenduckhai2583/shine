@@ -18,11 +18,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PaymentLifecycleManager @Inject constructor(
+internal class PaymentLifecycleManager @Inject constructor(
     private val sessionLocalDataSource: SessionLocalDataSource,
     private val appLifecycleMonitor: AppLifecycleMonitor,
     private val paymentEngine: PaymentEngine,
     private val paymentRepository: PaymentRepository,
+    private val paymentEventHandler: PaymentEventHandler,
     @ApplicationScope private val scope: CoroutineScope,
 ) : AppStartupTask {
     private var lifecycleJob: Job? = null
@@ -33,7 +34,8 @@ class PaymentLifecycleManager @Inject constructor(
         lifecycleJob = scope.launch {
             sessionLocalDataSource.session
                 .map { session ->
-                    session?.takeIf { it.token.isNotBlank() }?.user?.id?.takeIf(String::isNotBlank)
+                    val token = session?.token?.takeIf(String::isNotBlank) ?: return@map null
+                    token.let { session.user?.id?.takeIf(String::isNotBlank) }
                 }
                 .distinctUntilChanged()
                 .collectLatest { userId ->
@@ -42,7 +44,7 @@ class PaymentLifecycleManager @Inject constructor(
                     try {
                         coroutineScope {
                             launch {
-                                paymentEngine.updates.collect(paymentRepository::onBillingUpdate)
+                                paymentEngine.events.collect(paymentEventHandler::onPaymentEvent)
                             }
                             appLifecycleMonitor.isInForeground
                                 .filter { it }

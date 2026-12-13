@@ -6,11 +6,8 @@ import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.data.repository.PaymentRepository
 import com.example.shine.core.model.PaymentEntitlement
-import com.example.shine.core.model.PaymentError
 import com.example.shine.core.model.PaymentProduct
-import com.example.shine.core.model.PaymentType
-import com.example.shine.core.model.PurchaseStatus
-import com.example.shine.feature.payment.R
+import com.example.shine.core.model.PaymentStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,12 +19,12 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class PaymentUiState(
-    val paymentType: PaymentType,
     val isLoading: Boolean = false,
     val isProcessingPurchase: Boolean = false,
     val products: List<PaymentProduct> = emptyList(),
     val entitlement: PaymentEntitlement = PaymentEntitlement(),
-    val userMessage: UiText? = null,
+    val paymentStatus: PaymentStatus = PaymentStatus.Idle,
+    val loadError: UiText? = null,
 )
 
 @HiltViewModel
@@ -44,23 +41,20 @@ class PaymentViewModel @Inject constructor(
         loadError,
         paymentRepository.products,
         paymentRepository.entitlement,
-        paymentRepository.purchaseStatus,
-    ) { loading, transientError, products, entitlement, purchaseStatus ->
+        paymentRepository.paymentStatus,
+    ) { loading, transientError, products, entitlement, paymentStatus ->
         PaymentUiState(
-            paymentType = paymentRepository.paymentType,
             isLoading = loading,
-            isProcessingPurchase = purchaseStatus is PurchaseStatus.Verifying,
+            isProcessingPurchase = paymentStatus is PaymentStatus.Verifying,
             products = products,
             entitlement = entitlement,
-            userMessage = purchaseStatus.toUiTextOrNull() ?: transientError,
+            paymentStatus = paymentStatus,
+            loadError = transientError,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = PaymentUiState(
-            paymentType = paymentRepository.paymentType,
-            isLoading = true,
-        ),
+        initialValue = PaymentUiState(isLoading = true),
     )
 
     init {
@@ -86,22 +80,6 @@ class PaymentViewModel @Inject constructor(
 
     fun onMessageShown() {
         loadError.value = null
-        paymentRepository.clearPurchaseStatus()
-    }
-
-    private fun PurchaseStatus.toUiTextOrNull(): UiText? = when (this) {
-        PurchaseStatus.Idle,
-        is PurchaseStatus.Verifying,
-        -> null
-
-        is PurchaseStatus.Pending -> UiText.Resource(R.string.payment_purchase_pending, productId)
-        is PurchaseStatus.Succeeded -> UiText.Resource(R.string.payment_purchase_success, productId)
-        is PurchaseStatus.Failed -> error.toUiText()
-    }
-
-    private fun PaymentError.toUiText(): UiText = when (this) {
-        PaymentError.BillingUnavailable -> UiText.Resource(R.string.payment_error_billing_unavailable)
-        PaymentError.ProductUnavailable -> UiText.Resource(R.string.payment_error_product_unavailable)
-        PaymentError.TransactionFailed -> UiText.Resource(R.string.payment_error_transaction_failed)
+        paymentRepository.clearPaymentStatus()
     }
 }

@@ -3,18 +3,22 @@ package com.example.shine.core.data.repository
 import android.app.Activity
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
-import com.example.shine.core.session.SessionManager
-import com.example.shine.core.model.BillingUpdate
+import com.example.shine.core.data.payment.PaymentEventHandler
+import com.example.shine.core.data.payment.toDomain
+import com.example.shine.core.data.payment.toPaymentError
 import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.model.PaymentError
-import com.example.shine.core.model.PaymentException
 import com.example.shine.core.model.PaymentProduct
-import com.example.shine.core.model.PaymentType
-import com.example.shine.core.model.PlayPurchase
-import com.example.shine.core.model.PurchaseStatus
+import com.example.shine.core.model.PaymentStatus
 import com.example.shine.core.network.PaymentApi
 import com.example.shine.core.network.dto.VerifyPurchaseRequestDto
+import com.example.shine.core.network.dto.toDomain
 import com.example.shine.core.payment.engine.PaymentEngine
+import com.example.shine.core.payment.model.BillingError
+import com.example.shine.core.payment.model.BillingException
+import com.example.shine.core.payment.model.PaymentEvent
+import com.example.shine.core.payment.model.ProductPurchase
+import com.example.shine.core.session.SessionManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,10 +34,7 @@ class PaymentRepositoryImpl @Inject constructor(
     private val paymentApi: PaymentApi,
     private val sessionManager: SessionManager,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) : PaymentRepository {
-
-    override val paymentType: PaymentType
-        get() = paymentEngine.type
+) : PaymentRepository, PaymentEventHandler {
 
     private val _products = MutableStateFlow<List<PaymentProduct>>(emptyList())
     override val products: StateFlow<List<PaymentProduct>> = _products.asStateFlow()
@@ -41,8 +42,8 @@ class PaymentRepositoryImpl @Inject constructor(
     private val _entitlement = MutableStateFlow(PaymentEntitlement())
     override val entitlement: StateFlow<PaymentEntitlement> = _entitlement.asStateFlow()
 
-    private val _purchaseStatus = MutableStateFlow<PurchaseStatus>(PurchaseStatus.Idle)
-    override val purchaseStatus: StateFlow<PurchaseStatus> = _purchaseStatus.asStateFlow()
+    private val _paymentStatus = MutableStateFlow<PaymentStatus>(PaymentStatus.Idle)
+    override val paymentStatus: StateFlow<PaymentStatus> = _paymentStatus.asStateFlow()
 
     override suspend fun loadCatalog(): Result<Unit> = withContext(ioDispatcher) {
         val productIds = suspendRunCatching { paymentApi.getProductIds().productIds }
@@ -50,9 +51,9 @@ class PaymentRepositoryImpl @Inject constructor(
 
         paymentEngine.queryProducts(productIds)
             .onSuccess { loadedProducts ->
-                _products.value = loadedProducts
+                _products.value = loadedProducts.map { it.toDomain() }
             }
-            .map {}
+            .map { }
     }
 
     override suspend fun purchase(
@@ -60,28 +61,31 @@ class PaymentRepositoryImpl @Inject constructor(
         product: PaymentProduct,
     ) {
         val userId = sessionManager.currentUserId() ?: return
+        val basePlanId = (product as? PaymentProduct.Subscription)?.basePlanId
+
         paymentEngine.launchPurchase(
             activity = activity,
-            product = product,
+            productId = product.productId,
             obfuscatedUserId = userId,
+            basePlanId = basePlanId,
         ).onFailure { throwable ->
-            _purchaseStatus.value = PurchaseStatus.Failed(throwable.toPaymentError())
+            _paymentStatus.value = PaymentStatus.Failed(throwable.toPaymentError())
         }
     }
 
-    override fun clearPurchaseStatus() {
-        _purchaseStatus.update { current ->
-            current as? PurchaseStatus.Verifying ?: PurchaseStatus.Idle
+    override fun clearPaymentStatus() {
+        _paymentStatus.update { current ->
+            (current as? PaymentStatus.Verifying) ?: PaymentStatus.Idle
         }
     }
 
-    override suspend fun onBillingUpdate(update: BillingUpdate) {
-        when (update) {
-            is BillingUpdate.Purchased -> handlePurchased(update.purchase)
-            BillingUpdate.AlreadyOwned -> refreshEntitlementAndRecoverPurchases()
-            is BillingUpdate.Pending -> _purchaseStatus.value = PurchaseStatus.Pending(update.productId)
-            BillingUpdate.UserCancelled -> _purchaseStatus.value = PurchaseStatus.Idle
-            is BillingUpdate.Failed -> _purchaseStatus.value = PurchaseStatus.Failed(update.error)
+    override suspend fun onPaymentEvent(event: PaymentEvent) {
+        when (event) {
+            is PaymentEvent.Purchased -> handlePurchased(event.purchase)
+            PaymentEvent.AlreadyOwned -> refreshEntitlementAndRecoverPurchases()
+            is PaymentEvent.Pending -> _paymentStatus.value = PaymentStatus.Pending(event.productId)
+            PaymentEvent.UserCancelled -> _paymentStatus.value = PaymentStatus.Idle
+            is PaymentEvent.Failed -> _paymentStatus.value = PaymentStatus.Failed(event.error.toDomain())
         }
     }
 
@@ -89,25 +93,17 @@ class PaymentRepositoryImpl @Inject constructor(
         withContext(ioDispatcher) {
             val userId = sessionManager.currentUserId() ?: return@withContext Result.success(Unit)
 
-            // 1. Trust Backend ONLY as the Single Source of Truth for Entitlement
-            val entitlementResult = suspendRunCatching { paymentApi.getEntitlement() }
-                .onSuccess { response ->
-                    _entitlement.value = PaymentEntitlement(
-                        ownedProductIds = response.ownedProductIds.toSet(),
-                        balance = response.balance,
-                    )
-                }
-                .map {}
+            val entitlementResult = suspendRunCatching {
+                _entitlement.value = paymentApi.getEntitlement().toDomain()
+            }
 
-            // 2. Crash / Pending Recovery: check Play Store only for unfinalized purchases
-            // belonging to this user and forward them to Backend for verification.
             paymentEngine.queryActivePurchases()
                 .onSuccess { activePurchases ->
                     for (purchase in activePurchases) {
                         val productId = purchase.primaryProductId
                         if (
                             !purchase.isPending &&
-                            productId != null &&
+                            (productId != null) &&
                             paymentEngine.needsFinalization(purchase) &&
                             purchase.belongsToUser(userId)
                         ) {
@@ -122,28 +118,28 @@ class PaymentRepositoryImpl @Inject constructor(
     override fun clearSession() {
         _products.value = emptyList()
         _entitlement.value = PaymentEntitlement()
-        _purchaseStatus.value = PurchaseStatus.Idle
+        _paymentStatus.value = PaymentStatus.Idle
         paymentEngine.disconnect()
     }
 
-    private suspend fun handlePurchased(purchase: PlayPurchase) {
+    private suspend fun handlePurchased(purchase: ProductPurchase) {
         val userId = sessionManager.currentUserId() ?: return
         if (!purchase.belongsToUser(userId)) return
 
         val productId = purchase.primaryProductId
         if (productId == null) {
-            _purchaseStatus.value = PurchaseStatus.Failed(PaymentError.ProductUnavailable)
+            _paymentStatus.value = PaymentStatus.Failed(PaymentError.ProductUnavailable)
             return
         }
 
-        _purchaseStatus.value = PurchaseStatus.Verifying(productId)
+        _paymentStatus.value = PaymentStatus.Verifying(productId)
         verifyAndFinalize(purchase, productId)
-            .onSuccess { _purchaseStatus.value = PurchaseStatus.Succeeded(productId) }
-            .onFailure { error -> _purchaseStatus.value = PurchaseStatus.Failed(error.toPaymentError()) }
+            .onSuccess { _paymentStatus.value = PaymentStatus.Succeeded(productId) }
+            .onFailure { error -> _paymentStatus.value = PaymentStatus.Failed(error.toPaymentError()) }
     }
 
     private suspend fun verifyAndFinalize(
-        purchase: PlayPurchase,
+        purchase: ProductPurchase,
         productId: String,
     ): Result<Unit> = withContext(ioDispatcher) {
         suspendRunCatching {
@@ -151,26 +147,16 @@ class PaymentRepositoryImpl @Inject constructor(
                 VerifyPurchaseRequestDto(
                     purchaseToken = purchase.token,
                     productId = productId,
-                    paymentType = paymentEngine.type.name,
                 ),
             )
 
             if (!verification.verified) {
-                throw PaymentException(PaymentError.TransactionFailed)
+                throw BillingException(BillingError.TransactionFailed)
             }
 
-            _entitlement.value = PaymentEntitlement(
-                ownedProductIds = verification.ownedProductIds.toSet(),
-                balance = verification.balance,
-            )
+            _entitlement.value = verification.toDomain()
 
-            paymentEngine.finalizePurchase(purchase)
-            Unit
+            paymentEngine.finalizePurchase(purchase).getOrThrow()
         }
-    }
-
-    private fun Throwable.toPaymentError(): PaymentError = when (this) {
-        is PaymentException -> error
-        else -> PaymentError.TransactionFailed
     }
 }

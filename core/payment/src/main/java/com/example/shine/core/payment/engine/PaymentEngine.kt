@@ -1,29 +1,28 @@
 package com.example.shine.core.payment.engine
 
 import android.app.Activity
-import com.example.shine.core.model.BillingUpdate
-import com.example.shine.core.model.PaymentProduct
-import com.example.shine.core.model.PaymentType
-import com.example.shine.core.model.PlayPurchase
+import com.example.shine.core.payment.model.PaymentEvent
+import com.example.shine.core.payment.model.ProductInfo
+import com.example.shine.core.payment.model.ProductPurchase
 import kotlinx.coroutines.flow.Flow
 
 interface PaymentEngine {
-    val type: PaymentType
-    val updates: Flow<BillingUpdate>
+    val events: Flow<PaymentEvent>
 
-    suspend fun queryProducts(productIds: List<String>): Result<List<PaymentProduct>>
+    suspend fun queryProducts(productIds: List<String>): Result<List<ProductInfo>>
 
-    suspend fun queryActivePurchases(): Result<List<PlayPurchase>>
+    suspend fun queryActivePurchases(): Result<List<ProductPurchase>>
 
     suspend fun launchPurchase(
         activity: Activity,
-        product: PaymentProduct,
+        productId: String,
         obfuscatedUserId: String,
+        basePlanId: String? = null,
     ): Result<Unit>
 
-    fun needsFinalization(purchase: PlayPurchase): Boolean
+    fun needsFinalization(purchase: ProductPurchase): Boolean
 
-    suspend fun finalizePurchase(purchase: PlayPurchase): Result<Unit>
+    suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit>
 
     fun disconnect()
 }

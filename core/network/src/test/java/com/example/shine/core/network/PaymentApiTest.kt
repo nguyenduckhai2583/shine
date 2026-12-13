@@ -1,6 +1,8 @@
 package com.example.shine.core.network
 
+import com.example.shine.core.model.PaymentEntitlement
 import com.example.shine.core.network.dto.VerifyPurchaseRequestDto
+import com.example.shine.core.network.dto.toDomain
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mockwebserver3.MockResponse
@@ -44,19 +46,17 @@ class PaymentApiTest {
         server.enqueue(MockResponse(code = 200, body = """{"verified":true,"ownedProductIds":["shine_pro"],"balance":250}"""))
 
         val entitlement = api.getEntitlement()
-        assertEquals(listOf("shine_pro"), entitlement.ownedProductIds)
-        assertEquals(150, entitlement.balance)
+        assertEquals(PaymentEntitlement(ownedProductIds = setOf("shine_pro"), balance = 150), entitlement.toDomain())
         assertEquals("/billing/entitlement", server.takeRequest().url.encodedPath)
 
         val verify = api.verifyPurchase(
             VerifyPurchaseRequestDto(
                 purchaseToken = "tok_123",
                 productId = "pack_100",
-                paymentType = "CONSUMABLE",
             ),
         )
         assertTrue(verify.verified)
-        assertEquals(250, verify.balance)
+        assertEquals(PaymentEntitlement(ownedProductIds = setOf("shine_pro"), balance = 250), verify.toDomain())
 
         val verifyReq = server.takeRequest()
         assertEquals("/billing/purchases/verify", verifyReq.url.encodedPath)
