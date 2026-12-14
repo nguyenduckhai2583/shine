@@ -1,4 +1,4 @@
-package com.example.shine.feature.home.components
+package com.example.shine.feature.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,17 +40,39 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.component.PermissionSettingsDialog
-import com.example.shine.feature.home.HomeUiState
-import com.example.shine.feature.home.R
+
+@Composable
+fun SettingsRoute(
+    onPlanixClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    onAlarmClick: () -> Unit,
+    onMapClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    SettingsContent(
+        uiState = uiState,
+        onPlanixClick = onPlanixClick,
+        onSignOut = viewModel::signOut,
+        modifier = modifier,
+        onProfileClick = onProfileClick,
+        onAlarmClick = onAlarmClick,
+        onMapClick = onMapClick,
+    )
+}
 
 @Composable
 fun SettingsContent(
-    uiState: HomeUiState,
+    uiState: SettingsUiState,
     onPlanixClick: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,

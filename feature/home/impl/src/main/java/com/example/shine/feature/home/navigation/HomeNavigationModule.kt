@@ -5,16 +5,12 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.entryProviderInstaller
-import com.example.shine.feature.alarm.api.AlarmListNavKey
 import com.example.shine.feature.home.HomeRoute
 import com.example.shine.feature.home.HomeTab
 import com.example.shine.feature.home.HomeViewModel
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.home.api.HomeTabContentProvider
 import com.example.shine.feature.home.components.HomeDetailPlaceholder
-import com.example.shine.feature.map.api.MapNavKey
-import com.example.shine.feature.planix.api.PlanixListNavKey
-import com.example.shine.feature.profile.api.ProfileNavKey
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -50,21 +46,8 @@ abstract class HomeNavigationModule {
                     dmsContent = {
                         tabProviders[HomeTab.Dms]?.Content(navigator)
                     },
-                    onPlanixClick = {
-                        navigator.popUntil(HomeNavKey)
-                        navigator.navigate(PlanixListNavKey)
-                    },
-                    onProfileClick = {
-                        navigator.popUntil(HomeNavKey)
-                        navigator.navigate(ProfileNavKey)
-                    },
-                    onAlarmClick = {
-                        navigator.popUntil(HomeNavKey)
-                        navigator.navigate(AlarmListNavKey)
-                    },
-                    onMapClick = {
-                        navigator.popUntil(HomeNavKey)
-                        navigator.navigate(MapNavKey)
+                    settingsContent = {
+                        tabProviders[HomeTab.Settings]?.Content(navigator)
                     },
                     onTabSelected = {
                         navigator.popUntil(HomeNavKey)

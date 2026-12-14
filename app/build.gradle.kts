@@ -137,6 +137,7 @@ dependencies {
     implementation(projects.feature.camera.impl)
     implementation(projects.feature.home.api)
     implementation(projects.feature.home.impl)
+    implementation(projects.feature.settings.impl)
     implementation(projects.feature.dm.api)
     implementation(projects.feature.dm.impl)
     implementation(projects.feature.conversationSettings.api)

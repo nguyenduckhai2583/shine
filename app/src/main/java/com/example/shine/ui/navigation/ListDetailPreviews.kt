@@ -138,11 +138,6 @@ fun MockListDetailNavDisplay(
                             navigator.popUntil(HomeNavKey)
                         }
                     },
-                    onPlanixClick = {},
-                    onProfileClick = {
-                        navigator.popUntil(HomeNavKey)
-                        navigator.navigate(ProfileNavKey)
-                    },
                     onSignOut = {},
                     onSelectWorkspace = {},
                     channelsContent = {
@@ -167,6 +162,7 @@ fun MockListDetailNavDisplay(
                             onRefresh = {},
                         )
                     },
+                    settingsContent = {},
                 )
             }
             entry<ChannelDetailNavKey>(

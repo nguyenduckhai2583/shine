@@ -41,7 +41,6 @@ import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Workspace
 import com.example.shine.feature.home.components.HomeDrawerContent
-import com.example.shine.feature.home.components.SettingsContent
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,10 +48,7 @@ fun HomeRoute(
     viewModel: HomeViewModel,
     channelsContent: @Composable () -> Unit,
     dmsContent: @Composable () -> Unit,
-    onPlanixClick: () -> Unit,
-    onProfileClick: () -> Unit = {},
-    onAlarmClick: () -> Unit = {},
-    onMapClick: () -> Unit = {},
+    settingsContent: @Composable () -> Unit,
     onTabSelected: (HomeTab) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,14 +70,11 @@ fun HomeRoute(
                 onTabSelected(tab)
             }
         },
-        onPlanixClick = onPlanixClick,
-        onProfileClick = onProfileClick,
-        onAlarmClick = onAlarmClick,
-        onMapClick = onMapClick,
         onSignOut = viewModel::signOut,
         onSelectWorkspace = viewModel::selectWorkspace,
         channelsContent = channelsContent,
         dmsContent = dmsContent,
+        settingsContent = settingsContent,
     )
 }
 
@@ -90,15 +83,12 @@ fun HomeScreen(
     uiState: HomeUiState,
     selectedTab: HomeTab,
     onSelectTab: (HomeTab) -> Unit,
-    onPlanixClick: () -> Unit,
     onSignOut: () -> Unit,
     onSelectWorkspace: (String) -> Unit,
     channelsContent: @Composable () -> Unit,
     dmsContent: @Composable () -> Unit,
+    settingsContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    onProfileClick: () -> Unit = {},
-    onAlarmClick: () -> Unit = {},
-    onMapClick: () -> Unit = {},
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -173,14 +163,7 @@ fun HomeScreen(
                             when (selectedTab) {
                                 HomeTab.Channels -> channelsContent()
                                 HomeTab.Dms -> dmsContent()
-                                HomeTab.Settings -> SettingsContent(
-                                    uiState = uiState,
-                                    onPlanixClick = onPlanixClick,
-                                    onSignOut = onSignOut,
-                                    onProfileClick = onProfileClick,
-                                    onAlarmClick = onAlarmClick,
-                                    onMapClick = onMapClick,
-                                )
+                                HomeTab.Settings -> settingsContent()
                             }
                         }
                     }
@@ -240,7 +223,6 @@ private fun HomeScreenPreview() {
             ),
             selectedTab = HomeTab.Channels,
             onSelectTab = {},
-            onPlanixClick = {},
             onSignOut = {},
             onSelectWorkspace = {},
             channelsContent = {
@@ -257,6 +239,14 @@ private fun HomeScreenPreview() {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("DMs Content")
+                }
+            },
+            settingsContent = {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("Settings Content")
                 }
             },
         )

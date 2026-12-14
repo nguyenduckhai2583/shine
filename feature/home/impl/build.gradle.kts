@@ -16,10 +16,6 @@ dependencies {
     implementation(projects.feature.shortcut.api)
 
     implementation(projects.feature.home.api)
-    implementation(projects.feature.planix.api)
-    implementation(projects.feature.profile.api)
-    implementation(projects.feature.alarm.api)
-    implementation(projects.feature.map.api)
 
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.coil.compose)
