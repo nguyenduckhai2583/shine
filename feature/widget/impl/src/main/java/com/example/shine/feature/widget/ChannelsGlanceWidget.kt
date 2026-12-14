@@ -33,6 +33,7 @@ import com.example.shine.core.model.Channel
 import com.example.shine.core.model.isSignedIn
 import com.example.shine.feature.channel.api.ChannelIntent
 import com.example.shine.feature.home.api.HomeIntent
+import com.example.shine.feature.widget.utils.WidgetConstants
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,7 +58,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
             val session = sessionManager.getSession()
             val workspaceId = session?.workspaceId
             val channels = if ((session.isSignedIn) && (workspaceId != null)) {
-                channelRepository.getRecentChannels(workspaceId = workspaceId, limit = MAX_WIDGET_CHANNELS)
+                channelRepository.getRecentChannels(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)
             } else {
                 emptyList()
             }
@@ -67,7 +68,7 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
         val channelsFlow = sessionManager.workspaceId
             .flatMapLatest { workspaceId ->
                 if (workspaceId != null) {
-                    channelRepository.getChannelsFlow(workspaceId = workspaceId, limit = MAX_WIDGET_CHANNELS)
+                    channelRepository.getChannelsFlow(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)
                 } else {
                     flowOf(emptyList())
                 }
@@ -260,7 +261,4 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
         }
     }
 
-    private companion object {
-        const val MAX_WIDGET_CHANNELS = 3
-    }
 }

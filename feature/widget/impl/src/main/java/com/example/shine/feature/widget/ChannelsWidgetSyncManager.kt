@@ -7,6 +7,7 @@ import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.isSignedIn
 import com.example.shine.core.session.SessionManager
+import com.example.shine.feature.widget.utils.WidgetConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,7 +42,7 @@ class ChannelsWidgetSyncManager @Inject constructor(
             sessionManager.workspaceId
                 .flatMapLatest { workspaceId ->
                     if (workspaceId != null) {
-                        channelRepository.getChannelsFlow(workspaceId, limit = MAX_WIDGET_CHANNELS)
+                        channelRepository.getChannelsFlow(workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)
                     } else {
                         flowOf(emptyList())
                     }
@@ -54,9 +55,6 @@ class ChannelsWidgetSyncManager @Inject constructor(
         }
     }
 
-    private companion object {
-        const val MAX_WIDGET_CHANNELS = 3
-    }
 }
 
 private fun Channel.widgetSignature(): String = "${id}_${name}_$lastActivityAt"

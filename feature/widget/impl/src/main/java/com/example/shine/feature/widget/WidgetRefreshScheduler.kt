@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.example.shine.feature.widget.utils.WidgetConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -37,7 +38,7 @@ internal class DefaultWidgetRefreshScheduler @Inject constructor(
             .build()
 
         workManager.enqueueUniquePeriodicWork(
-            ChannelsWidgetRefreshWorker.PERIODIC_15_MIN_WORK_NAME,
+            WidgetConstants.PERIODIC_15_MIN_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             periodicRequest,
         )
@@ -64,14 +65,14 @@ internal class DefaultWidgetRefreshScheduler @Inject constructor(
             .build()
 
         workManager.enqueueUniqueWork(
-            ChannelsWidgetRefreshWorker.IMMEDIATE_REFRESH_WORK_NAME,
+            WidgetConstants.IMMEDIATE_REFRESH_WORK_NAME,
             ExistingWorkPolicy.KEEP,
             request,
         )
     }
 
     override fun cancel() {
-        workManager.cancelUniqueWork(ChannelsWidgetRefreshWorker.PERIODIC_15_MIN_WORK_NAME)
-        workManager.cancelUniqueWork(ChannelsWidgetRefreshWorker.IMMEDIATE_REFRESH_WORK_NAME)
+        workManager.cancelUniqueWork(WidgetConstants.PERIODIC_15_MIN_WORK_NAME)
+        workManager.cancelUniqueWork(WidgetConstants.IMMEDIATE_REFRESH_WORK_NAME)
     }
 }

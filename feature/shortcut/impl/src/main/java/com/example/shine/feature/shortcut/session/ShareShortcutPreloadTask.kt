@@ -6,6 +6,7 @@ import com.example.shine.core.model.Conversation
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.shortcut.api.ShareShortcutTarget
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,9 +23,9 @@ class ShareShortcutPreloadTask @Inject constructor(
         val conversations: List<Conversation> =
             channelRepository.getRecentChannels(
                 workspaceId = workspaceId,
-                limit = AppShortcutManager.MAX_SHARE_SHORTCUTS,
+                limit = ShortcutConstants.MAX_SHARE_SHORTCUTS,
             ) + directMessageRepository.getRecentDirectMessages(
-                limit = AppShortcutManager.MAX_SHARE_SHORTCUTS,
+                limit = ShortcutConstants.MAX_SHARE_SHORTCUTS,
             )
 
         val topTargets = conversations
@@ -32,7 +33,7 @@ class ShareShortcutPreloadTask @Inject constructor(
                 compareByDescending<Conversation> { it.lastUpdatedAt }
                     .thenBy { it.name.lowercase() },
             )
-            .take(AppShortcutManager.MAX_SHARE_SHORTCUTS)
+            .take(ShortcutConstants.MAX_SHARE_SHORTCUTS)
             .map { conversation ->
                 ShareShortcutTarget(
                     id = conversation.id,

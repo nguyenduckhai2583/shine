@@ -16,8 +16,8 @@ import coil.request.SuccessResult
 import coil.size.Scale
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.model.ConversationType
-import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.shortcut.api.ShareShortcutTarget
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -33,7 +33,7 @@ class ShareShortcutIconLoader @Inject constructor(
 ) {
     suspend fun loadIcon(target: ShareShortcutTarget): IconCompat = withContext(ioDispatcher) {
         if (target.type == ConversationType.DIRECT || target.type == ConversationType.GROUP) {
-            val url = target.avatarUrl ?: AppShortcutManager.DEFAULT_DM_AVATAR_URL
+            val url = target.avatarUrl ?: ShortcutConstants.DEFAULT_DM_AVATAR_URL
             loadRemoteBitmapIcon(url)?.let { return@withContext it }
         }
         createMonogramIcon(target.name, target.type)

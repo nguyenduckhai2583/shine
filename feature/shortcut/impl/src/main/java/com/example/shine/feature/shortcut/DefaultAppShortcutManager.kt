@@ -12,6 +12,7 @@ import com.example.shine.feature.channel.api.ChannelIntent
 import com.example.shine.feature.dm.api.DmIntent
 import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.shortcut.api.ShareShortcutTarget
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
@@ -35,12 +36,12 @@ internal class DefaultAppShortcutManager @Inject constructor(
             host = deepLinkConfig.host,
             channelId = channelId,
         ).apply {
-            putExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION, AppShortcutManager.ACTION_OPEN_CHANNEL)
-            putExtra(AppShortcutManager.EXTRA_CHANNEL_ID, channelId)
+            putExtra(ShortcutConstants.EXTRA_SHORTCUT_ACTION, ShortcutConstants.ACTION_OPEN_CHANNEL)
+            putExtra(ShortcutConstants.EXTRA_CHANNEL_ID, channelId)
         }
 
         val formattedName = formatChannelName(channelName)
-        val shortcut = ShortcutInfoCompat.Builder(context, AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL)
+        val shortcut = ShortcutInfoCompat.Builder(context, ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL)
             .setShortLabel(formattedName.take(12))
             .setLongLabel(context.getString(R.string.shortcut_recent_channel_long, formattedName))
             .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_channel))
@@ -54,7 +55,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
     override fun removeRecentChannelShortcut() {
         ShortcutManagerCompat.removeDynamicShortcuts(
             context,
-            listOf(AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL),
+            listOf(ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL),
         )
     }
 
@@ -62,7 +63,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
         val limitedTargets = targets
             .asSequence()
             .filter { it.type != ConversationType.THREAD }
-            .take(AppShortcutManager.MAX_SHARE_SHORTCUTS)
+            .take(ShortcutConstants.MAX_SHARE_SHORTCUTS)
             .toList()
         val desiredIds = limitedTargets.map(::shareShortcutId).toSet()
 
@@ -114,7 +115,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
                 .setLongLabel(displayName)
                 .setIcon(icon)
                 .setIntent(intent)
-                .setCategories(setOf(AppShortcutManager.SHARE_TARGET_CATEGORY))
+                .setCategories(setOf(ShortcutConstants.SHARE_TARGET_CATEGORY))
                 .setLongLived(true)
                 .setPerson(person)
                 .setRank(index + 1)
@@ -151,17 +152,17 @@ internal class DefaultAppShortcutManager @Inject constructor(
         )
             .map { it.id }
             .filter {
-                it.startsWith(AppShortcutManager.SHARE_CHANNEL_ID_PREFIX) ||
-                    it.startsWith(AppShortcutManager.SHARE_DM_ID_PREFIX)
+                it.startsWith(ShortcutConstants.SHARE_CHANNEL_ID_PREFIX) ||
+                    it.startsWith(ShortcutConstants.SHARE_DM_ID_PREFIX)
             }
     }.getOrDefault(emptyList())
 
     private fun shareShortcutId(target: ShareShortcutTarget): String = when (target.type) {
-        ConversationType.CHANNEL -> "${AppShortcutManager.SHARE_CHANNEL_ID_PREFIX}${target.id}"
+        ConversationType.CHANNEL -> "${ShortcutConstants.SHARE_CHANNEL_ID_PREFIX}${target.id}"
         ConversationType.DIRECT,
         ConversationType.GROUP,
         ConversationType.THREAD,
-        -> "${AppShortcutManager.SHARE_DM_ID_PREFIX}${target.id}"
+        -> "${ShortcutConstants.SHARE_DM_ID_PREFIX}${target.id}"
     }
 
     private fun formatChannelName(name: String): String =

@@ -6,8 +6,8 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.shortcut.api.ShareShortcutTarget
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,15 +51,15 @@ class DefaultAppShortcutManagerTest {
         shortcutManager.updateRecentChannelShortcut(channelId = "chan-99", channelName = "general")
 
         val shortcuts = ShortcutManagerCompat.getDynamicShortcuts(context)
-        val recent = shortcuts.single { it.id == AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL }
+        val recent = shortcuts.single { it.id == ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL }
         assertEquals("#general", recent.shortLabel.toString())
         assertEquals(
-            AppShortcutManager.ACTION_OPEN_CHANNEL,
-            recent.intent.getStringExtra(AppShortcutManager.EXTRA_SHORTCUT_ACTION),
+            ShortcutConstants.ACTION_OPEN_CHANNEL,
+            recent.intent.getStringExtra(ShortcutConstants.EXTRA_SHORTCUT_ACTION),
         )
         assertEquals(
             "chan-99",
-            recent.intent.getStringExtra(AppShortcutManager.EXTRA_CHANNEL_ID),
+            recent.intent.getStringExtra(ShortcutConstants.EXTRA_CHANNEL_ID),
         )
         assertEquals("https://example.com/chat/channels/chan-99", recent.intent.data.toString())
     }
@@ -70,7 +70,7 @@ class DefaultAppShortcutManagerTest {
         shortcutManager.removeRecentChannelShortcut()
 
         val ids = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
-        assertFalse(AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL in ids)
+        assertFalse(ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL in ids)
     }
 
     @Test
@@ -91,7 +91,7 @@ class DefaultAppShortcutManagerTest {
             setOf("share_channel_ch-1", "share_dm_dm-1", "share_channel_ch-2", "share_dm_dm-2"),
             shortcuts.map { it.id }.toSet(),
         )
-        assertTrue(shortcuts.all { AppShortcutManager.SHARE_TARGET_CATEGORY in it.categories.orEmpty() })
+        assertTrue(shortcuts.all { ShortcutConstants.SHARE_TARGET_CATEGORY in it.categories.orEmpty() })
     }
 
     @Test
@@ -108,7 +108,7 @@ class DefaultAppShortcutManagerTest {
         shortcutManager.removeShareShortcuts()
 
         val ids = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
-        assertEquals(listOf(AppShortcutManager.SHORTCUT_ID_RECENT_CHANNEL), ids)
+        assertEquals(listOf(ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL), ids)
     }
 
     @Test

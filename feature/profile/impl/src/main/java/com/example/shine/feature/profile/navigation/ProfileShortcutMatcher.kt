@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.IntentExtrasKey
-import com.example.shine.feature.shortcut.api.AppShortcutManager
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import com.example.shine.feature.profile.api.ProfileNavKey
 
 internal class ProfileShortcutMatcher :
@@ -12,8 +12,8 @@ internal class ProfileShortcutMatcher :
 
     override fun matchRequest(request: DeepLinkRequest): MatchResult<ProfileNavKey>? {
         val bundle: Bundle = request.extras[DeepLinkRequest.IntentExtrasKey] ?: return null
-        val shortcutAction = bundle.getString(AppShortcutManager.EXTRA_SHORTCUT_ACTION)
-        if (shortcutAction != AppShortcutManager.ACTION_OPEN_PROFILE) return null
+        val shortcutAction = bundle.getString(ShortcutConstants.EXTRA_SHORTCUT_ACTION)
+        if (shortcutAction != ShortcutConstants.ACTION_OPEN_PROFILE) return null
         return MatchResult(ProfileNavKey)
     }
 }

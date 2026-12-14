@@ -34,9 +34,7 @@ class ChannelsWidgetRefreshWorker @AssistedInject constructor(
         }
     }
 
-    companion object {
-        const val PERIODIC_15_MIN_WORK_NAME = "PERIODIC_15_MIN_CHANNELS_WIDGET_REFRESH"
-        const val IMMEDIATE_REFRESH_WORK_NAME = "IMMEDIATE_CHANNELS_WIDGET_REFRESH"
-        private const val MAX_RETRY_ATTEMPTS = 3
+    private companion object {
+        const val MAX_RETRY_ATTEMPTS = 3
     }
 }
