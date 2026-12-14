@@ -38,33 +38,38 @@ Dự án đang áp dụng **Multi-module Architecture (theo chuẩn Google Now i
 ```
 Shine/
 ├── core/
-│   ├── model/                     # Pure data models (Channel, DirectMessage, User, Workspace, Project, Session, SyncStatus, SignInStatus)
+│   ├── model/                     # Pure data models (Channel, DirectMessage, User, Workspace, Project, LocationData, Session, SyncStatus, SignInStatus)
 │   ├── common/                    # Core utilities, Dispatchers, NetworkMonitor, AppLifecycleMonitor, AppException, UiText
+│   ├── crashlytics/               # Pure SDK wrapper for Firebase Crashlytics (CrashReporter)
 │   ├── database/                  # Room Database (ShineDatabase), Entities, DAOs, DatabaseModule
 │   ├── datastore/                 # DataStore Preferences (Session, Tokens, Workspace), DataStoreModule
+│   ├── session/                   # SessionManager, SessionCleaner, SessionPreloader
 │   ├── network/                   # Retrofit APIs, DTOs & Mappers, OkHttp Interceptors, Socket.IO engine, NetworkModule
 │   ├── data/                      # Repository (interfaces & impls), Paging (PlanixRemoteMediator), Sync (Worker & Scheduler), DataModule
 │   ├── domain/                    # Use Cases (SignOutUseCase), Domain Interactors & Coordinators, DomainModule
 │   ├── designsystem/              # Design system, Theme, Components, Icons
 │   ├── navigation/                # Navigation 3 core (NavKeyMarkers, AppNavigator, EntryProviderInstaller, DeepLinkConfig, AppDeepLinkMatcher, AppDeepLinkHandler)
-│   ├── shortcut/                  # Dynamic App Shortcuts (AppShortcutManager, ShortcutTrampolineActivity, ShortcutModule)
-│   ├── widget/                    # Glance AppWidget (ChannelsGlanceWidget, ChannelsWidgetSyncManager, ChannelsWidgetRefreshWorker)
-│   ├── alarm/                     # AlarmManager scheduler, notifications & ringing engine
-│   ├── location/                  # FusedLocation / GPS tracking
-│   ├── payment/                   # Google Play Billing wrapper
+│   ├── alarm/                     # Pure SDK wrapper for AlarmManager, audio & vibrator (AlarmScheduler, AlarmSchedule)
+│   ├── fcm/                       # Pure SDK wrapper for Firebase Messaging token (FcmClient)
+│   ├── location/                  # Pure SDK wrapper for FusedLocationProviderClient (LocationClient)
+│   ├── payment/                   # Pure SDK wrapper for Google Play Billing (PaymentEngine)
 │   └── testing/                   # Shared test fakes, rules (MainDispatcherRule) & fixtures
-├── feature/                       # Mỗi feature tách thành :api (NavKeys, DeepLink contracts) & :impl (UI, ViewModel, NavigationModule)
-│   ├── alarm/{api,impl}           # Alarm list & configuration
+├── feature/                       # Mỗi feature tách thành :api (NavKeys, DeepLink contracts) & :impl (UI, ViewModel, Service/Receiver, NavigationModule)
+│   ├── alarm/{api,impl}           # Alarm list, configuration, AlarmReceiver, BootAlarmReceiver, AlarmRingingService
 │   ├── auth/{api,impl}            # Authentication (SignIn)
 │   ├── camera/{api,impl}          # Camera capture & Media preview
 │   ├── channel/{api,impl}         # Channels list, creation & details
 │   ├── conversation-settings/{api,impl} # Channel & DM settings
 │   ├── dm/{api,impl}              # Direct messages list & details
 │   ├── home/{api,impl}            # Dashboard container, drawer, settings & HomeTabContentProvider map
-│   ├── map/{api,impl}             # Map & location view
+│   ├── map/{api,impl}             # Map, location view, LocationService & LocationServiceController
+│   ├── notification/impl          # Push notifications (AppFirebaseMessagingService, NotificationHelper, NotificationChannelManager)
 │   ├── payment/{api,impl}         # Subscription / payment flow
 │   ├── planix/{api,impl}          # Planix / Project management
 │   ├── profile/{api,impl}         # User profile & avatar update
+│   ├── share/{api,impl}           # Direct share flow
+│   ├── shortcut/{api,impl}        # Dynamic App Shortcuts (AppShortcutManager, ShortcutTrampolineActivity)
+│   ├── widget/impl                # Glance AppWidget (ChannelsGlanceWidget, ChannelsWidgetSyncManager, ChannelsWidgetRefreshWorker)
 │   └── workspace/{api,impl}       # Workspace selection & management
 └── app/
     ├── src/main/java/com/example/shine/

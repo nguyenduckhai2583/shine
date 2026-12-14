@@ -7,7 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FirebaseCrashReporter internal constructor(
+internal class DefaultCrashReporter internal constructor(
     private val crashlyticsProvider: () -> FirebaseCrashlytics,
 ) : CrashReporter {
 

@@ -6,15 +6,15 @@ import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 
-class FirebaseCrashReporterTest {
+class DefaultCrashReporterTest {
 
     private lateinit var firebaseCrashlytics: FirebaseCrashlytics
-    private lateinit var crashReporter: FirebaseCrashReporter
+    private lateinit var crashReporter: DefaultCrashReporter
 
     @Before
     fun setUp() {
         firebaseCrashlytics = mock(FirebaseCrashlytics::class.java)
-        crashReporter = FirebaseCrashReporter { firebaseCrashlytics }
+        crashReporter = DefaultCrashReporter { firebaseCrashlytics }
     }
 
     @Test
