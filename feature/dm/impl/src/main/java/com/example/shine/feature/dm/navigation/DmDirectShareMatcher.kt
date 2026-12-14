@@ -6,7 +6,7 @@ import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.IntentExtrasKey
 import com.example.shine.core.navigation.deeplink.ShareImageUriExtractor
-import com.example.shine.core.shortcut.AppShortcutManager
+import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
 
 internal class DmDirectShareMatcher :

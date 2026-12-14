@@ -6,7 +6,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
-import com.example.shine.core.shortcut.AppShortcutManager
+import com.example.shine.feature.shortcut.api.AppShortcutManager
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import org.junit.Assert.assertEquals

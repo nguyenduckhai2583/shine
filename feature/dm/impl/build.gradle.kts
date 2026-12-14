@@ -13,7 +13,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
-    implementation(projects.core.shortcut)
+    implementation(projects.feature.shortcut.api)
 
     implementation(projects.feature.dm.api)
     implementation(projects.feature.home.api)

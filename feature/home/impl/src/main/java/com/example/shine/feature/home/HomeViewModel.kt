@@ -7,13 +7,12 @@ import com.example.shine.core.data.repository.UserRepository
 import com.example.shine.core.data.repository.WorkspaceRepository
 import com.example.shine.core.domain.SignOutUseCase
 import com.example.shine.core.model.Workspace
-import com.example.shine.core.shortcut.AppShortcutManager
+import com.example.shine.feature.shortcut.api.AppShortcutManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch

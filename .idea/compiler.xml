@@ -3,6 +3,7 @@
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="17">
       <module name="Shine.core.notification" target="25" />
+      <module name="Shine.core.shortcut" target="25" />
       <module name="Shine.core.widget" target="25" />
     </bytecodeTargetLevel>
   </component>
