@@ -18,7 +18,6 @@ import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.consumePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
-import com.example.shine.core.common.di.MainDispatcher
 import com.example.shine.core.payment.mapper.findOneTimeOfferToken
 import com.example.shine.core.payment.mapper.findSubscriptionOfferToken
 import com.example.shine.core.payment.mapper.toError
@@ -28,11 +27,13 @@ import com.example.shine.core.payment.mapper.toResult
 import com.example.shine.core.payment.mapper.toSubscriptionProductInfos
 import com.example.shine.core.payment.model.BillingError
 import com.example.shine.core.payment.model.BillingException
+import com.example.shine.core.payment.model.BillingRequest
+import com.example.shine.core.payment.model.BillingProductType
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -41,41 +42,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.resume
-
-internal enum class BillingProductType {
-    INAPP,
-    SUBS,
-}
-
-internal data class BillingReplacement(
-    val oldProductId: String,
-    val oldPurchaseToken: String,
-)
-
-internal sealed interface BillingFlowRequest {
-    val productType: BillingProductType
-    val productId: String
-    val obfuscatedUserId: String
-
-    data class OneTime(
-        override val productId: String,
-        override val obfuscatedUserId: String,
-    ) : BillingFlowRequest {
-        override val productType: BillingProductType = BillingProductType.INAPP
-    }
-
-    data class Subscription(
-        override val productId: String,
-        override val obfuscatedUserId: String,
-        val basePlanId: String?,
-        val replacement: BillingReplacement? = null,
-    ) : BillingFlowRequest {
-        override val productType: BillingProductType = BillingProductType.SUBS
-    }
-}
 
 internal interface PlayBillingClient {
     val events: Flow<PaymentEvent>
@@ -88,7 +55,7 @@ internal interface PlayBillingClient {
 
     suspend fun launchBillingFlow(
         activity: Activity,
-        request: BillingFlowRequest,
+        request: BillingRequest,
     ): Result<Unit>
 
     suspend fun acknowledge(purchaseToken: String): Result<Unit>
@@ -98,10 +65,9 @@ internal interface PlayBillingClient {
     fun disconnect()
 }
 
-@Singleton
-internal class DefaultPlayBillingClient @Inject constructor(
-    @ApplicationContext context: Context,
-    @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+internal class DefaultPlayBillingClient(
+    context: Context,
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
 ) : PlayBillingClient {
     private val _events = MutableSharedFlow<PaymentEvent>(extraBufferCapacity = 16)
     override val events: SharedFlow<PaymentEvent> = _events.asSharedFlow()
@@ -153,7 +119,7 @@ internal class DefaultPlayBillingClient @Inject constructor(
 
     override suspend fun launchBillingFlow(
         activity: Activity,
-        request: BillingFlowRequest,
+        request: BillingRequest,
     ): Result<Unit> {
         val details = queryProductDetails(request.productType, listOf(request.productId))
             .getOrElse { error -> return Result.failure(error) }
@@ -162,12 +128,12 @@ internal class DefaultPlayBillingClient @Inject constructor(
             ?: return Result.failure(BillingException(BillingError.ProductUnavailable))
 
         val offerToken = when (request) {
-            is BillingFlowRequest.OneTime -> productDetails.findOneTimeOfferToken()
-            is BillingFlowRequest.Subscription -> productDetails.findSubscriptionOfferToken(request.basePlanId)
+            is BillingRequest.OneTime -> productDetails.findOneTimeOfferToken()
+            is BillingRequest.Subscription -> productDetails.findSubscriptionOfferToken(request.basePlanId)
                 ?: return Result.failure(BillingException(BillingError.ProductUnavailable))
         }
 
-        val replacement = (request as? BillingFlowRequest.Subscription)?.replacement
+        val replacement = (request as? BillingRequest.Subscription)?.replacement
 
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(productDetails)

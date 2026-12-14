@@ -1,6 +1,8 @@
 package com.example.shine.core.payment.engine
 
 import android.app.Activity
+import com.example.shine.core.payment.model.BillingRequest
+import com.example.shine.core.payment.model.BillingProductType
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -25,7 +27,7 @@ internal abstract class OneTimePurchaseEngine(
         basePlanId: String?,
     ): Result<Unit> = client.launchBillingFlow(
         activity = activity,
-        request = BillingFlowRequest.OneTime(
+        request = BillingRequest.OneTime(
             productId = productId,
             obfuscatedUserId = obfuscatedUserId,
         ),

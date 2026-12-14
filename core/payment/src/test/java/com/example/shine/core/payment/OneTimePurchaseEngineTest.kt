@@ -1,9 +1,9 @@
 package com.example.shine.core.payment
 
 import android.app.Activity
-import com.example.shine.core.payment.engine.BillingFlowRequest
 import com.example.shine.core.payment.engine.ConsumablePurchaseEngine
 import com.example.shine.core.payment.engine.NonConsumablePurchaseEngine
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductPurchase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,7 +47,7 @@ class OneTimePurchaseEngineTest {
 
         assertTrue(result.isSuccess)
         assertEquals(
-            BillingFlowRequest.OneTime(
+            BillingRequest.OneTime(
                 productId = "coins_100",
                 obfuscatedUserId = "user_1",
             ),

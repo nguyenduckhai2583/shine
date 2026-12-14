@@ -1,6 +1,9 @@
 package com.example.shine.core.payment.engine
 
 import android.app.Activity
+import com.example.shine.core.payment.model.BillingRequest
+import com.example.shine.core.payment.model.BillingProductType
+import com.example.shine.core.payment.model.BillingReplacement
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -34,7 +37,7 @@ internal class SubscriptionPurchaseEngine @Inject constructor(
 
         return client.launchBillingFlow(
             activity = activity,
-            request = BillingFlowRequest.Subscription(
+            request = BillingRequest.Subscription(
                 productId = productId,
                 obfuscatedUserId = obfuscatedUserId,
                 basePlanId = basePlanId,

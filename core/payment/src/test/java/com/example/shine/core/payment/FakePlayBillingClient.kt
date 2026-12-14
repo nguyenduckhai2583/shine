@@ -1,9 +1,9 @@
 package com.example.shine.core.payment
 
 import android.app.Activity
-import com.example.shine.core.payment.engine.BillingFlowRequest
-import com.example.shine.core.payment.engine.BillingProductType
 import com.example.shine.core.payment.engine.PlayBillingClient
+import com.example.shine.core.payment.model.BillingRequest
+import com.example.shine.core.payment.model.BillingProductType
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -22,7 +22,7 @@ internal class FakePlayBillingClient : PlayBillingClient {
     var acknowledgeResult: Result<Unit> = Result.success(Unit)
     var consumeResult: Result<Unit> = Result.success(Unit)
 
-    var lastFlowRequest: BillingFlowRequest? = null
+    var lastFlowRequest: BillingRequest? = null
         private set
     val queriedProductTypes = mutableListOf<BillingProductType>()
     val acknowledgedTokens = mutableListOf<String>()
@@ -57,7 +57,7 @@ internal class FakePlayBillingClient : PlayBillingClient {
 
     override suspend fun launchBillingFlow(
         activity: Activity,
-        request: BillingFlowRequest,
+        request: BillingRequest,
     ): Result<Unit> {
         lastFlowRequest = request
         return launchBillingFlowResult
