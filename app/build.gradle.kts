@@ -123,7 +123,6 @@ dependencies {
     implementation(projects.core.navigation)
     implementation(projects.core.fcm)
     implementation(projects.core.shortcut)
-    implementation(projects.core.widget)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.auth.impl)
     implementation(projects.feature.planix.api)
@@ -151,6 +150,7 @@ dependencies {
     implementation(projects.feature.share.api)
     implementation(projects.feature.share.impl)
     implementation(projects.feature.notification.impl)
+    implementation(projects.feature.widget.impl)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

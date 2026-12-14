@@ -43,7 +43,6 @@
             <option value="$PROJECT_DIR$/core/session" />
             <option value="$PROJECT_DIR$/core/shortcut" />
             <option value="$PROJECT_DIR$/core/testing" />
-            <option value="$PROJECT_DIR$/core/widget" />
             <option value="$PROJECT_DIR$/feature" />
             <option value="$PROJECT_DIR$/feature/alarm" />
             <option value="$PROJECT_DIR$/feature/alarm/api" />
@@ -83,6 +82,8 @@
             <option value="$PROJECT_DIR$/feature/share" />
             <option value="$PROJECT_DIR$/feature/share/api" />
             <option value="$PROJECT_DIR$/feature/share/impl" />
+            <option value="$PROJECT_DIR$/feature/widget" />
+            <option value="$PROJECT_DIR$/feature/widget/impl" />
             <option value="$PROJECT_DIR$/feature/workspace" />
             <option value="$PROJECT_DIR$/feature/workspace/api" />
             <option value="$PROJECT_DIR$/feature/workspace/impl" />
