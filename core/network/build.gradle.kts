@@ -7,14 +7,6 @@ plugins {
 
 android {
     namespace = "com.example.shine.core.network"
-
-    defaultConfig {
-        buildConfigField("String", "BASE_URL", "\"https://employer-api.dev.hodfords.uk/\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
-    }
 }
 
 dependencies {
@@ -28,10 +20,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp.logging.interceptor)
-
-    implementation(libs.socket.io.client) {
-        exclude(group = "org.json", module = "json")
-    }
 
     testImplementation(testFixtures(projects.core.datastore))
     testImplementation(libs.okhttp.mockwebserver)

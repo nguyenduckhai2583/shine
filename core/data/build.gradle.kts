@@ -26,6 +26,7 @@ dependencies {
     implementation(projects.core.crashlytics)
     implementation(projects.core.database)
     implementation(projects.core.network)
+    implementation(projects.core.socket)
     implementation(projects.core.payment)
     implementation(projects.core.location)
     implementation(projects.core.fcm)

@@ -114,6 +114,7 @@ dependencies {
     implementation(projects.core.datastore)
     implementation(projects.core.session)
     implementation(projects.core.network)
+    implementation(projects.core.socket)
     implementation(projects.core.data)
     implementation(projects.core.domain)
     implementation(projects.core.designsystem)

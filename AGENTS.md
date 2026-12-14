@@ -44,7 +44,8 @@ Shine/
 │   ├── database/                  # Room Database (ShineDatabase), Entities, DAOs, DatabaseModule
 │   ├── datastore/                 # DataStore Preferences (Session, Tokens, Workspace), DataStoreModule
 │   ├── session/                   # SessionManager, SessionCleaner, SessionPreloader
-│   ├── network/                   # Retrofit APIs, DTOs & Mappers, OkHttp Interceptors, Socket.IO engine, NetworkModule
+│   ├── network/                   # Retrofit APIs, DTOs & Mappers, OkHttp Interceptors, NetworkModule
+│   ├── socket/                    # Socket.IO engine, SocketService, SocketLifecycleManager, SocketMediator, SocketModule
 │   ├── data/                      # Repository (interfaces & impls), Paging (PlanixRemoteMediator), Sync (Worker & Scheduler), DataModule
 │   ├── domain/                    # Use Cases (SignOutUseCase), Domain Interactors & Coordinators, DomainModule
 │   ├── designsystem/              # Design system, Theme, Components, Icons
@@ -75,7 +76,7 @@ Shine/
     ├── src/main/java/com/example/shine/
     │   ├── ShineApplication.kt    # Application class, @HiltAndroidApp
     │   ├── MainActivity.kt        # Single Activity, Compose & Deep Links
-    │   ├── core/di/               # AppNavigationModule (provides DeepLinkConfig from BuildConfig)
+    │   ├── core/di/               # AppConfigModule (DeepLinkConfig, NetworkConfig, SocketConfig), AppCrashlyticsModule
     │   └── ui/navigation/         # Thin composition root (ShineApp, AppViewModel)
     ├── src/dev/res/xml/           # Flavor-specific shortcuts.xml (com.example.shine.dev)
     └── src/prod/res/xml/          # Flavor-specific shortcuts.xml (com.example.shine)
@@ -116,7 +117,7 @@ Shine/
     - (Nếu có tab trong Home) `@Provides @IntoMap @HomeTabKey(HomeTab.*) fun provide*TabContent(): HomeTabContentProvider` để `:feature:home:impl` render tab mà không phụ thuộc trực tiếp vào feature khác.
   - Các feature chỉ được phụ thuộc vào `:feature:<other>:api` của nhau, **tuyệt đối không** phụ thuộc chéo vào `:feature:<other>:impl`.
 - **Kiến trúc DeepLink (Phi tập trung theo từng Feature):**
-  - `:app` chỉ cung cấp `DeepLinkConfig(BuildConfig.DEEP_LINK_HOST)` trong `AppNavigationModule` và khai báo `<intent-filter>` trong `AndroidManifest.xml`.
+  - `:app` chỉ cung cấp `DeepLinkConfig(BuildConfig.DEEP_LINK_HOST)` trong `AppConfigModule` và khai báo `<intent-filter>` trong `AndroidManifest.xml`.
   - Mỗi feature `:impl` tự đăng ký `BackStackMatcher<*, NavKey>` của mình qua Hilt `@IntoSet` (dùng `AppDeepLinkMatcher` / `UriDeepLinkMatcher` / custom `DeepLinkMatcher` với `.withBackStack { listOf<NavKey>(HomeNavKey, it.key) }`).
   - `AppDeepLinkHandler` trong `:core:navigation` nhận `Set<@JvmSuppressWildcards BackStackMatcher<*, NavKey>>` qua Hilt và khớp cả Web URL, internal URI (`shine://alarms`, `shine://home`), lẫn App Shortcuts via Intent Extras.
   - `AppNavigator.setBackStack(...)` phối hợp với `AuthState.Authenticated` để đảm bảo Auth Guard trước khi hiển thị màn hình đích.

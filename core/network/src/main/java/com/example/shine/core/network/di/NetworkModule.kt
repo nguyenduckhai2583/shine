@@ -1,11 +1,11 @@
 package com.example.shine.core.network.di
 
 import android.util.Log
-import com.example.shine.core.network.BuildConfig
 import com.example.shine.core.network.AuthApi
 import com.example.shine.core.network.AuthInterceptor
 import com.example.shine.core.network.ChatApi
 import com.example.shine.core.network.ErrorMappingCallAdapterFactory
+import com.example.shine.core.network.NetworkConfig
 import com.example.shine.core.network.NotificationApi
 import com.example.shine.core.network.PaymentApi
 import com.example.shine.core.network.PlanixApi
@@ -38,24 +38,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        explicitNulls = false
-        encodeDefaults = true
-        coerceInputValues = true
-    }
-
-    @Provides
-    @Singleton
     @Unauthenticated
     fun provideUnauthenticatedOkHttpClient(
         retryInterceptor: RetryInterceptor,
+        config: NetworkConfig,
     ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .addInterceptor(retryInterceptor)
         .apply {
-            if (BuildConfig.DEBUG) {
+            if (config.isDebug) {
                 addInterceptor(
                     HttpLoggingInterceptor { message -> Log.d("HTTP", message) }
                         .apply { level = HttpLoggingInterceptor.Level.BODY },
@@ -75,7 +67,11 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(client: OkHttpClient, json: Json): Retrofit = buildRetrofit(client, json)
+    fun provideRetrofit(
+        client: OkHttpClient,
+        json: Json,
+        config: NetworkConfig,
+    ): Retrofit = buildRetrofit(client, json, config.baseUrl)
         .newBuilder()
         .addCallAdapterFactory(ErrorMappingCallAdapterFactory(json))
         .build()
@@ -86,7 +82,8 @@ object NetworkModule {
     fun provideUnauthenticatedRetrofit(
         @Unauthenticated client: OkHttpClient,
         json: Json,
-    ): Retrofit = buildRetrofit(client, json)
+        config: NetworkConfig,
+    ): Retrofit = buildRetrofit(client, json, config.baseUrl)
 
     @Provides
     @Singleton
@@ -125,8 +122,12 @@ object NetworkModule {
     fun provideTokenRefreshApi(@Unauthenticated retrofit: Retrofit): TokenRefreshApi =
         retrofit.create(TokenRefreshApi::class.java)
 
-    private fun buildRetrofit(client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
-        .baseUrl(BuildConfig.BASE_URL)
+    private fun buildRetrofit(
+        client: OkHttpClient,
+        json: Json,
+        baseUrl: String,
+    ): Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()

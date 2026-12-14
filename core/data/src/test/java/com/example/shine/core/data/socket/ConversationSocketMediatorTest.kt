@@ -5,7 +5,7 @@ import com.example.shine.core.data.testdoubles.FakeUserDao
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.Session
-import com.example.shine.core.network.socket.model.ConvSocketMessage
+import com.example.shine.core.socket.model.ConvSocketMessage
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository

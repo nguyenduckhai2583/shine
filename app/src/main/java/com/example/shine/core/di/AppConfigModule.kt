@@ -1,0 +1,35 @@
+package com.example.shine.core.di
+
+import com.example.shine.BuildConfig
+import com.example.shine.core.navigation.deeplink.DeepLinkConfig
+import com.example.shine.core.network.NetworkConfig
+import com.example.shine.core.socket.SocketConfig
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppConfigModule {
+
+    @Provides
+    @Singleton
+    fun provideDeepLinkConfig(): DeepLinkConfig = DeepLinkConfig(
+        host = BuildConfig.DEEP_LINK_HOST,
+    )
+
+    @Provides
+    @Singleton
+    fun provideNetworkConfig(): NetworkConfig = NetworkConfig(
+        baseUrl = BuildConfig.BASE_URL,
+        isDebug = BuildConfig.DEBUG,
+    )
+
+    @Provides
+    @Singleton
+    fun provideSocketConfig(): SocketConfig = SocketConfig(
+        baseUrl = BuildConfig.BASE_URL,
+    )
+}

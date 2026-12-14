@@ -7,10 +7,10 @@ import com.example.shine.core.data.source.local.UserLocalDataSource
 import com.example.shine.core.network.dto.ChannelDto
 import com.example.shine.core.network.dto.DirectMessageDto
 import com.example.shine.core.network.dto.toDomain
-import com.example.shine.core.network.socket.SocketMediator
-import com.example.shine.core.network.socket.event.ConversationCreatedEvent
-import com.example.shine.core.network.socket.event.SocketEvent
-import com.example.shine.core.network.socket.model.ConvSocketMessage
+import com.example.shine.core.socket.SocketMediator
+import com.example.shine.core.socket.event.ConversationCreatedEvent
+import com.example.shine.core.socket.event.SocketEvent
+import com.example.shine.core.socket.model.ConvSocketMessage
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.session.SessionManager
 import kotlinx.serialization.json.Json

@@ -1,7 +1,7 @@
 package com.example.shine.core.network.dto
 
 import com.example.shine.core.model.ConversationType
-import com.example.shine.core.network.di.NetworkModule
+import com.example.shine.core.common.di.CommonModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -57,7 +57,7 @@ class DirectMessageDtoTest {
 
     @Test
     fun deserialize_handlesKnownAndUnknownConversationTypes() {
-        val json = NetworkModule.provideJson()
+        val json = CommonModule.provideJson()
 
         val groupDto = json.decodeFromString<DirectMessageDto>(
             """{"id":"dm-1","name":"Team","type":"GROUP"}""",
