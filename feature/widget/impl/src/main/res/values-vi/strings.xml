@@ -1,0 +1,8 @@
+<resources>
+    <string name="widget_channels_title">Kênh Shine</string>
+    <string name="widget_channels_description">Hiển thị các kênh Shine gần đây</string>
+    <string name="widget_welcome_shine">Chào mừng đến với Shine</string>
+    <string name="widget_tap_to_sign_in">Nhấn để đăng nhập</string>
+    <string name="widget_no_channels">Chưa có kênh nào</string>
+    <string name="widget_refresh">Làm mới</string>
+</resources>

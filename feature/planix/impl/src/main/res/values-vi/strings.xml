@@ -1,0 +1,11 @@
+<resources>
+    <string name="planix_projects">Dự án Planix</string>
+    <string name="search_projects">Tìm kiếm dự án…</string>
+    <string name="no_projects_found">Không tìm thấy dự án nào</string>
+    <string name="project_details">Chi tiết dự án</string>
+    <string name="error_project_not_found">Không tìm thấy dự án</string>
+    <string name="select_project_to_view_details">Chọn một dự án để xem chi tiết</string>
+    <string name="project_leader">Trưởng dự án</string>
+    <string name="project_key_id">Mã dự án / ID</string>
+    <string name="unassigned">Chưa phân công</string>
+</resources>

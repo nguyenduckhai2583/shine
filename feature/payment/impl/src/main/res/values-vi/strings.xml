@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_purchase_success">Thanh toán hoàn tất (%1$s).</string>
+    <string name="payment_purchase_pending">Thanh toán đang chờ xác nhận cho %1$s. Quyền truy cập sẽ được cấp sau khi hoàn tất.</string>
+    <string name="payment_error_billing_unavailable">Google Play Billing không khả dụng trên thiết bị hoặc tài khoản này.</string>
+    <string name="payment_error_product_unavailable">Gói hoặc mục này hiện không khả dụng cho tài khoản của bạn.</string>
+    <string name="payment_error_transaction_failed">Không thể hoàn tất giao dịch. Vui lòng thử lại.</string>
+</resources>

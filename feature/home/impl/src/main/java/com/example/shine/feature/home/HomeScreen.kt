@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
@@ -117,20 +118,20 @@ fun HomeScreen(
                 item(
                     selected = selectedTab == HomeTab.Channels,
                     onClick = { onSelectTab(HomeTab.Channels) },
-                    icon = { Icon(Icons.Filled.Tag, contentDescription = "Channels") },
-                    label = { Text("Channels") },
+                    icon = { Icon(Icons.Filled.Tag, contentDescription = stringResource(R.string.home_tab_channels)) },
+                    label = { Text(stringResource(R.string.home_tab_channels)) },
                 )
                 item(
                     selected = selectedTab == HomeTab.Dms,
                     onClick = { onSelectTab(HomeTab.Dms) },
-                    icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = "DMs") },
-                    label = { Text("DMs") },
+                    icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.home_tab_dms)) },
+                    label = { Text(stringResource(R.string.home_tab_dms)) },
                 )
                 item(
                     selected = selectedTab == HomeTab.Settings,
                     onClick = { onSelectTab(HomeTab.Settings) },
-                    icon = { Icon(Icons.Filled.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") },
+                    icon = { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_tab_settings)) },
+                    label = { Text(stringResource(R.string.home_tab_settings)) },
                 )
             },
         ) {
@@ -187,22 +188,22 @@ private fun HomeTopAppBar(
                 onClick = onOpenDrawer,
                 enabled = isDrawerEnabled,
             ) {
-                Icon(Icons.Filled.Menu, contentDescription = "Open workspaces drawer")
+                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.home_cd_open_drawer))
             }
         },
         title = {
             Column {
                 when (selectedTab) {
                     HomeTab.Channels -> {
-                        Text("Channels")
+                        Text(stringResource(R.string.home_tab_channels))
                         val subtitle = uiState.currentWorkspaceName.ifEmpty { uiState.displayName }
                         if (subtitle.isNotEmpty()) {
                             Text(subtitle, style = MaterialTheme.typography.bodySmall)
                         }
                     }
 
-                    HomeTab.Dms -> Text("DMs")
-                    HomeTab.Settings -> Text("Settings")
+                    HomeTab.Dms -> Text(stringResource(R.string.home_tab_dms))
+                    HomeTab.Settings -> Text(stringResource(R.string.home_tab_settings))
                 }
             }
         },

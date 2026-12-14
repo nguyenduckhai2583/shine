@@ -1,0 +1,12 @@
+<resources>
+    <string name="share_title">Chia sẻ tới Shine</string>
+    <string name="share_search_placeholder">Tìm kiếm kênh hoặc tin nhắn</string>
+    <string name="share_section_recent">Gần đây</string>
+    <string name="share_section_search_results">Kết quả tìm kiếm (%1$d)</string>
+    <string name="share_empty_conversations">Không có cuộc trò chuyện nào</string>
+    <string name="share_empty_search_results">Không có kết quả cho \"%1$s\"</string>
+    <string name="share_image_preview_description">Ảnh được chia sẻ</string>
+    <string name="share_image_load_error_description">Không thể tải ảnh</string>
+    <string name="share_channel_label">Kênh</string>
+    <string name="share_dm_label">Tin nhắn trực tiếp</string>
+</resources>

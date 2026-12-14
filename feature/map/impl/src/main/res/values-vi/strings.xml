@@ -1,0 +1,18 @@
+<resources>
+    <string name="map_title">Bản đồ</string>
+    <string name="map_recenter">Căn giữa vị trí của tôi</string>
+    <string name="map_user_marker_title">Bạn đang ở đây</string>
+    <string name="map_permission_title">Cần quyền vị trí</string>
+    <string name="map_permission_settings_message">Quyền vị trí đã bị từ chối vĩnh viễn. Vui lòng bật quyền truy cập vị trí trong cài đặt ứng dụng.</string>
+    <string name="map_open_settings_button">Mở Cài đặt</string>
+    <string name="map_location_disabled_title">Dịch vụ vị trí đang tắt</string>
+    <string name="map_location_disabled_message">Bật vị trí thiết bị để xem vị trí của bạn trên bản đồ.</string>
+    <string name="map_turn_on_location_button">Bật vị trí</string>
+    <string name="map_foreground_active">Đang theo dõi vị trí</string>
+    <string name="map_accuracy_format">±%1$d m</string>
+    <string name="map_coordinates_format">%1$.6f, %2$.6f</string>
+    <string name="location_notification_channel_name">Theo dõi vị trí</string>
+    <string name="location_notification_channel_description">Thông báo liên tục khi xem vị trí trực tiếp trên bản đồ</string>
+    <string name="location_notification_title">Vị trí trực tiếp đang bật</string>
+    <string name="location_notification_message">Shine đang sử dụng vị trí của bạn</string>
+</resources>

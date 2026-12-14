@@ -4,18 +4,23 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewTreeObserver
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import com.example.shine.core.data.locale.AppLocaleManager
+import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.AuthState
 import com.example.shine.ui.navigation.AppViewModel
 import com.example.shine.ui.navigation.ShineApp
-import com.example.shine.core.designsystem.theme.ShineTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var appLocaleManager: AppLocaleManager
 
     private val appViewModel: AppViewModel by viewModels()
 
@@ -43,6 +48,11 @@ class MainActivity : ComponentActivity() {
                 ShineApp(viewModel = appViewModel)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appLocaleManager.refresh()
     }
 
     override fun onNewIntent(intent: Intent) {

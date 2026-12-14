@@ -1,11 +1,27 @@
 <resources>
+    <string name="settings_section_integrations">Integrations</string>
+    <string name="settings_planix_title">Planix</string>
+    <string name="settings_planix_subtitle">Manage Planix projects and tasks</string>
     <string name="settings_alarms_title">Alarms</string>
     <string name="settings_alarms_subtitle">Manage local alarms and reminders</string>
     <string name="settings_map_title">Map</string>
     <string name="settings_map_subtitle">View your current foreground location</string>
+    <string name="settings_section_account">Account</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_enabled">Push notifications are enabled</string>
     <string name="settings_notifications_disabled">Push notifications are disabled</string>
     <string name="settings_notifications_dialog_title">Notification permission required</string>
     <string name="settings_notifications_dialog_message">Notification permission was permanently denied. Please open app settings to enable notifications.</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_dialog_title">Choose language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
+    <string name="settings_language_cancel">Cancel</string>
+    <string name="settings_profile_title">My Profile</string>
+    <string name="settings_profile_subtitle">Manage profile and avatar</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_default_user">User</string>
+    <string name="settings_cd_user_avatar">User Avatar</string>
+    <string name="settings_cd_view_profile">View Profile</string>
 </resources>

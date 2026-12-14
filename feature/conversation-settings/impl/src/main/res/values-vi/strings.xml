@@ -1,0 +1,9 @@
+<resources>
+    <string name="conversation_settings_title_channel">Cài đặt kênh</string>
+    <string name="conversation_settings_title_dm">Cài đặt cuộc trò chuyện</string>
+    <string name="conversation_settings_private_channel">Kênh riêng tư</string>
+    <string name="conversation_settings_public_channel">Kênh công khai</string>
+    <string name="conversation_settings_section_notifications">Thông báo</string>
+    <string name="conversation_settings_enable_notifications">Bật thông báo</string>
+    <string name="conversation_settings_enable_notifications_description">Nhận thông báo về tin nhắn mới và hoạt động trong cuộc trò chuyện này</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="settings_section_integrations">Tích hợp</string>
+    <string name="settings_planix_title">Planix</string>
+    <string name="settings_planix_subtitle">Quản lý dự án và công việc Planix</string>
+    <string name="settings_alarms_title">Báo thức</string>
+    <string name="settings_alarms_subtitle">Quản lý báo thức và nhắc nhở cục bộ</string>
+    <string name="settings_map_title">Bản đồ</string>
+    <string name="settings_map_subtitle">Xem vị trí hiện tại của bạn</string>
+    <string name="settings_section_account">Tài khoản</string>
+    <string name="settings_notifications_title">Thông báo</string>
+    <string name="settings_notifications_enabled">Thông báo đẩy đang bật</string>
+    <string name="settings_notifications_disabled">Thông báo đẩy đang tắt</string>
+    <string name="settings_notifications_dialog_title">Cần quyền thông báo</string>
+    <string name="settings_notifications_dialog_message">Quyền thông báo đã bị từ chối vĩnh viễn. Vui lòng mở cài đặt ứng dụng để bật thông báo.</string>
+    <string name="settings_language_title">Ngôn ngữ</string>
+    <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
+    <string name="settings_language_system">Mặc định hệ thống</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
+    <string name="settings_language_cancel">Hủy</string>
+    <string name="settings_profile_title">Hồ sơ của tôi</string>
+    <string name="settings_profile_subtitle">Quản lý hồ sơ và ảnh đại diện</string>
+    <string name="settings_sign_out">Đăng xuất</string>
+    <string name="settings_default_user">Người dùng</string>
+    <string name="settings_cd_user_avatar">Ảnh đại diện</string>
+    <string name="settings_cd_view_profile">Xem hồ sơ</string>
+</resources>

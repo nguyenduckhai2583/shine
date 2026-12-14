@@ -1,0 +1,7 @@
+<resources>
+    <string name="error_no_internet">Không có kết nối Internet</string>
+
+    <!-- App Shortcuts -->
+    <string name="shortcut_profile_short">Trang cá nhân</string>
+    <string name="shortcut_profile_long">Xem trang cá nhân</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="channel_created_success">Đã tạo kênh \"%1$s\" thành công</string>
+    <string name="channel_create_failed">Không thể tạo kênh</string>
+    <string name="channel_error_dialog_title">Không thể tạo kênh</string>
+    <string name="channel_error_dialog_default_message">Đã xảy ra lỗi khi tạo kênh \"#%1$s\". Bạn muốn thử lại hay xóa kênh?</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_delete">Xóa</string>
+</resources>

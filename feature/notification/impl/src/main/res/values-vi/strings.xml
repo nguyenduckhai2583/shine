@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_general_name">Thông báo chung</string>
+    <string name="notification_channel_general_description">Cập nhật không gian làm việc, thông báo và cảnh báo chung</string>
+</resources>

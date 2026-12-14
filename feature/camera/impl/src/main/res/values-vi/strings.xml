@@ -1,0 +1,13 @@
+<resources>
+    <string name="camera_permission_title">Cần quyền truy cập máy ảnh</string>
+    <string name="camera_permission_description">Vui lòng cho phép truy cập máy ảnh trong Cài đặt để chụp ảnh và quay video.</string>
+    <string name="camera_permission_rationale_description">Shine cần quyền truy cập máy ảnh để chụp ảnh và quay video.</string>
+    <string name="camera_permission_settings">Mở Cài đặt</string>
+    <string name="camera_permission_grant">Cấp quyền</string>
+    <string name="camera_mode_photo">ẢNH</string>
+    <string name="camera_mode_video">VIDEO</string>
+    <string name="camera_retake">Chụp lại</string>
+    <string name="camera_use">Dùng</string>
+    <string name="camera_use_photo">Dùng ảnh</string>
+    <string name="camera_use_video">Dùng video</string>
+</resources>

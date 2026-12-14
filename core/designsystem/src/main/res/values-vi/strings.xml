@@ -1,0 +1,16 @@
+<resources>
+    <string name="clear_search">Xóa tìm kiếm</string>
+    <string name="media_picker_title_photo">Chọn ảnh</string>
+    <string name="media_picker_title_video">Chọn video</string>
+    <string name="media_picker_title_all">Chọn phương tiện</string>
+    <string name="media_picker_open_camera">Mở máy ảnh</string>
+    <string name="media_picker_camera_desc_photo">Chụp ảnh mới bằng máy ảnh</string>
+    <string name="media_picker_camera_desc_video">Quay video bằng máy ảnh</string>
+    <string name="media_picker_camera_desc_all">Chụp ảnh hoặc quay video</string>
+    <string name="media_picker_choose_gallery">Chọn từ thư viện</string>
+    <string name="media_picker_gallery_desc_photo">Chọn ảnh từ thư viện thiết bị</string>
+    <string name="media_picker_gallery_desc_video">Chọn video từ thư viện thiết bị</string>
+    <string name="media_picker_gallery_desc_all">Chọn phương tiện từ thư viện thiết bị</string>
+    <string name="permission_dialog_open_settings">Mở Cài đặt</string>
+    <string name="permission_dialog_cancel">Hủy</string>
+</resources>

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,15 +21,19 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +54,7 @@ import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.component.PermissionSettingsDialog
+import com.example.shine.core.model.AppLanguage
 
 @Composable
 fun SettingsRoute(
@@ -63,6 +71,7 @@ fun SettingsRoute(
         uiState = uiState,
         onPlanixClick = onPlanixClick,
         onSignOut = viewModel::signOut,
+        onLanguageSelect = viewModel::setLanguage,
         modifier = modifier,
         onProfileClick = onProfileClick,
         onAlarmClick = onAlarmClick,
@@ -76,11 +85,13 @@ fun SettingsContent(
     onPlanixClick: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    onLanguageSelect: (AppLanguage) -> Unit = {},
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
 ) {
     var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(value = false) }
+    var showLanguageDialog by rememberSaveable { mutableStateOf(value = false) }
     val notificationPermissionState = rememberPermissionState(AppPermission.PostNotifications) { status ->
         if (status == PermissionStatus.PermanentDenied) {
             showNotificationSettingsDialog = true
@@ -117,7 +128,7 @@ fun SettingsContent(
                 if (!uiState.avatarUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = uiState.avatarUrl,
-                        contentDescription = "User Avatar",
+                        contentDescription = stringResource(R.string.settings_cd_user_avatar),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape),
@@ -135,7 +146,7 @@ fun SettingsContent(
             Spacer(Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = uiState.displayName.ifEmpty { "User" },
+                    text = uiState.displayName.ifEmpty { stringResource(R.string.settings_default_user) },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -149,7 +160,7 @@ fun SettingsContent(
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                contentDescription = "View Profile",
+                contentDescription = stringResource(R.string.settings_cd_view_profile),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -159,7 +170,7 @@ fun SettingsContent(
 
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Integrations",
+            text = stringResource(R.string.settings_section_integrations),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -174,8 +185,8 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text("Planix") },
-            supportingContent = { Text("Manage Planix projects and tasks") },
+            headlineContent = { Text(stringResource(R.string.settings_planix_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_planix_subtitle)) },
             trailingContent = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
@@ -232,7 +243,7 @@ fun SettingsContent(
 
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Account",
+            text = stringResource(R.string.settings_section_account),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -268,6 +279,27 @@ fun SettingsContent(
         )
 
         ListItem(
+            modifier = Modifier.clickable { showLanguageDialog = true },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Language,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = { Text(stringResource(R.string.settings_language_title)) },
+            supportingContent = { Text(languageDisplayName(uiState.currentLanguage)) },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+
+        ListItem(
             modifier = Modifier.clickable(onClick = onProfileClick),
             leadingContent = {
                 Icon(
@@ -276,8 +308,8 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text("My Profile") },
-            supportingContent = { Text("Manage profile and avatar") },
+            headlineContent = { Text(stringResource(R.string.settings_profile_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_profile_subtitle)) },
             trailingContent = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
@@ -298,7 +330,10 @@ fun SettingsContent(
                 )
             },
             headlineContent = {
-                Text("Sign out", color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = stringResource(R.string.settings_sign_out),
+                    color = MaterialTheme.colorScheme.error,
+                )
             },
         )
     }
@@ -311,4 +346,69 @@ fun SettingsContent(
             onDismiss = { showNotificationSettingsDialog = false },
         )
     }
+
+    if (showLanguageDialog) {
+        LanguageSelectionDialog(
+            currentLanguage = uiState.currentLanguage,
+            onSelectLanguage = { language ->
+                showLanguageDialog = false
+                if (language != uiState.currentLanguage) {
+                    onLanguageSelect(language)
+                }
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun LanguageSelectionDialog(
+    currentLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        text = {
+            Column(modifier = Modifier.selectableGroup()) {
+                AppLanguage.entries.forEach { language ->
+                    val selected = language == currentLanguage
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = selected,
+                                onClick = { onSelectLanguage(language) },
+                                role = Role.RadioButton,
+                            )
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                        )
+                        Spacer(Modifier.size(12.dp))
+                        Text(
+                            text = languageDisplayName(language),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_language_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun languageDisplayName(language: AppLanguage): String = when (language) {
+    AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
+    AppLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
+    AppLanguage.VIETNAMESE -> stringResource(R.string.settings_language_vietnamese)
 }
