@@ -121,7 +121,6 @@ dependencies {
     implementation(projects.core.location)
     implementation(projects.core.alarm)
     implementation(projects.core.navigation)
-    implementation(projects.core.notification)
     implementation(projects.core.fcm)
     implementation(projects.core.shortcut)
     implementation(projects.core.widget)
@@ -151,6 +150,7 @@ dependencies {
     implementation(projects.feature.map.impl)
     implementation(projects.feature.share.api)
     implementation(projects.feature.share.impl)
+    implementation(projects.feature.notification.impl)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

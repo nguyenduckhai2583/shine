@@ -10,9 +10,9 @@ import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.di.IoDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.repository.AlarmRepository
-import com.example.shine.feature.alarm.ringing.AlarmNotificationHelper
-import com.example.shine.feature.alarm.ringing.AlarmRingingService
-import com.example.shine.feature.alarm.ringing.AlarmServiceConstants
+import com.example.shine.feature.alarm.service.AlarmNotificationHelper
+import com.example.shine.feature.alarm.service.AlarmRingingService
+import com.example.shine.feature.alarm.utils.AlarmServiceConstants
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

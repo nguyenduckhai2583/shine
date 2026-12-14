@@ -1,6 +1,6 @@
 package com.example.shine.core.data.repository
 
-import com.example.shine.core.fcm.FcmTokenProvider
+import com.example.shine.core.fcm.FcmClient
 import com.example.shine.core.network.NotificationApi
 import com.example.shine.core.network.dto.DeleteFcmTokenRequestDto
 import com.example.shine.core.network.dto.RegisterFcmTokenRequestDto
@@ -32,7 +32,7 @@ class NotificationRepositoryImplTest {
         }
     }
 
-    private class FakeFcmTokenProvider(var token: String? = "fcm_token_1") : FcmTokenProvider {
+    private class FakeFcmClient(var token: String? = "fcm_token_1") : FcmClient {
         override suspend fun getToken(): String? = token
     }
 
@@ -41,7 +41,7 @@ class NotificationRepositoryImplTest {
         val api = FakeNotificationApi()
         val repository = NotificationRepositoryImpl(
             notificationApi = api,
-            fcmTokenProvider = FakeFcmTokenProvider("  fcm_abc  "),
+            fcmClient = FakeFcmClient("  fcm_abc  "),
             ioDispatcher = testDispatcher,
         )
 
@@ -59,7 +59,7 @@ class NotificationRepositoryImplTest {
         val api = FakeNotificationApi()
         val repository = NotificationRepositoryImpl(
             notificationApi = api,
-            fcmTokenProvider = FakeFcmTokenProvider("ignored_token"),
+            fcmClient = FakeFcmClient("ignored_token"),
             ioDispatcher = testDispatcher,
         )
 
@@ -77,7 +77,7 @@ class NotificationRepositoryImplTest {
         val api = FakeNotificationApi()
         val repository = NotificationRepositoryImpl(
             notificationApi = api,
-            fcmTokenProvider = FakeFcmTokenProvider("   "),
+            fcmClient = FakeFcmClient("   "),
             ioDispatcher = testDispatcher,
         )
 
@@ -92,7 +92,7 @@ class NotificationRepositoryImplTest {
         val api = FakeNotificationApi()
         val repository = NotificationRepositoryImpl(
             notificationApi = api,
-            fcmTokenProvider = FakeFcmTokenProvider("fcm_abc"),
+            fcmClient = FakeFcmClient("fcm_abc"),
             ioDispatcher = testDispatcher,
         )
 
@@ -107,7 +107,7 @@ class NotificationRepositoryImplTest {
         val api = FakeNotificationApi().apply { failNext = true }
         val repository = NotificationRepositoryImpl(
             notificationApi = api,
-            fcmTokenProvider = FakeFcmTokenProvider(),
+            fcmClient = FakeFcmClient(),
             ioDispatcher = testDispatcher,
         )
 

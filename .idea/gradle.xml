@@ -39,7 +39,6 @@
             <option value="$PROJECT_DIR$/core/model" />
             <option value="$PROJECT_DIR$/core/navigation" />
             <option value="$PROJECT_DIR$/core/network" />
-            <option value="$PROJECT_DIR$/core/notification" />
             <option value="$PROJECT_DIR$/core/payment" />
             <option value="$PROJECT_DIR$/core/session" />
             <option value="$PROJECT_DIR$/core/shortcut" />
@@ -70,6 +69,8 @@
             <option value="$PROJECT_DIR$/feature/map" />
             <option value="$PROJECT_DIR$/feature/map/api" />
             <option value="$PROJECT_DIR$/feature/map/impl" />
+            <option value="$PROJECT_DIR$/feature/notification" />
+            <option value="$PROJECT_DIR$/feature/notification/impl" />
             <option value="$PROJECT_DIR$/feature/payment" />
             <option value="$PROJECT_DIR$/feature/payment/api" />
             <option value="$PROJECT_DIR$/feature/payment/impl" />

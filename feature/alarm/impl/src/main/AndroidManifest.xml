@@ -20,7 +20,7 @@
             tools:targetApi="o_mr1" />
 
         <service
-            android:name="com.example.shine.feature.alarm.ringing.AlarmRingingService"
+            android:name="com.example.shine.feature.alarm.service.AlarmRingingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
