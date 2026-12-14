@@ -4,8 +4,10 @@ import android.content.Intent
 import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.network.NetworkMonitor
+import com.example.shine.core.data.repository.ThemeRepository
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.session.SessionPreloader
+import com.example.shine.core.model.AppTheme
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
@@ -27,6 +29,7 @@ class AppViewModel @Inject constructor(
     private val sessionPreloader: SessionPreloader,
     private val deepLinkHandler: AppDeepLinkHandler,
     networkMonitor: NetworkMonitor,
+    themeRepository: ThemeRepository,
     val entryProviderInstallers: Set<@JvmSuppressWildcards EntryProviderInstaller>,
 ) : BaseViewModel() {
 
@@ -60,6 +63,13 @@ class AppViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = false,
+        )
+
+    val appTheme: StateFlow<AppTheme> = themeRepository.appTheme
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = AppTheme.SYSTEM,
         )
 
     private val _deepLinkResult = MutableStateFlow<DeepLinkResult?>(null)

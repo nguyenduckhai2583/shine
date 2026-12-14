@@ -4,8 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.data.locale.AppLocaleManager
 import com.example.shine.core.data.repository.AuthRepository
+import com.example.shine.core.data.repository.ThemeRepository
 import com.example.shine.core.domain.SignOutUseCase
 import com.example.shine.core.model.AppLanguage
+import com.example.shine.core.model.AppTheme
 import com.example.shine.feature.shortcut.api.AppShortcutManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +22,7 @@ data class SettingsUiState(
     val userEmail: String = "",
     val avatarUrl: String? = null,
     val currentLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val currentTheme: AppTheme = AppTheme.SYSTEM,
 )
 
 @HiltViewModel
@@ -28,17 +31,20 @@ class SettingsViewModel @Inject constructor(
     private val shortcutManager: AppShortcutManager,
     private val signOutUseCase: SignOutUseCase,
     private val appLocaleManager: AppLocaleManager,
+    private val themeRepository: ThemeRepository,
 ) : BaseViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
         authRepository.session,
         appLocaleManager.currentLanguage,
-    ) { session, currentLanguage ->
+        themeRepository.appTheme,
+    ) { session, currentLanguage, currentTheme ->
         SettingsUiState(
             displayName = session?.user?.displayName.orEmpty(),
             userEmail = session?.user?.email.orEmpty(),
             avatarUrl = session?.user?.avatarUrl,
             currentLanguage = currentLanguage,
+            currentTheme = currentTheme,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -50,6 +56,12 @@ class SettingsViewModel @Inject constructor(
 
     fun setLanguage(language: AppLanguage) {
         appLocaleManager.setLanguage(language)
+    }
+
+    fun setTheme(theme: AppTheme) {
+        viewModelScope.launch {
+            themeRepository.setAppTheme(theme)
+        }
     }
 
     fun signOut() {

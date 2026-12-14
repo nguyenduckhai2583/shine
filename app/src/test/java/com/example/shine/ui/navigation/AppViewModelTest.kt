@@ -12,6 +12,7 @@ import com.example.shine.core.session.FakeSessionPreloader
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testSession
+import com.example.shine.core.testing.repository.FakeThemeRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
 import com.example.shine.feature.home.api.HomeNavKey
@@ -50,6 +51,7 @@ class AppViewModelTest {
     private val sessionPreloader = FakeSessionPreloader()
     private val deepLinkHandler = mock(AppDeepLinkHandler::class.java)
     private val networkMonitor = FakeNetworkMonitor()
+    private val themeRepository = FakeThemeRepository()
 
     @Before
     fun setUp() {
@@ -68,6 +70,7 @@ class AppViewModelTest {
         sessionPreloader = sessionPreloader,
         deepLinkHandler = deepLinkHandler,
         networkMonitor = networkMonitor,
+        themeRepository = themeRepository,
         entryProviderInstallers = emptySet(),
     )
 

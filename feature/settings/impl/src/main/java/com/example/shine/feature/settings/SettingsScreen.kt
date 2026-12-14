@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -55,6 +56,7 @@ import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.component.PermissionSettingsDialog
 import com.example.shine.core.model.AppLanguage
+import com.example.shine.core.model.AppTheme
 
 @Composable
 fun SettingsRoute(
@@ -72,6 +74,7 @@ fun SettingsRoute(
         onPlanixClick = onPlanixClick,
         onSignOut = viewModel::signOut,
         onLanguageSelect = viewModel::setLanguage,
+        onThemeSelect = viewModel::setTheme,
         modifier = modifier,
         onProfileClick = onProfileClick,
         onAlarmClick = onAlarmClick,
@@ -86,12 +89,14 @@ fun SettingsContent(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
     onLanguageSelect: (AppLanguage) -> Unit = {},
+    onThemeSelect: (AppTheme) -> Unit = {},
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
 ) {
     var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(value = false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(value = false) }
+    var showThemeDialog by rememberSaveable { mutableStateOf(value = false) }
     val notificationPermissionState = rememberPermissionState(AppPermission.PostNotifications) { status ->
         if (status == PermissionStatus.PermanentDenied) {
             showNotificationSettingsDialog = true
@@ -300,6 +305,27 @@ fun SettingsContent(
         )
 
         ListItem(
+            modifier = Modifier.clickable { showThemeDialog = true },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Palette,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = { Text(stringResource(R.string.settings_theme_title)) },
+            supportingContent = { Text(themeDisplayName(uiState.currentTheme)) },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+
+        ListItem(
             modifier = Modifier.clickable(onClick = onProfileClick),
             leadingContent = {
                 Icon(
@@ -348,9 +374,12 @@ fun SettingsContent(
     }
 
     if (showLanguageDialog) {
-        LanguageSelectionDialog(
-            currentLanguage = uiState.currentLanguage,
-            onSelectLanguage = { language ->
+        OptionSelectionDialog(
+            title = stringResource(R.string.settings_language_dialog_title),
+            options = AppLanguage.entries,
+            selectedOption = uiState.currentLanguage,
+            optionLabel = { languageDisplayName(it) },
+            onSelectOption = { language ->
                 showLanguageDialog = false
                 if (language != uiState.currentLanguage) {
                     onLanguageSelect(language)
@@ -359,27 +388,46 @@ fun SettingsContent(
             onDismiss = { showLanguageDialog = false },
         )
     }
+
+    if (showThemeDialog) {
+        OptionSelectionDialog(
+            title = stringResource(R.string.settings_theme_dialog_title),
+            options = AppTheme.entries,
+            selectedOption = uiState.currentTheme,
+            optionLabel = { themeDisplayName(it) },
+            onSelectOption = { theme ->
+                showThemeDialog = false
+                if (theme != uiState.currentTheme) {
+                    onThemeSelect(theme)
+                }
+            },
+            onDismiss = { showThemeDialog = false },
+        )
+    }
 }
 
 @Composable
-private fun LanguageSelectionDialog(
-    currentLanguage: AppLanguage,
-    onSelectLanguage: (AppLanguage) -> Unit,
+private fun <T> OptionSelectionDialog(
+    title: String,
+    options: List<T>,
+    selectedOption: T,
+    optionLabel: @Composable (T) -> String,
+    onSelectOption: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_language_dialog_title)) },
+        title = { Text(title) },
         text = {
             Column(modifier = Modifier.selectableGroup()) {
-                AppLanguage.entries.forEach { language ->
-                    val selected = language == currentLanguage
+                options.forEach { option ->
+                    val selected = option == selectedOption
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
                                 selected = selected,
-                                onClick = { onSelectLanguage(language) },
+                                onClick = { onSelectOption(option) },
                                 role = Role.RadioButton,
                             )
                             .padding(vertical = 10.dp),
@@ -391,7 +439,7 @@ private fun LanguageSelectionDialog(
                         )
                         Spacer(Modifier.size(12.dp))
                         Text(
-                            text = languageDisplayName(language),
+                            text = optionLabel(option),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
@@ -411,4 +459,12 @@ private fun languageDisplayName(language: AppLanguage): String = when (language)
     AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
     AppLanguage.ENGLISH -> stringResource(R.string.settings_language_english)
     AppLanguage.VIETNAMESE -> stringResource(R.string.settings_language_vietnamese)
+}
+
+@Composable
+private fun themeDisplayName(theme: AppTheme): String = when (theme) {
+    AppTheme.SYSTEM -> stringResource(R.string.settings_theme_system)
+    AppTheme.LIGHT -> stringResource(R.string.settings_theme_light)
+    AppTheme.DARK -> stringResource(R.string.settings_theme_dark)
+    AppTheme.OCEAN -> stringResource(R.string.settings_theme_ocean)
 }

@@ -1,9 +1,11 @@
 package com.example.shine.feature.settings
 
 import com.example.shine.core.model.AppLanguage
+import com.example.shine.core.model.AppTheme
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.domain.FakeSignOutUseCase
 import com.example.shine.core.testing.repository.FakeAuthRepository
+import com.example.shine.core.testing.repository.FakeThemeRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeAppLocaleManager
 import com.example.shine.core.testing.util.FakeAppShortcutManager
@@ -27,6 +29,7 @@ class SettingsViewModelTest {
     private val shortcutManager = FakeAppShortcutManager()
     private val signOutUseCase = FakeSignOutUseCase()
     private val appLocaleManager = FakeAppLocaleManager()
+    private val themeRepository = FakeThemeRepository()
 
     @Test
     fun signedInUser_onInit_exposesProfileDetailsAndDefaultLanguage() = runTest {
@@ -38,6 +41,17 @@ class SettingsViewModelTest {
         assertEquals("Jane Doe", state.displayName)
         assertEquals("jane@example.com", state.userEmail)
         assertEquals(AppLanguage.SYSTEM, state.currentLanguage)
+        assertEquals(AppTheme.SYSTEM, state.currentTheme)
+    }
+
+    @Test
+    fun setTheme_updatesThemeRepositoryAndUiState() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        viewModel.setTheme(AppTheme.OCEAN)
+
+        assertEquals(AppTheme.OCEAN, viewModel.uiState.value.currentTheme)
     }
 
     @Test
@@ -66,5 +80,6 @@ class SettingsViewModelTest {
         shortcutManager = shortcutManager,
         signOutUseCase = signOutUseCase,
         appLocaleManager = appLocaleManager,
+        themeRepository = themeRepository,
     )
 }

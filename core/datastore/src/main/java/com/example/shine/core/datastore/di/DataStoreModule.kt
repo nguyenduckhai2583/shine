@@ -13,7 +13,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class UserPreferencesDataStore
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -32,6 +37,15 @@ abstract class DataStoreModule {
             @ApplicationContext context: Context,
         ): DataStore<Preferences> = PreferenceDataStoreFactory.create {
             context.preferencesDataStoreFile("session")
+        }
+
+        @Provides
+        @Singleton
+        @UserPreferencesDataStore
+        fun provideUserPreferencesDataStore(
+            @ApplicationContext context: Context,
+        ): DataStore<Preferences> = PreferenceDataStoreFactory.create {
+            context.preferencesDataStoreFile("user_preferences")
         }
     }
 }

@@ -18,6 +18,12 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_vietnamese">Tiếng Việt</string>
     <string name="settings_language_cancel">Cancel</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_dialog_title">Choose theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_ocean">Ocean (Custom)</string>
     <string name="settings_profile_title">My Profile</string>
     <string name="settings_profile_subtitle">Manage profile and avatar</string>
     <string name="settings_sign_out">Sign out</string>

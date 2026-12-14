@@ -18,6 +18,12 @@
     <string name="settings_language_english">English</string>
     <string name="settings_language_vietnamese">Tiếng Việt</string>
     <string name="settings_language_cancel">Hủy</string>
+    <string name="settings_theme_title">Giao diện</string>
+    <string name="settings_theme_dialog_title">Chọn giao diện</string>
+    <string name="settings_theme_system">Mặc định hệ thống</string>
+    <string name="settings_theme_light">Sáng (Light)</string>
+    <string name="settings_theme_dark">Tối (Dark)</string>
+    <string name="settings_theme_ocean">Đại dương (Custom)</string>
     <string name="settings_profile_title">Hồ sơ của tôi</string>
     <string name="settings_profile_subtitle">Quản lý hồ sơ và ảnh đại diện</string>
     <string name="settings_sign_out">Đăng xuất</string>
