@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.data.repository.LocationRepository
-import com.example.shine.core.location.LocationServiceController
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.model.LocationData
+import com.example.shine.feature.map.service.LocationServiceController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,7 +58,7 @@ class MapViewModel @Inject constructor(
                     false -> flowOf(MapUiState.LocationDisabled)
                     true -> locationRepository
                         .observeLocation(MapConstants.LOCATION_UPDATE_INTERVAL_MILLIS)
-                        .map<UserLocation, MapUiState> { MapUiState.Tracking(userLocation = it) }
+                        .map<LocationData, MapUiState> { MapUiState.Tracking(userLocation = it) }
                         .onStart { emit(MapUiState.Tracking()) }
                 }
             }

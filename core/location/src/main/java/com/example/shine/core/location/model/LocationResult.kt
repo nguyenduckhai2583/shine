@@ -1,9 +1,9 @@
-package com.example.shine.core.location
+package com.example.shine.core.location.model
 
-import com.example.shine.core.model.UserLocation
+import android.location.Location
 
 sealed interface LocationResult {
-    data class Success(val location: UserLocation) : LocationResult
+    data class Success(val location: Location) : LocationResult
     data object PermissionDenied : LocationResult
     data object LocationDisabled : LocationResult
     data object Unavailable : LocationResult

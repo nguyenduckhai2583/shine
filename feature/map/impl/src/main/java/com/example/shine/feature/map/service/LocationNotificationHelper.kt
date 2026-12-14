@@ -1,4 +1,4 @@
-package com.example.shine.core.location
+package com.example.shine.feature.map.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.example.shine.feature.map.R
+import com.example.shine.feature.map.utils.LocationServiceConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,11 +21,11 @@ class LocationNotificationHelper @Inject constructor(
         get() = context.getSystemService(NotificationManager::class.java)
 
     fun ensureNotificationChannel() {
-        val existing = notificationManager.getNotificationChannel(LocationConstants.NOTIFICATION_CHANNEL_ID)
+        val existing = notificationManager.getNotificationChannel(LocationServiceConstants.NOTIFICATION_CHANNEL_ID)
         if (existing != null) return
 
         val channel = NotificationChannel(
-            LocationConstants.NOTIFICATION_CHANNEL_ID,
+            LocationServiceConstants.NOTIFICATION_CHANNEL_ID,
             context.getString(R.string.location_notification_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
@@ -52,7 +54,7 @@ class LocationNotificationHelper @Inject constructor(
             )
         }
 
-        return NotificationCompat.Builder(context, LocationConstants.NOTIFICATION_CHANNEL_ID)
+        return NotificationCompat.Builder(context, LocationServiceConstants.NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_location_notification)
             .setContentTitle(context.getString(R.string.location_notification_title))
             .setContentText(context.getString(R.string.location_notification_message))

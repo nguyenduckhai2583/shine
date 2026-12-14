@@ -1,6 +1,4 @@
-package com.example.shine.core.testing.util
-
-import com.example.shine.core.location.LocationServiceController
+package com.example.shine.feature.map.service
 
 class FakeLocationServiceController : LocationServiceController {
     var startCalls: Int = 0

@@ -1,7 +1,7 @@
 package com.example.shine.core.data.repository
 
-import com.example.shine.core.location.LocationResult
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.location.model.LocationResult
+import com.example.shine.core.model.LocationData
 import kotlinx.coroutines.flow.Flow
 
 interface LocationRepository {
@@ -9,5 +9,5 @@ interface LocationRepository {
 
     suspend fun getCurrentLocation(): LocationResult
 
-    fun observeLocation(intervalMillis: Long): Flow<UserLocation>
+    fun observeLocation(intervalMillis: Long): Flow<LocationData>
 }

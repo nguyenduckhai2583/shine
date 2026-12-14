@@ -9,8 +9,10 @@
     <string name="map_location_disabled_message">Turn on device location to see your position on the map.</string>
     <string name="map_turn_on_location_button">Turn on Location</string>
     <string name="map_foreground_active">Foreground tracking active</string>
-    <string name="map_precision_precise">Precise</string>
-    <string name="map_precision_approximate">Approximate</string>
     <string name="map_accuracy_format">±%1$d m</string>
     <string name="map_coordinates_format">%1$.6f, %2$.6f</string>
+    <string name="location_notification_channel_name">Location tracking</string>
+    <string name="location_notification_channel_description">Ongoing notification while viewing live location on the map</string>
+    <string name="location_notification_title">Live location active</string>
+    <string name="location_notification_message">Shine is using your location</string>
 </resources>

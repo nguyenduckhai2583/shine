@@ -1,8 +1,8 @@
 package com.example.shine.core.testing.repository
 
 import com.example.shine.core.data.repository.LocationRepository
-import com.example.shine.core.location.LocationResult
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.location.model.LocationResult
+import com.example.shine.core.model.LocationData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +26,9 @@ class FakeLocationRepository : LocationRepository {
     var activeCollectorsCount: Int = 0
         private set
 
-    private val locationUpdates = MutableSharedFlow<UserLocation>(replay = 1)
+    private val locationUpdates = MutableSharedFlow<LocationData>(replay = 1)
 
-    fun emitLocation(location: UserLocation) {
+    fun emitLocation(location: LocationData) {
         locationUpdates.tryEmit(location)
     }
 
@@ -36,7 +36,7 @@ class FakeLocationRepository : LocationRepository {
 
     override suspend fun getCurrentLocation(): LocationResult = currentLocationResult
 
-    override fun observeLocation(intervalMillis: Long): Flow<UserLocation> = flow {
+    override fun observeLocation(intervalMillis: Long): Flow<LocationData> = flow {
         lastObservedIntervalMillis = intervalMillis
         activeCollectorsCount++
         try {

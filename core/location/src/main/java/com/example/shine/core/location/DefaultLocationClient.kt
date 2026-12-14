@@ -14,7 +14,7 @@ import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.location.model.LocationResult
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -33,7 +33,7 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import com.google.android.gms.location.LocationResult as GmsLocationResult
 
-internal class FusedLocationClient @Inject constructor(
+internal class DefaultLocationClient @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : LocationClient {
 
@@ -73,9 +73,8 @@ internal class FusedLocationClient @Inject constructor(
         if (!hasLocationPermission()) return LocationResult.PermissionDenied
         if (!isLocationEnabled()) return LocationResult.LocationDisabled
 
-        val approximateOnly = isApproximateOnly()
         val request = CurrentLocationRequest.Builder()
-            .setPriority(locationPriority(approximateOnly))
+            .setPriority(locationPriority())
             .build()
         val tokenSource = CancellationTokenSource()
 
@@ -85,7 +84,7 @@ internal class FusedLocationClient @Inject constructor(
                 ?: fusedLocationClient.lastLocation.await()
 
             if (location != null) {
-                LocationResult.Success(location.toUserLocation(isApproximate = approximateOnly))
+                LocationResult.Success(location)
             } else {
                 LocationResult.Unavailable
             }
@@ -100,34 +99,30 @@ internal class FusedLocationClient @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    override fun observeLocationUpdates(intervalMillis: Long): Flow<UserLocation> = callbackFlow {
+    override fun observeLocationUpdates(intervalMillis: Long): Flow<Location> = callbackFlow {
         if (!hasLocationPermission() || !isLocationEnabled()) {
             close()
             return@callbackFlow
         }
 
-        val approximateOnly = isApproximateOnly()
-        val priority = locationPriority(approximateOnly)
         val receivedLiveUpdate = AtomicBoolean(false)
 
         // Emit cached last location once for immediate UI feedback unless a live fix already arrived.
         fusedLocationClient.lastLocation.addOnSuccessListener { cachedLocation ->
             if (!receivedLiveUpdate.get()) {
-                cachedLocation?.let { location ->
-                    trySend(location.toUserLocation(isApproximate = approximateOnly))
-                }
+                cachedLocation?.let(::trySend)
             }
         }
 
-        val request = LocationRequest.Builder(priority, intervalMillis)
-            .setMinUpdateDistanceMeters(LocationConstants.MIN_UPDATE_DISTANCE_METERS)
+        val request = LocationRequest.Builder(locationPriority(), intervalMillis)
+            .setMinUpdateDistanceMeters(MIN_UPDATE_DISTANCE_METERS)
             .build()
 
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: GmsLocationResult) {
                 result.lastLocation?.let { location ->
                     receivedLiveUpdate.set(true)
-                    trySend(location.toUserLocation(isApproximate = isApproximateOnly()))
+                    trySend(location)
                 }
             }
         }
@@ -166,25 +161,15 @@ internal class FusedLocationClient @Inject constructor(
             Manifest.permission.ACCESS_COARSE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
 
-    private fun isApproximateOnly(): Boolean =
-        !hasFineLocationPermission() && hasCoarseLocationPermission()
-
-    private fun locationPriority(approximateOnly: Boolean): Int =
-        if (approximateOnly) {
+    private fun locationPriority(): Int =
+        if (!hasFineLocationPermission() && hasCoarseLocationPermission()) {
             Priority.PRIORITY_BALANCED_POWER_ACCURACY
         } else {
             Priority.PRIORITY_HIGH_ACCURACY
         }
 
     private companion object {
-        private const val TAG = "FusedLocationClient"
+        const val TAG = "DefaultLocationClient"
+        const val MIN_UPDATE_DISTANCE_METERS = 2f
     }
 }
-
-internal fun Location.toUserLocation(isApproximate: Boolean): UserLocation = UserLocation(
-    latitude = latitude,
-    longitude = longitude,
-    accuracyMeters = if (hasAccuracy()) accuracy else null,
-    timestampMillis = time,
-    isApproximate = isApproximate,
-)

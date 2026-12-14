@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import com.example.shine.core.common.permission.PermissionStatus
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.model.LocationData
 import com.example.shine.core.testing.repository.FakeLocationRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import com.example.shine.core.testing.util.FakeLocationServiceController
+import com.example.shine.feature.map.service.FakeLocationServiceController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -70,8 +70,8 @@ class MapViewModelTest {
     @Test
     fun permissionGrantedWithLocationEnabled_startsServiceAndStreamsLocationUpdates() = runTest {
         val viewModel = createViewModel()
-        val firstFix = UserLocation(latitude = 10.7769, longitude = 106.7009, accuracyMeters = 15f)
-        val secondFix = UserLocation(latitude = 10.7775, longitude = 106.7015, accuracyMeters = 8f)
+        val firstFix = LocationData(latitude = 10.7769, longitude = 106.7009, accuracyMeters = 15f)
+        val secondFix = LocationData(latitude = 10.7775, longitude = 106.7015, accuracyMeters = 8f)
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)
@@ -108,7 +108,7 @@ class MapViewModelTest {
     fun locationEnabledState_whenToggled_startsAndStopsCollectorAndServiceReactively() = runTest {
         locationRepository.locationEnabled = false
         val viewModel = createViewModel()
-        val fix = UserLocation(latitude = 21.0285, longitude = 105.8542, accuracyMeters = 10f)
+        val fix = LocationData(latitude = 21.0285, longitude = 105.8542, accuracyMeters = 10f)
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
 
         viewModel.onPermissionStatusChanged(PermissionStatus.Granted)

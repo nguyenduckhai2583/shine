@@ -53,7 +53,7 @@ import com.example.shine.core.common.util.openLocationSettings
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.model.LocationData
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -162,7 +162,7 @@ fun MapScreen(
 
 @Composable
 private fun MapBody(
-    userLocation: UserLocation?,
+    userLocation: LocationData?,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -250,7 +250,7 @@ private fun MapBody(
     }
 }
 
-private fun UserLocation.toCameraUpdate() = CameraUpdateFactory.newLatLngZoom(
+private fun LocationData.toCameraUpdate() = CameraUpdateFactory.newLatLngZoom(
     LatLng(latitude, longitude),
     MapConstants.USER_LOCATION_ZOOM,
 )
@@ -312,7 +312,7 @@ private fun MapPermissionDeniedWidget(
 
 @Composable
 private fun LocationStatusCard(
-    userLocation: UserLocation?,
+    userLocation: LocationData?,
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
@@ -360,38 +360,20 @@ private fun LocationStatusCard(
                         )
                     },
                 )
-                userLocation?.let { location ->
+                userLocation?.accuracyMeters?.let { accuracy ->
                     AssistChip(
                         onClick = {},
                         enabled = false,
                         label = {
                             Text(
                                 text = stringResource(
-                                    if (location.isApproximate) {
-                                        R.string.map_precision_approximate
-                                    } else {
-                                        R.string.map_precision_precise
-                                    },
+                                    R.string.map_accuracy_format,
+                                    accuracy.roundToInt(),
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         },
                     )
-                    location.accuracyMeters?.let { accuracy ->
-                        AssistChip(
-                            onClick = {},
-                            enabled = false,
-                            label = {
-                                Text(
-                                    text = stringResource(
-                                        R.string.map_accuracy_format,
-                                        accuracy.roundToInt(),
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                )
-                            },
-                        )
-                    }
                 }
             }
         }
@@ -404,11 +386,10 @@ private fun MapScreenPreview() {
     ShineTheme(dynamicColor = false) {
         MapScreen(
             uiState = MapUiState.Tracking(
-                userLocation = UserLocation(
+                userLocation = LocationData(
                     latitude = 10.776889,
                     longitude = 106.700806,
                     accuracyMeters = 12f,
-                    isApproximate = false,
                 ),
             ),
             onOpenLocationSettings = {},

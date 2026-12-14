@@ -1,9 +1,10 @@
 package com.example.shine.core.data.repository
 
+import android.location.Location
 import app.cash.turbine.test
 import com.example.shine.core.location.LocationClient
-import com.example.shine.core.location.LocationResult
-import com.example.shine.core.model.UserLocation
+import com.example.shine.core.location.model.LocationResult
+import com.example.shine.core.model.LocationData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.`when`
 
 class LocationRepositoryImplTest {
 
@@ -20,13 +23,13 @@ class LocationRepositoryImplTest {
         val enabledFlow = MutableStateFlow(true)
         var currentLocationResult: LocationResult = LocationResult.Unavailable
         var lastObservedIntervalMillis: Long? = null
-        val updates = MutableSharedFlow<UserLocation>(replay = 1)
+        val updates = MutableSharedFlow<Location>(replay = 1)
 
         override fun observeLocationEnabled(): Flow<Boolean> = enabledFlow.asStateFlow()
 
         override suspend fun getCurrentLocation(): LocationResult = currentLocationResult
 
-        override fun observeLocationUpdates(intervalMillis: Long): Flow<UserLocation> {
+        override fun observeLocationUpdates(intervalMillis: Long): Flow<Location> {
             lastObservedIntervalMillis = intervalMillis
             return updates
         }
@@ -34,6 +37,21 @@ class LocationRepositoryImplTest {
 
     private fun createRepository(client: FakeLocationClient = FakeLocationClient()): LocationRepositoryImpl =
         LocationRepositoryImpl(locationClient = client)
+
+    private fun mockLocation(
+        latitude: Double,
+        longitude: Double,
+        accuracy: Float? = null,
+        time: Long = 0L,
+    ): Location = mock(Location::class.java).apply {
+        `when`(this.latitude).thenReturn(latitude)
+        `when`(this.longitude).thenReturn(longitude)
+        `when`(hasAccuracy()).thenReturn(accuracy != null)
+        if (accuracy != null) {
+            `when`(this.accuracy).thenReturn(accuracy)
+        }
+        `when`(this.time).thenReturn(time)
+    }
 
     @Test
     fun observeLocationEnabled_delegatesToLocationClient() = runTest {
@@ -52,7 +70,7 @@ class LocationRepositoryImplTest {
     @Test
     fun getCurrentLocation_returnsLocationClientResult() = runTest {
         val expected = LocationResult.Success(
-            UserLocation(latitude = 10.7769, longitude = 106.7009, accuracyMeters = 10f),
+            mockLocation(latitude = 10.7769, longitude = 106.7009, accuracy = 10f),
         )
         val client = FakeLocationClient()
         val repository = createRepository(client)
@@ -71,18 +89,24 @@ class LocationRepositoryImplTest {
     }
 
     @Test
-    fun observeLocation_forwardsIntervalAndStreamsUserLocations() = runTest {
+    fun observeLocation_forwardsIntervalAndMapsToLocationData() = runTest {
         val client = FakeLocationClient()
         val repository = createRepository(client)
-        val first = UserLocation(latitude = 10.1, longitude = 106.1)
-        val second = UserLocation(latitude = 10.2, longitude = 106.2)
+        val first = mockLocation(latitude = 10.1, longitude = 106.1, accuracy = 12.5f, time = 1_000L)
+        val second = mockLocation(latitude = 10.2, longitude = 106.2, accuracy = null, time = 2_000L)
 
         repository.observeLocation(intervalMillis = 2_500L).test {
             assertEquals(2_500L, client.lastObservedIntervalMillis)
             client.updates.emit(first)
-            assertEquals(first, awaitItem())
+            assertEquals(
+                LocationData(latitude = 10.1, longitude = 106.1, accuracyMeters = 12.5f, timestampMillis = 1_000L),
+                awaitItem(),
+            )
             client.updates.emit(second)
-            assertEquals(second, awaitItem())
+            assertEquals(
+                LocationData(latitude = 10.2, longitude = 106.2, accuracyMeters = null, timestampMillis = 2_000L),
+                awaitItem(),
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }

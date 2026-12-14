@@ -1,4 +1,4 @@
-package com.example.shine.core.location
+package com.example.shine.feature.map.service
 
 import android.app.Service
 import android.content.Intent
@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
+import com.example.shine.feature.map.utils.LocationServiceConstants
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -18,7 +19,7 @@ class LocationService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action != LocationConstants.ACTION_START_TRACKING) {
+        if (intent?.action != LocationServiceConstants.ACTION_START_TRACKING) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -33,7 +34,7 @@ class LocationService : Service() {
         try {
             ServiceCompat.startForeground(
                 this,
-                LocationConstants.TRACKING_NOTIFICATION_ID,
+                LocationServiceConstants.TRACKING_NOTIFICATION_ID,
                 notification,
                 foregroundServiceType,
             )

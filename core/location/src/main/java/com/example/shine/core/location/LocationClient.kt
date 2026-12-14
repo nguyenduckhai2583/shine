@@ -1,6 +1,7 @@
 package com.example.shine.core.location
 
-import com.example.shine.core.model.UserLocation
+import android.location.Location
+import com.example.shine.core.location.model.LocationResult
 import kotlinx.coroutines.flow.Flow
 
 interface LocationClient {
@@ -8,5 +9,5 @@ interface LocationClient {
 
     suspend fun getCurrentLocation(): LocationResult
 
-    fun observeLocationUpdates(intervalMillis: Long): Flow<UserLocation>
+    fun observeLocationUpdates(intervalMillis: Long): Flow<Location>
 }
