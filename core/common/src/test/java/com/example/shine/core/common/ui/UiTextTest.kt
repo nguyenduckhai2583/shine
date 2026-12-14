@@ -3,7 +3,10 @@ package com.example.shine.core.common.ui
 import com.example.shine.core.common.R
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.common.error.shouldRetry
+import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,5 +44,33 @@ class UiTextTest {
     fun throwableToUiText_withNullOrBlankMessage_returnsUnknownResource() {
         assertEquals(UiText.Resource(R.string.error_unknown), IllegalStateException().toUiText())
         assertEquals(UiText.Resource(R.string.error_unknown), IllegalStateException("   ").toUiText())
+    }
+
+    @Test
+    fun appExceptionToUiText_mapsTimeoutAndBadRequest() {
+        assertEquals(
+            UiText.Resource(R.string.error_timeout),
+            AppException(AppErrorEnum.TIMEOUT).toUiText(),
+        )
+        assertEquals(
+            UiText.Raw("Wrong password"),
+            AppException(AppErrorEnum.BAD_REQUEST, errorMessage = "Wrong password", statusCode = 400).toUiText(),
+        )
+        assertEquals(
+            UiText.Resource(R.string.error_unknown),
+            AppException(AppErrorEnum.BAD_REQUEST, statusCode = 400).toUiText(),
+        )
+    }
+
+    @Test
+    fun throwable_shouldRetry_classifiesRetryableAndPermanentErrors() {
+        assertTrue(IOException("Reset").shouldRetry)
+        assertTrue(AppException(AppErrorEnum.NO_INTERNET).shouldRetry)
+        assertTrue(AppException(AppErrorEnum.TIMEOUT).shouldRetry)
+        assertTrue(AppException(AppErrorEnum.SERVER, statusCode = 503).shouldRetry)
+        assertTrue(AppException(AppErrorEnum.BAD_REQUEST, statusCode = 429).shouldRetry)
+        assertFalse(AppException(AppErrorEnum.BAD_REQUEST, statusCode = 400).shouldRetry)
+        assertFalse(AppException(AppErrorEnum.UNKNOWN).shouldRetry)
+        assertFalse(IllegalStateException("Bug").shouldRetry)
     }
 }

@@ -4,14 +4,12 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.shine.core.common.error.AppErrorEnum
-import com.example.shine.core.common.error.AppException
+import com.example.shine.core.common.error.shouldRetry
 import com.example.shine.core.crashlytics.CrashReporter
 import com.example.shine.core.data.repository.NotificationRepository
 import com.example.shine.core.session.SessionManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import java.io.IOException
 
 @HiltWorker
 class SyncFcmTokenWorker @AssistedInject constructor(
@@ -33,23 +31,12 @@ class SyncFcmTokenWorker @AssistedInject constructor(
         val error = notificationRepository.registerFcmToken(token).exceptionOrNull()
             ?: return Result.success()
 
-        return if (error.isTransientError()) {
+        return if (error.shouldRetry) {
             Result.retry()
         } else {
             crashReporter.recordException(error)
             Result.failure()
         }
-    }
-
-    private fun Throwable.isTransientError(): Boolean = when (this) {
-        is IOException -> true
-        is AppException -> when (type) {
-            AppErrorEnum.NO_INTERNET,
-            AppErrorEnum.SERVER,
-            -> true
-            AppErrorEnum.UNKNOWN -> false
-        }
-        else -> false
     }
 
     companion object {

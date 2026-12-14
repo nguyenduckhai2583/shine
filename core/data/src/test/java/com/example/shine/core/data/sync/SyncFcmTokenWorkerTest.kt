@@ -122,12 +122,23 @@ class SyncFcmTokenWorkerTest {
     @Test
     fun doWork_whenPermanentError_recordsCrashAndReturnsFailure() = runTest {
         sessionLocal.save(testSession())
-        val error = AppException(AppErrorEnum.UNKNOWN, errorMessage = "Bad request")
+        val error = AppException(AppErrorEnum.BAD_REQUEST, errorMessage = "Bad request", statusCode = 400)
         notificationRepository.nextRegisterResult = Result.failure(error)
 
         val result = createWorker().doWork()
 
         assertEquals(ListenableWorker.Result.failure(), result)
         assertEquals(listOf(error), crashReporter.recordedExceptions)
+    }
+
+    @Test
+    fun doWork_whenTimeoutError_returnsRetry() = runTest {
+        sessionLocal.save(testSession())
+        notificationRepository.nextRegisterResult = Result.failure(AppException(AppErrorEnum.TIMEOUT))
+
+        val result = createWorker().doWork()
+
+        assertEquals(ListenableWorker.Result.retry(), result)
+        assertTrue(crashReporter.recordedExceptions.isEmpty())
     }
 }

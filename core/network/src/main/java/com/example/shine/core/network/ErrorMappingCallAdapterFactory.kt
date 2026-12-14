@@ -14,6 +14,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import java.io.IOException
 import java.lang.reflect.Type
+import java.net.SocketTimeoutException
 
 class ErrorMappingCallAdapterFactory(private val json: Json) : CallAdapter.Factory() {
 
@@ -77,11 +78,12 @@ class ErrorMappingCallAdapterFactory(private val json: Json) : CallAdapter.Facto
     private fun Throwable.toAppException(): AppException = when (this) {
         is AppException -> this
         is HttpException -> AppException(
-            type = AppErrorEnum.SERVER,
+            type = if (code() in 400..499) AppErrorEnum.BAD_REQUEST else AppErrorEnum.SERVER,
             errorMessage = parseMessage(),
             statusCode = code(),
             cause = this,
         )
+        is SocketTimeoutException -> AppException(type = AppErrorEnum.TIMEOUT, cause = this)
         is IOException -> AppException(type = AppErrorEnum.NO_INTERNET, cause = this)
         else -> AppException(type = AppErrorEnum.UNKNOWN, cause = this)
     }

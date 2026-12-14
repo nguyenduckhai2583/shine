@@ -9,6 +9,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,6 +19,7 @@ import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
+import java.util.concurrent.TimeUnit
 
 class ErrorMappingCallAdapterFactoryTest {
 
@@ -55,12 +57,12 @@ class ErrorMappingCallAdapterFactoryTest {
     }
 
     @Test
-    fun httpError_mapsToServerWithBackendMessage() = runBlocking {
+    fun httpClientError_mapsToBadRequestWithBackendMessage() = runBlocking {
         server.enqueue(MockResponse(code = 400, body = """{"message":"Wrong password"}"""))
 
         val error = captureError { api.item() }
 
-        assertEquals(AppErrorEnum.SERVER, error.type)
+        assertEquals(AppErrorEnum.BAD_REQUEST, error.type)
         assertEquals("Wrong password", error.errorMessage)
         assertEquals(400, error.statusCode)
     }
@@ -74,6 +76,26 @@ class ErrorMappingCallAdapterFactoryTest {
         assertEquals(AppErrorEnum.SERVER, error.type)
         assertNull(error.errorMessage)
         assertEquals(500, error.statusCode)
+    }
+
+    @Test
+    fun socketTimeout_mapsToTimeout() = runBlocking {
+        val timeoutApi = Retrofit.Builder()
+            .baseUrl(server.url("/"))
+            .client(OkHttpClient.Builder().readTimeout(100, TimeUnit.MILLISECONDS).build())
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .addCallAdapterFactory(ErrorMappingCallAdapterFactory(json))
+            .build()
+            .create(TestApi::class.java)
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .body("""{"name":"general"}""")
+                .headersDelay(500, TimeUnit.MILLISECONDS)
+                .build(),
+        )
+
+        assertEquals(AppErrorEnum.TIMEOUT, captureError { timeoutApi.item() }.type)
     }
 
     @Test

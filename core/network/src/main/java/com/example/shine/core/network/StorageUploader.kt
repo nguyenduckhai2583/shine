@@ -14,6 +14,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.ByteString
 import java.io.IOException
+import java.net.SocketTimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,13 +47,16 @@ open class StorageUploader @Inject constructor(
 
         val response = try {
             unauthenticatedClient.newCall(request).execute()
+        } catch (e: SocketTimeoutException) {
+            throw AppException(AppErrorEnum.TIMEOUT, cause = e)
         } catch (e: IOException) {
             throw AppException(AppErrorEnum.NO_INTERNET, cause = e)
         }
 
         response.use {
             if (!it.isSuccessful) {
-                throw AppException(AppErrorEnum.SERVER)
+                val errorType = if (it.code in 400..499) AppErrorEnum.BAD_REQUEST else AppErrorEnum.SERVER
+                throw AppException(type = errorType, statusCode = it.code)
             }
         }
     }

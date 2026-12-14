@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.common.error.shouldRetry
 import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.R
 import com.example.shine.core.database.dao.ChannelDao
@@ -18,7 +18,6 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.io.IOException
 
 @HiltWorker
 class SyncChannelsWorker @AssistedInject constructor(
@@ -60,7 +59,7 @@ class SyncChannelsWorker @AssistedInject constructor(
         )
 
     private suspend fun resolveSyncFailure(localId: String, error: Throwable): SyncResult {
-        return if (error.isTransientError()) {
+        return if (error.shouldRetry) {
             SyncResult.Retry
         } else {
             val message = when (error) {
@@ -71,16 +70,6 @@ class SyncChannelsWorker @AssistedInject constructor(
             channelDao.markSyncError(localId = localId, errorMessage = message)
             SyncResult.Failure(message)
         }
-    }
-
-    private fun Throwable.isTransientError(): Boolean = when (this) {
-        is IOException -> true
-        is AppException -> when (type) {
-            AppErrorEnum.NO_INTERNET,
-            AppErrorEnum.SERVER -> true
-            AppErrorEnum.UNKNOWN -> false
-        }
-        else -> false
     }
 
     private sealed interface SyncResult {

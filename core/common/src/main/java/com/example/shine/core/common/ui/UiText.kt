@@ -46,6 +46,8 @@ fun Throwable.toUiText(): UiText = when (this) {
 @StringRes
 fun AppErrorEnum.toStringRes(): Int = when (this) {
     AppErrorEnum.NO_INTERNET -> R.string.error_no_internet
+    AppErrorEnum.TIMEOUT -> R.string.error_timeout
+    AppErrorEnum.BAD_REQUEST -> R.string.error_unknown
     AppErrorEnum.SERVER -> R.string.error_server
     AppErrorEnum.UNKNOWN -> R.string.error_unknown
 }

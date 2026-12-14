@@ -98,7 +98,11 @@ class SyncChannelsWorkerTest {
                 syncStatus = SyncStatus.PENDING,
             ),
         )
-        chatApi.nextError = AppException(AppErrorEnum.UNKNOWN, errorMessage = "Invalid channel name")
+        chatApi.nextError = AppException(
+            type = AppErrorEnum.BAD_REQUEST,
+            errorMessage = "Invalid channel name",
+            statusCode = 400,
+        )
 
         val result = createWorker().doWork()
 
@@ -106,6 +110,24 @@ class SyncChannelsWorkerTest {
         val errored = channelDao.getChannel("local-1")
         assertEquals(SyncStatus.ERROR, errored?.syncStatus)
         assertEquals("Invalid channel name", errored?.syncErrorMessage)
+    }
+
+    @Test
+    fun doWork_rateLimitedError_returnsRetryAndKeepsPending() = runTest {
+        channelDao.upsertChannel(
+            ChannelEntity(
+                localId = "local-1",
+                workspaceId = "ws-1",
+                name = "Engineering",
+                syncStatus = SyncStatus.PENDING,
+            ),
+        )
+        chatApi.nextError = AppException(type = AppErrorEnum.BAD_REQUEST, statusCode = 429)
+
+        val result = createWorker().doWork()
+
+        assertEquals(ListenableWorker.Result.retry(), result)
+        assertEquals(SyncStatus.PENDING, channelDao.getChannel("local-1")?.syncStatus)
     }
 
     @Test
