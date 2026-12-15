@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -114,13 +115,18 @@ fun DmsContent(
                     onRefresh = onRefresh,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("dms_list"),
+                    ) {
                         items(uiState.dms, key = { it.id }) { dm ->
                             val isSelected = dm.id == selectedDmId
                             DirectMessageItem(
                                 dm = dm,
                                 isSelected = isSelected,
                                 onClick = { onDmClick(dm) },
+                                modifier = Modifier.testTag("dm_item"),
                             )
                             HorizontalDivider()
                         }

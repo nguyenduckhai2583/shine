@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -70,7 +71,7 @@ fun WorkspaceListScreen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.testTag("workspace_list_screen"),
         topBar = {
             ShineTopAppBar(
                 title = "Workspaces",
@@ -156,6 +157,7 @@ fun WorkspaceListScreen(
                                 workspace = workspace,
                                 isSelected = isSelected,
                                 onClick = { if (!uiState.isSubmitting) onSelectWorkspace(workspace.id) },
+                                modifier = Modifier.testTag("workspace_item"),
                             )
                         }
                     }
@@ -167,7 +169,8 @@ fun WorkspaceListScreen(
                         enabled = uiState.canSubmit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
+                            .height(50.dp)
+                            .testTag("workspace_continue_button"),
                     ) {
                         if (uiState.isSubmitting) {
                             CircularProgressIndicator(

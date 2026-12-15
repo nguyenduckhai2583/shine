@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -84,7 +85,7 @@ fun SignInScreen(
             .collect { onPasswordChange(it) }
     }
 
-    Scaffold(modifier = modifier) { innerPadding ->
+    Scaffold(modifier = modifier.testTag("sign_in_screen")) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -121,7 +122,9 @@ fun SignInScreen(
                     onKeyboardAction = {
                         focusManager.moveFocus(FocusDirection.Down)
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sign_in_email"),
                 )
 
                 OutlinedSecureTextField(
@@ -158,7 +161,9 @@ fun SignInScreen(
                         focusManager.clearFocus()
                         onSignIn()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sign_in_password"),
                 )
 
                 uiState.errorMessage?.let { message ->
@@ -177,7 +182,8 @@ fun SignInScreen(
                     enabled = uiState.canSubmit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(48.dp)
+                        .testTag("sign_in_button"),
                 ) {
                     if (uiState.isLoading) {
                         CircularProgressIndicator(

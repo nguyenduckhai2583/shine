@@ -27,6 +27,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.shine.android.test)
 }
 
@@ -110,6 +111,19 @@ android {
     }
 }
 
+androidComponents {
+    finalizeDsl { extension ->
+        val debugSigning = extension.signingConfigs.getByName("debug")
+        listOf("nonMinifiedRelease", "benchmarkRelease").forEach { buildTypeName ->
+            extension.buildTypes.findByName(buildTypeName)?.signingConfig = debugSigning
+        }
+    }
+}
+
+baselineProfile {
+    automaticGenerationDuringBuild = false
+}
+
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
@@ -165,6 +179,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(projects.benchmarks)
 
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)

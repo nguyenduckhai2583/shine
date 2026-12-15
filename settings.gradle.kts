@@ -27,6 +27,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Shine"
 include(":app")
+include(":benchmarks")
 include(":core:model")
 include(":core:common")
 include(":core:crashlytics")

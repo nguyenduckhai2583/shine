@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.common.permission.AppPermission
@@ -120,18 +121,21 @@ fun HomeScreen(
                     onClick = { onSelectTab(HomeTab.Channels) },
                     icon = { Icon(Icons.Filled.Tag, contentDescription = stringResource(R.string.home_tab_channels)) },
                     label = { Text(stringResource(R.string.home_tab_channels)) },
+                    modifier = Modifier.testTag("home_tab_channels"),
                 )
                 item(
                     selected = selectedTab == HomeTab.Dms,
                     onClick = { onSelectTab(HomeTab.Dms) },
                     icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.home_tab_dms)) },
                     label = { Text(stringResource(R.string.home_tab_dms)) },
+                    modifier = Modifier.testTag("home_tab_dms"),
                 )
                 item(
                     selected = selectedTab == HomeTab.Settings,
                     onClick = { onSelectTab(HomeTab.Settings) },
                     icon = { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_tab_settings)) },
                     label = { Text(stringResource(R.string.home_tab_settings)) },
+                    modifier = Modifier.testTag("home_tab_settings"),
                 )
             },
         ) {

@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -175,7 +176,9 @@ fun ChannelsContent(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("channels_list"),
                         contentPadding = PaddingValues(bottom = 88.dp),
                     ) {
                         items(uiState.channels, key = { it.id }) { channel ->
@@ -190,7 +193,9 @@ fun ChannelsContent(
                                         SyncStatus.PENDING -> { /* Disabled */ }
                                     }
                                 },
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier
+                                    .animateItem()
+                                    .testTag("channel_item"),
                             )
                             HorizontalDivider(modifier = Modifier.animateItem())
                         }
