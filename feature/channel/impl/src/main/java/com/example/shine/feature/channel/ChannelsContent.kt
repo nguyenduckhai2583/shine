@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.SyncStatus
+import com.example.shine.core.navigation.sharedBounds
 
 @Composable
 fun ChannelsRoute(
@@ -256,7 +257,8 @@ private fun ChannelItem(
         },
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .sharedBounds(key = "channel_${channel.id}"),
     ) {
         ListItem(
             colors = ListItemDefaults.colors(

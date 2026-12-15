@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Channel
+import com.example.shine.core.navigation.sharedBounds
 import java.text.DateFormat
 import java.util.Date
 
@@ -34,12 +35,14 @@ import java.util.Date
 fun ChannelDetailRoute(
     viewModel: ChannelDetailViewModel,
     modifier: Modifier = Modifier,
+    channelId: String = "",
     onBack: (() -> Unit)? = null,
     onNavigateToSettings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ChannelDetailScreen(
         uiState = uiState,
+        channelId = channelId,
         onBack = onBack,
         modifier = modifier,
         onNavigateToSettings = onNavigateToSettings,
@@ -50,11 +53,12 @@ fun ChannelDetailRoute(
 fun ChannelDetailScreen(
     uiState: ChannelDetailUiState,
     modifier: Modifier = Modifier,
+    channelId: String = "",
     onBack: (() -> Unit)? = null,
     onNavigateToSettings: () -> Unit = {},
 ) {
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.sharedBounds(key = "channel_$channelId"),
         topBar = {
             ShineTopAppBar(
                 title = when (uiState) {

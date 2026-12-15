@@ -57,6 +57,7 @@ import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.component.PermissionSettingsDialog
 import com.example.shine.core.model.AppLanguage
 import com.example.shine.core.model.AppTheme
+import com.example.shine.core.navigation.sharedElement
 
 @Composable
 fun SettingsRoute(
@@ -125,6 +126,7 @@ fun SettingsContent(
         ) {
             Box(
                 modifier = Modifier
+                    .sharedElement(key = "user_avatar")
                     .size(56.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),

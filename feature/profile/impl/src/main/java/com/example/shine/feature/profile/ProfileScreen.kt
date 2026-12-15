@@ -51,6 +51,7 @@ import com.example.shine.core.designsystem.component.MediaPickerType
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
+import com.example.shine.core.navigation.sharedElement
 import com.example.shine.feature.profile.api.PROFILE_AVATAR_RESULT_KEY
 import kotlin.math.sqrt
 
@@ -131,6 +132,7 @@ fun ProfileScreen(
                 // Avatar image / initials
                 Box(
                     modifier = Modifier
+                        .sharedElement(key = "user_avatar")
                         .size(avatarRadius * 2)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer)

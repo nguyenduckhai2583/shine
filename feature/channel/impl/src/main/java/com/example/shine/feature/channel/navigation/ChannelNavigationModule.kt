@@ -50,6 +50,7 @@ object ChannelNavigationModule {
                 )
             ChannelDetailRoute(
                 viewModel = viewModel,
+                channelId = key.channelId,
                 onBack = rememberDetailOnBack(navigator),
                 onNavigateToSettings = {
                     navigator.navigate(

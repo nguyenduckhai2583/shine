@@ -1,6 +1,8 @@
 package com.example.shine.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -24,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,6 +47,7 @@ import com.example.shine.R
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.AuthenticatedNavKey
 import com.example.shine.core.navigation.EntryProviderInstaller
+import com.example.shine.core.navigation.LocalSharedTransitionScope
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
 import com.example.shine.core.navigation.rememberAppNavigator
 import com.example.shine.feature.auth.api.SignInNavKey
@@ -104,7 +108,7 @@ fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
     }
 }
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 private fun ShineNavDisplay(
     authState: AuthState,
@@ -149,19 +153,23 @@ private fun ShineNavDisplay(
 
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
 
-    NavDisplay(
-        backStack = navigator.backStack,
-        onBack = { navigator.pop() },
-        sceneStrategies = listOf(listDetailStrategy),
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-            rememberResultEventBusNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            entryProviderInstallers.forEach { installer ->
-                installer.install(this, navigator)
-            }
-        },
-    )
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavDisplay(
+                backStack = navigator.backStack,
+                onBack = { navigator.pop() },
+                sceneStrategies = listOf(listDetailStrategy),
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                    rememberResultEventBusNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    entryProviderInstallers.forEach { installer ->
+                        installer.install(this, navigator)
+                    }
+                },
+            )
+        }
+    }
 }
