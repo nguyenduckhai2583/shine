@@ -151,7 +151,11 @@ fun WorkspaceListScreen(
                             .fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        items(uiState.workspaces, key = { it.id }) { workspace ->
+                        items(
+                            items = uiState.workspaces,
+                            key = { it.id },
+                            contentType = { "workspace_card" },
+                        ) { workspace ->
                             val isSelected = workspace.id == uiState.selectedWorkspaceId
                             WorkspaceCard(
                                 workspace = workspace,

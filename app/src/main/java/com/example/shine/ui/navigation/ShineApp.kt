@@ -2,7 +2,6 @@ package com.example.shine.ui.navigation
 
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -117,7 +116,7 @@ fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
     }
 }
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 private fun ShineNavDisplay(
     authState: AuthState,
@@ -161,6 +160,13 @@ private fun ShineNavDisplay(
     }
 
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+    val resolvedEntryProvider = remember(entryProviderInstallers, navigator) {
+        entryProvider {
+            entryProviderInstallers.forEach { installer ->
+                installer.install(this, navigator)
+            }
+        }
+    }
 
     SharedTransitionLayout {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
@@ -173,11 +179,7 @@ private fun ShineNavDisplay(
                     rememberViewModelStoreNavEntryDecorator(),
                     rememberResultEventBusNavEntryDecorator(),
                 ),
-                entryProvider = entryProvider {
-                    entryProviderInstallers.forEach { installer ->
-                        installer.install(this, navigator)
-                    }
-                },
+                entryProvider = resolvedEntryProvider,
             )
         }
     }

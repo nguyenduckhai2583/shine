@@ -19,18 +19,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Channel
 import com.example.shine.core.navigation.sharedBounds
-import java.text.DateFormat
-import java.util.Date
 
 @Composable
 fun ChannelDetailRoute(
@@ -115,8 +115,14 @@ private fun ChannelInfo(channel: Channel) {
         channel.categoryName?.let { InfoRow("Category", it) }
         InfoRow("Encrypted", if (channel.isEncrypted) "Yes" else "No")
         if (channel.isDefault) InfoRow("Default channel", "Yes")
-        channel.createdAt?.let { InfoRow("Created", formatEpochSeconds(it)) }
-        channel.lastActivityAt?.let { InfoRow("Last activity", formatEpochSeconds(it)) }
+        channel.createdAt?.let { createdAt ->
+            val formattedCreatedAt = remember(createdAt) { TimeFormatter.formatDateTime(createdAt) }
+            InfoRow("Created", formattedCreatedAt)
+        }
+        channel.lastActivityAt?.let { lastActivityAt ->
+            val formattedLastActivityAt = remember(lastActivityAt) { TimeFormatter.formatDateTime(lastActivityAt) }
+            InfoRow("Last activity", formattedLastActivityAt)
+        }
     }
 }
 
@@ -128,9 +134,6 @@ private fun InfoRow(label: String, value: String) {
     )
     HorizontalDivider()
 }
-
-private fun formatEpochSeconds(seconds: Long): String =
-    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(seconds * 1000))
 
 @Preview(showBackground = true)
 @Composable

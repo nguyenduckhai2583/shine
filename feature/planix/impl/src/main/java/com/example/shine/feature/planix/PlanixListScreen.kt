@@ -31,6 +31,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.common.ui.UiText
@@ -134,6 +135,7 @@ fun PlanixListScreen(
                             items(
                                 count = projects.itemCount,
                                 key = projects.itemKey { it.id },
+                                contentType = projects.itemContentType { "project" },
                             ) { index ->
                                 val project = projects[index]
                                 if (project != null) {
@@ -146,7 +148,10 @@ fun PlanixListScreen(
                             }
 
                             if (appendLoadState is LoadState.Loading) {
-                                item {
+                                item(
+                                    key = "append_loading",
+                                    contentType = "append_loading",
+                                ) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -159,7 +164,10 @@ fun PlanixListScreen(
                             }
 
                             if (appendLoadState is LoadState.Error) {
-                                item {
+                                item(
+                                    key = "append_error",
+                                    contentType = "append_error",
+                                ) {
                                     val error = (appendLoadState.error as? AppException)?.toUiText()
                                         ?: UiText.Resource(CommonR.string.error_unknown)
                                     Box(

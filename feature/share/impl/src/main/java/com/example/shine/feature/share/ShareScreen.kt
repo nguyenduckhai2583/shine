@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -28,9 +29,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.SubcomposeAsyncImage
+import coil.compose.AsyncImage
 import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.component.SearchTextField
 import com.example.shine.core.designsystem.component.ShineTopAppBar
@@ -159,6 +162,12 @@ fun ShareScreen(
                                     is ShareTarget.DmTarget -> "dm_${target.id}"
                                 }
                             },
+                            contentType = { target ->
+                                when (target) {
+                                    is ShareTarget.ChannelTarget -> "channel"
+                                    is ShareTarget.DmTarget -> "dm"
+                                }
+                            },
                         ) { target ->
                             ShareTargetRow(
                                 target = target,
@@ -182,6 +191,8 @@ private fun SharedMediaPreviewRow(
 ) {
     if (imageUris.isEmpty()) return
 
+    val contentDescription = stringResource(R.string.share_image_preview_description)
+
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
@@ -189,13 +200,14 @@ private fun SharedMediaPreviewRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(
+        itemsIndexed(
             items = imageUris,
-            key = { it },
-        ) { uri ->
+            key = { index, uri -> "${index}_$uri" },
+            contentType = { _, _ -> "preview_image" },
+        ) { _, uri ->
             PreviewImageItem(
                 uri = uri,
-                contentDescription = stringResource(R.string.share_image_preview_description),
+                contentDescription = contentDescription,
                 modifier = Modifier
                     .size(120.dp)
                     .clip(RoundedCornerShape(12.dp))
@@ -211,24 +223,13 @@ private fun PreviewImageItem(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    SubcomposeAsyncImage(
+    val errorPainter = rememberVectorPainter(Icons.Default.BrokenImage)
+    AsyncImage(
         model = uri,
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
+        error = errorPainter,
         modifier = modifier,
-        error = {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.BrokenImage,
-                    contentDescription = stringResource(R.string.share_image_load_error_description),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        },
     )
 }
 
@@ -237,19 +238,20 @@ private fun ShareTargetRow(
     target: ShareTarget,
     onClick: () -> Unit,
 ) {
-    val timeLabel = TimeFormatter.formatTimeAgo(target.recencySeconds)
-    val (icon, iconTint, subtitle) = when (target) {
-        is ShareTarget.ChannelTarget -> Triple(
-            if (target.channel.isPrivate) Icons.Default.Lock else Icons.Default.Tag,
-            MaterialTheme.colorScheme.primary,
-            target.channel.categoryName ?: stringResource(R.string.share_channel_label),
-        )
-
-        is ShareTarget.DmTarget -> Triple(
-            Icons.Default.AccountCircle,
-            MaterialTheme.colorScheme.secondary,
-            stringResource(R.string.share_dm_label),
-        )
+    val timeLabel = remember(target.recencySeconds) {
+        TimeFormatter.formatTimeAgo(target.recencySeconds)
+    }
+    val icon = when (target) {
+        is ShareTarget.ChannelTarget -> if (target.channel.isPrivate) Icons.Default.Lock else Icons.Default.Tag
+        is ShareTarget.DmTarget -> Icons.Default.AccountCircle
+    }
+    val iconTint = when (target) {
+        is ShareTarget.ChannelTarget -> MaterialTheme.colorScheme.primary
+        is ShareTarget.DmTarget -> MaterialTheme.colorScheme.secondary
+    }
+    val subtitle = when (target) {
+        is ShareTarget.ChannelTarget -> target.channel.categoryName ?: stringResource(R.string.share_channel_label)
+        is ShareTarget.DmTarget -> stringResource(R.string.share_dm_label)
     }
 
     ListItem(

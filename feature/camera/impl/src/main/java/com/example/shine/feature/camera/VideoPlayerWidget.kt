@@ -20,10 +20,11 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,8 +81,12 @@ fun VideoPlayerWidget(
         }
     }
 
-    LaunchedEffect(isPlaying) {
-        exoPlayer.playWhenReady = isPlaying
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
+
+    SideEffect {
+        if (exoPlayer.playWhenReady != isPlaying) {
+            exoPlayer.playWhenReady = isPlaying
+        }
     }
 
     DisposableEffect(lifecycleOwner, exoPlayer) {
@@ -91,7 +96,7 @@ fun VideoPlayerWidget(
                     exoPlayer.pause()
                 }
                 Lifecycle.Event.ON_RESUME -> {
-                    if (isPlaying) {
+                    if (currentIsPlaying) {
                         exoPlayer.play()
                     }
                 }
@@ -136,9 +141,10 @@ fun VideoPlayerWidget(
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (!isPrepared && thumbnail != null) {
+        val thumbnailBitmap = remember(thumbnail) { thumbnail?.asImageBitmap() }
+        if (!isPrepared && thumbnailBitmap != null) {
             Image(
-                bitmap = thumbnail.asImageBitmap(),
+                bitmap = thumbnailBitmap,
                 contentDescription = "Video Thumbnail",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),

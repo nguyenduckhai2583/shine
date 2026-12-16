@@ -1,9 +1,10 @@
 package com.example.shine.core.navigation
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
@@ -12,6 +13,27 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
  * without coupling screen signatures to animation scopes.
  */
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
+
+/**
+ * Holds resolved transition scopes so parent containers can resolve [LocalSharedTransitionScope]
+ * and `LocalNavAnimatedContentScope` once and propagate them into lazy items.
+ */
+class SharedTransitionScopes(
+    val sharedScope: SharedTransitionScope,
+    val animatedScope: AnimatedVisibilityScope,
+)
+
+@Composable
+fun rememberSharedTransitionScopes(): SharedTransitionScopes? {
+    val sharedScope = LocalSharedTransitionScope.current ?: return null
+    val animatedScope = LocalNavAnimatedContentScope.current
+    return remember(sharedScope, animatedScope) {
+        SharedTransitionScopes(
+            sharedScope = sharedScope,
+            animatedScope = animatedScope,
+        )
+    }
+}
 
 /**
  * Applies a Navigation 3 shared element transition for [key] when both
@@ -35,7 +57,6 @@ fun Modifier.sharedElement(key: Any): Modifier {
  * [LocalSharedTransitionScope] and `LocalNavAnimatedContentScope` are present.
  * Returns `this` unchanged in standalone previews or tests outside `NavDisplay`.
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedBounds(key: Any): Modifier {
     val sharedScope = LocalSharedTransitionScope.current ?: return this

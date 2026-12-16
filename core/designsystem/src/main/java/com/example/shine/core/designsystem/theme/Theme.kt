@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -105,14 +106,16 @@ fun ShineTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colorScheme = when (themeBrand) {
-        ShineThemeBrand.OCEAN -> OceanColorScheme
-        ShineThemeBrand.DEFAULT -> when {
-            dynamicColor && supportsDynamicTheming() -> {
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val colorScheme = remember(context, darkTheme, themeBrand, dynamicColor) {
+        when (themeBrand) {
+            ShineThemeBrand.OCEAN -> OceanColorScheme
+            ShineThemeBrand.DEFAULT -> when {
+                dynamicColor && supportsDynamicTheming() -> {
+                    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                }
+                darkTheme -> DarkDefaultColorScheme
+                else -> LightDefaultColorScheme
             }
-            darkTheme -> DarkDefaultColorScheme
-            else -> LightDefaultColorScheme
         }
     }
 

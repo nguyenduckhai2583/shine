@@ -157,12 +157,9 @@ fun HomeScreen(
                         .consumeWindowInsets(innerPadding),
                 ) {
                     if (uiState.isSwitchingWorkspace) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator()
-                        }
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center),
+                        )
                     } else {
                         key(uiState.selectedWorkspaceId) {
                             when (selectedTab) {

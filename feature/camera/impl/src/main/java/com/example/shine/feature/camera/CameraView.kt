@@ -14,6 +14,7 @@ import androidx.camera.core.SurfaceOrientedMeteringPointFactory
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.ZoomState
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.lifecycle.awaitInstance
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Quality
@@ -27,7 +28,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -119,11 +120,17 @@ fun CameraView(
 
     LaunchedEffect(Unit) {
         val cameraProvider = runCatching {
-            ProcessCameraProvider.getInstance(context).get()
+            ProcessCameraProvider.awaitInstance(context)
         }.getOrNull() ?: return@LaunchedEffect
 
-        val hasBackCamera = runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) }.getOrDefault(defaultValue = false)
-        val hasFrontCamera = runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) }.getOrDefault(defaultValue = false)
+        val hasBackCamera =
+            runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) }.getOrDefault(
+                defaultValue = false
+            )
+        val hasFrontCamera =
+            runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) }.getOrDefault(
+                defaultValue = false
+            )
 
         val detectedLenses = buildList {
             if (hasBackCamera) add(CameraLens.BACK)
@@ -135,7 +142,7 @@ fun CameraView(
 
     LaunchedEffect(cameraSelector) {
         val cameraProvider = runCatching {
-            ProcessCameraProvider.getInstance(context).get()
+            ProcessCameraProvider.awaitInstance(context)
         }.getOrNull() ?: return@LaunchedEffect
 
         val preview = Preview.Builder().build().also {
@@ -189,13 +196,14 @@ fun CameraView(
         }
     }
 
-    BoxWithConstraints(
+    val containerSize = LocalWindowInfo.current.containerSize
+    val isLandscape = containerSize.width > containerSize.height
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        val isLandscape = maxWidth > maxHeight
-
         CameraScaffold(
             isLandscape = isLandscape,
             viewfinder = {
@@ -258,43 +266,39 @@ private fun CameraViewfinder(
     maxZoomRatio: Float,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        surfaceRequest?.let { request ->
-            CameraXViewfinder(
-                surfaceRequest = request,
-                coordinateTransformer = coordinateTransformer,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(boundCamera) {
-                        detectTransformGestures { _, _, zoom, _ ->
-                            boundCamera?.let { camera ->
-                                val targetZoom = (currentZoomRatio * zoom).coerceIn(
-                                    minZoomRatio,
-                                    maxZoomRatio,
-                                )
-                                camera.cameraControl.setZoomRatio(targetZoom)
-                            }
-                        }
+    val request = surfaceRequest ?: return
+    CameraXViewfinder(
+        surfaceRequest = request,
+        coordinateTransformer = coordinateTransformer,
+        modifier = modifier
+            .pointerInput(boundCamera) {
+                detectTransformGestures { _, _, zoom, _ ->
+                    boundCamera?.let { camera ->
+                        val targetZoom = (currentZoomRatio * zoom).coerceIn(
+                            minZoomRatio,
+                            maxZoomRatio,
+                        )
+                        camera.cameraControl.setZoomRatio(targetZoom)
                     }
-                    .pointerInput(boundCamera, surfaceRequest) {
-                        detectTapGestures { offset ->
-                            val camera = boundCamera ?: return@detectTapGestures
-                            val surfaceCoords = with(coordinateTransformer) { offset.transform() }
-                            val factory = SurfaceOrientedMeteringPointFactory(
-                                request.resolution.width.toFloat(),
-                                request.resolution.height.toFloat(),
-                            )
-                            val point = factory.createPoint(surfaceCoords.x, surfaceCoords.y)
-                            val action = FocusMeteringAction.Builder(
-                                point,
-                                FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE,
-                            ).setAutoCancelDuration(3, TimeUnit.SECONDS).build()
-                            camera.cameraControl.startFocusAndMetering(action)
-                        }
-                    },
-            )
-        }
-    }
+                }
+            }
+            .pointerInput(boundCamera, surfaceRequest) {
+                detectTapGestures { offset ->
+                    val camera = boundCamera ?: return@detectTapGestures
+                    val surfaceCoords = with(coordinateTransformer) { offset.transform() }
+                    val factory = SurfaceOrientedMeteringPointFactory(
+                        request.resolution.width.toFloat(),
+                        request.resolution.height.toFloat(),
+                    )
+                    val point = factory.createPoint(surfaceCoords.x, surfaceCoords.y)
+                    val action = FocusMeteringAction.Builder(
+                        point,
+                        FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE,
+                    ).setAutoCancelDuration(3, TimeUnit.SECONDS).build()
+                    camera.cameraControl.startFocusAndMetering(action)
+                }
+            },
+    )
 }
 
 private fun takePhoto(

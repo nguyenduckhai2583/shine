@@ -189,18 +189,23 @@ private fun MapBody(
         }
     }
 
+    val mapProperties = remember {
+        MapProperties(isMyLocationEnabled = true)
+    }
+    val mapUiSettings = remember {
+        MapUiSettings(
+            myLocationButtonEnabled = false,
+            zoomControlsEnabled = true,
+            compassEnabled = true,
+        )
+    }
+
     Box(modifier = modifier) {
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
-            properties = MapProperties(
-                isMyLocationEnabled = true,
-            ),
-            uiSettings = MapUiSettings(
-                myLocationButtonEnabled = false,
-                zoomControlsEnabled = true,
-                compassEnabled = true,
-            ),
+            properties = mapProperties,
+            uiSettings = mapUiSettings,
         ) {
             userLocation?.let { location ->
                 val markerPosition = LatLng(location.latitude, location.longitude)

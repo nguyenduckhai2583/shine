@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,12 @@ internal fun AlarmItemCard(
     modifier: Modifier = Modifier,
 ) {
     val contentAlpha = if (alarm.isEnabled) 1f else 0.55f
+    val clockTime = remember(alarm.hour, alarm.minute, locale) {
+        TimeFormatter.formatClockTime(alarm.hour, alarm.minute, locale)
+    }
+    val repeatDaysText = remember(alarm.repeatDays, locale) {
+        formatRepeatDays(alarm.repeatDays, locale)
+    }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -58,7 +65,7 @@ internal fun AlarmItemCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = TimeFormatter.formatClockTime(alarm.hour, alarm.minute, locale),
+                    text = clockTime,
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
@@ -76,7 +83,7 @@ internal fun AlarmItemCard(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = formatRepeatDays(alarm.repeatDays, locale).asString(),
+                    text = repeatDaysText.asString(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                 )

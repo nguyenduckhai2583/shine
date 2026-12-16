@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,9 +23,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -35,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,12 +51,11 @@ fun CaptureMediaPreviewRoute(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var videoThumbnail by remember(media) { mutableStateOf<Bitmap?>(null) }
-
-    LaunchedEffect(media) {
+    val mediaUri = remember(media.uri) { media.uri.toUri() }
+    val videoThumbnail by produceState<Bitmap?>(initialValue = null, mediaUri, media) {
         if (media is CapturedMedia.Video) {
-            withContext(Dispatchers.IO) {
-                videoThumbnail = CameraMediaUtils.getVideoThumbnail(context, media.uri.toUri())
+            value = withContext(Dispatchers.IO) {
+                CameraMediaUtils.getVideoThumbnail(context, mediaUri)
             }
         }
     }
@@ -66,7 +65,7 @@ fun CaptureMediaPreviewRoute(
         videoThumbnail = videoThumbnail,
         onRetake = {
             runCatching {
-                context.contentResolver.delete(media.uri.toUri(), null, null)
+                context.contentResolver.delete(mediaUri, null, null)
             }
             onRetake()
         },
@@ -84,13 +83,14 @@ fun CaptureMediaPreviewScreen(
     modifier: Modifier = Modifier,
 ) {
     var isVideoPlaying by rememberSaveable { mutableStateOf(value = true) }
+    val containerSize = LocalWindowInfo.current.containerSize
+    val isLandscape = containerSize.width > containerSize.height
 
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black),
     ) {
-        val isLandscape = maxWidth > maxHeight
         val mediaContent: @Composable () -> Unit = {
             MediaPreviewContent(
                 media = media,
@@ -230,8 +230,9 @@ private fun MediaPreviewContent(
         }
 
         is CapturedMedia.Video -> {
+            val videoUri = remember(media.uri) { media.uri.toUri() }
             VideoPlayerWidget(
-                uri = media.uri.toUri(),
+                uri = videoUri,
                 thumbnail = videoThumbnail,
                 isPlaying = isPlaying,
                 onTogglePlay = onTogglePlay,

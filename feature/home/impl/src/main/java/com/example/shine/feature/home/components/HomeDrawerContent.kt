@@ -98,7 +98,11 @@ fun HomeDrawerContent(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
         )
         LazyColumn(modifier = Modifier.weight(1f)) {
-            items(uiState.workspaces, key = { it.id }) { workspace ->
+            items(
+                items = uiState.workspaces,
+                key = { it.id },
+                contentType = { "workspace_item" },
+            ) { workspace ->
                 val isSelected = workspace.id == uiState.selectedWorkspaceId
                 NavigationDrawerItem(
                     icon = {

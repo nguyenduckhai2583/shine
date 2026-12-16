@@ -86,12 +86,9 @@ fun DmsContent(
     ) {
         when {
             uiState.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
             uiState.dms.isEmpty() -> {
                 PullToRefreshBox(
@@ -120,7 +117,11 @@ fun DmsContent(
                             .fillMaxSize()
                             .testTag("dms_list"),
                     ) {
-                        items(uiState.dms, key = { it.id }) { dm ->
+                        items(
+                            items = uiState.dms,
+                            key = { it.id },
+                            contentType = { "dm_item" },
+                        ) { dm ->
                             val isSelected = dm.id == selectedDmId
                             DirectMessageItem(
                                 dm = dm,
@@ -185,7 +186,9 @@ private fun DirectMessageItem(
                 )
             },
             trailingContent = {
-                val formattedTime = TimeFormatter.formatTimeAgo(dm.lastActivityAt)
+                val formattedTime = remember(dm.lastActivityAt) {
+                    TimeFormatter.formatTimeAgo(dm.lastActivityAt)
+                }
                 if (formattedTime.isNotEmpty()) {
                     Text(
                         text = formattedTime,

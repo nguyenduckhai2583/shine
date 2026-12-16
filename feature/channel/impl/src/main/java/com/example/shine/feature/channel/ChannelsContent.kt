@@ -57,7 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.SyncStatus
-import com.example.shine.core.navigation.sharedBounds
+import com.example.shine.core.navigation.SharedTransitionScopes
+import com.example.shine.core.navigation.rememberSharedTransitionScopes
 
 @Composable
 fun ChannelsRoute(
@@ -170,6 +171,7 @@ fun ChannelsContent(
                 }
             }
             else -> {
+                val sharedScopes = rememberSharedTransitionScopes()
                 PullToRefreshBox(
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = onRefresh,
@@ -181,11 +183,16 @@ fun ChannelsContent(
                             .testTag("channels_list"),
                         contentPadding = PaddingValues(bottom = 88.dp),
                     ) {
-                        items(uiState.channels, key = { it.id }) { channel ->
+                        items(
+                            items = uiState.channels,
+                            key = { it.id },
+                            contentType = { "channel_item" },
+                        ) { channel ->
                             val isSelected = channel.id == selectedChannelId
                             ChannelItem(
                                 channel = channel,
                                 isSelected = isSelected,
+                                sharedScopes = sharedScopes,
                                 onClick = {
                                     when (channel.syncStatus) {
                                         SyncStatus.SYNCED -> onChannelClick(channel)
@@ -243,12 +250,24 @@ fun ChannelsContent(
 private fun ChannelItem(
     channel: Channel,
     isSelected: Boolean,
+    sharedScopes: SharedTransitionScopes?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isPending = channel.syncStatus == SyncStatus.PENDING
     val isError = channel.syncStatus == SyncStatus.ERROR
     val isEnabled = channel.syncStatus == SyncStatus.SYNCED || isError
+
+    val sharedBoundsModifier = if (sharedScopes != null) {
+        with(sharedScopes.sharedScope) {
+            Modifier.sharedBounds(
+                sharedContentState = rememberSharedContentState(key = "channel_${channel.id}"),
+                animatedVisibilityScope = sharedScopes.animatedScope,
+            )
+        }
+    } else {
+        Modifier
+    }
 
     Surface(
         selected = isSelected,
@@ -263,7 +282,7 @@ private fun ChannelItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .sharedBounds(key = "channel_${channel.id}"),
+            .then(sharedBoundsModifier),
     ) {
         ListItem(
             colors = ListItemDefaults.colors(

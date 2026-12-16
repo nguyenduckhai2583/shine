@@ -1,7 +1,6 @@
 package com.example.shine.feature.camera
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -36,7 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -49,7 +51,7 @@ fun CameraRecordingIndicator(
     modifier: Modifier = Modifier,
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val alpha by infiniteTransition.animateFloat(
+    val alphaState = infiniteTransition.animateFloat(
         initialValue = 0.3f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -68,11 +70,15 @@ fun CameraRecordingIndicator(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
+            Spacer(
                 modifier = Modifier
                     .size(10.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFFE53935).copy(alpha = alpha)),
+                    .drawBehind {
+                        drawCircle(
+                            color = Color(0xFFE53935),
+                            alpha = alphaState.value,
+                        )
+                    },
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -220,19 +226,17 @@ fun CameraShutterButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scale = remember { Animatable(1f) }
-
-    val innerSize by animateDpAsState(
+    val innerSizeState = animateDpAsState(
         targetValue = if (isRecording) 32.dp else 60.dp,
         label = "innerSize",
     )
 
-    val innerCornerRadius by animateDpAsState(
+    val innerCornerRadiusState = animateDpAsState(
         targetValue = if (isRecording) 8.dp else 30.dp,
         label = "innerCornerRadius",
     )
 
-    val innerColor by animateColorAsState(
+    val innerColorState = animateColorAsState(
         targetValue = when (captureMode) {
             CameraCaptureMode.VIDEO -> Color(0xFFE53935)
             else -> Color.White
@@ -243,24 +247,29 @@ fun CameraShutterButton(
     Box(
         modifier = modifier
             .size(76.dp)
-            .scale(scale.value)
             .border(
                 width = 4.dp,
                 color = Color.White,
                 shape = CircleShape,
             )
+            .drawBehind {
+                val innerSizePx = innerSizeState.value.toPx()
+                val cornerRadiusPx = innerCornerRadiusState.value.toPx()
+                val topLeft = Offset(
+                    x = (size.width - innerSizePx) / 2f,
+                    y = (size.height - innerSizePx) / 2f,
+                )
+                drawRoundRect(
+                    color = innerColorState.value,
+                    topLeft = topLeft,
+                    size = Size(innerSizePx, innerSizePx),
+                    cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
+                )
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(innerSize)
-                .clip(RoundedCornerShape(innerCornerRadius))
-                .background(innerColor),
-        )
-    }
+    )
 }

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.designsystem.theme.ShineTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun SignInRoute(
@@ -75,14 +76,15 @@ fun SignInScreen(
     val emailState = rememberTextFieldState()
     val passwordState = rememberTextFieldState()
 
-    LaunchedEffect(emailState) {
-        snapshotFlow { emailState.text.toString() }
-            .collect { onEmailChange(it) }
-    }
-
-    LaunchedEffect(passwordState) {
-        snapshotFlow { passwordState.text.toString() }
-            .collect { onPasswordChange(it) }
+    LaunchedEffect(emailState, passwordState) {
+        launch {
+            snapshotFlow { emailState.text.toString() }
+                .collect { onEmailChange(it) }
+        }
+        launch {
+            snapshotFlow { passwordState.text.toString() }
+                .collect { onPasswordChange(it) }
+        }
     }
 
     Scaffold(modifier = modifier.testTag("sign_in_screen")) { innerPadding ->
