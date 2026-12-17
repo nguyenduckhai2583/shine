@@ -4,6 +4,7 @@ import com.example.shine.BuildConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.network.NetworkConfig
 import com.example.shine.core.socket.SocketConfig
+import com.example.shine.update.AppVersionProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,4 +33,10 @@ object AppConfigModule {
     fun provideSocketConfig(): SocketConfig = SocketConfig(
         baseUrl = BuildConfig.BASE_URL,
     )
+
+    @Provides
+    @Singleton
+    fun provideAppVersionProvider(): AppVersionProvider = AppVersionProvider {
+        BuildConfig.VERSION_CODE.toLong()
+    }
 }

@@ -1,10 +1,12 @@
 package com.example.shine.feature.settings
 
 import com.example.shine.core.model.AppLanguage
+import com.example.shine.core.model.AppRemoteConfig
 import com.example.shine.core.model.AppTheme
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.domain.FakeSignOutUseCase
 import com.example.shine.core.testing.repository.FakeAuthRepository
+import com.example.shine.core.testing.repository.FakeRemoteConfigRepository
 import com.example.shine.core.testing.repository.FakeThemeRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeAppLocaleManager
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +33,7 @@ class SettingsViewModelTest {
     private val signOutUseCase = FakeSignOutUseCase()
     private val appLocaleManager = FakeAppLocaleManager()
     private val themeRepository = FakeThemeRepository()
+    private val remoteConfigRepository = FakeRemoteConfigRepository()
 
     @Test
     fun signedInUser_onInit_exposesProfileDetailsAndDefaultLanguage() = runTest {
@@ -75,11 +79,23 @@ class SettingsViewModelTest {
         assertEquals(1, shortcutManager.removeAllCalls)
     }
 
+    @Test
+    fun remoteConfigMapFlag_updatesUiStateReactively() = runTest {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.uiState.collect() }
+
+        assertTrue(viewModel.uiState.value.isMapFeatureEnabled)
+
+        remoteConfigRepository.setConfig(AppRemoteConfig(isMapFeatureEnabled = false))
+        assertFalse(viewModel.uiState.value.isMapFeatureEnabled)
+    }
+
     private fun createViewModel() = SettingsViewModel(
         authRepository = authRepository,
         shortcutManager = shortcutManager,
         signOutUseCase = signOutUseCase,
         appLocaleManager = appLocaleManager,
         themeRepository = themeRepository,
+        remoteConfigRepository = remoteConfigRepository,
     )
 }

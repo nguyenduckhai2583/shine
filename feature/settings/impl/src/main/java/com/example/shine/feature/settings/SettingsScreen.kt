@@ -225,26 +225,28 @@ fun SettingsContent(
             },
         )
 
-        ListItem(
-            modifier = Modifier.clickable(onClick = onMapClick),
-            leadingContent = {
-                Icon(
-                    imageVector = Icons.Filled.Map,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            headlineContent = { Text(stringResource(R.string.settings_map_title)) },
-            supportingContent = { Text(stringResource(R.string.settings_map_subtitle)) },
-            trailingContent = {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        )
+        if (uiState.isMapFeatureEnabled) {
+            ListItem(
+                modifier = Modifier.clickable(onClick = onMapClick),
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Filled.Map,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                headlineContent = { Text(stringResource(R.string.settings_map_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_map_subtitle)) },
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+        }
 
         HorizontalDivider()
 

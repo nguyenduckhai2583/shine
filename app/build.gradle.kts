@@ -127,7 +127,8 @@ baselineProfile {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
-    implementation(projects.core.crashlytics)
+    implementation(projects.core.analytics)
+    implementation(projects.core.remoteconfig)
     implementation(projects.core.database)
     implementation(projects.core.datastore)
     implementation(projects.core.session)
@@ -175,6 +176,9 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

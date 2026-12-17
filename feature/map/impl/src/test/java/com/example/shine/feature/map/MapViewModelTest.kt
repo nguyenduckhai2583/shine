@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
+import com.example.shine.core.analytics.AnalyticsConstants
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.model.LocationData
 import com.example.shine.core.testing.repository.FakeLocationRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import com.example.shine.core.testing.util.FakeAnalyticsTracker
 import com.example.shine.feature.map.service.FakeLocationServiceController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -29,11 +31,23 @@ class MapViewModelTest {
 
     private val locationRepository = FakeLocationRepository()
     private val locationServiceController = FakeLocationServiceController()
+    private val analyticsTracker = FakeAnalyticsTracker()
 
     private fun createViewModel() = MapViewModel(
         locationRepository = locationRepository,
         locationServiceController = locationServiceController,
+        analyticsTracker = analyticsTracker,
     )
+
+    @Test
+    fun init_logsMapOpenedEvent() {
+        createViewModel()
+
+        assertEquals(
+            listOf(AnalyticsConstants.EVENT_MAP_OPENED to emptyMap<String, String>()),
+            analyticsTracker.loggedEvents,
+        )
+    }
 
     @Test
     fun permissionNotGranted_onInit_keepsLoadingAndServiceStopped() {

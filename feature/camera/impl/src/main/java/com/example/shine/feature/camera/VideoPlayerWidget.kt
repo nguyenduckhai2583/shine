@@ -83,7 +83,7 @@ fun VideoPlayerWidget(
 
     val currentIsPlaying by rememberUpdatedState(isPlaying)
 
-    SideEffect {
+    SideEffect(exoPlayer, isPlaying) {
         if (exoPlayer.playWhenReady != isPlaying) {
             exoPlayer.playWhenReady = isPlaying
         }

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.data.locale.AppLocaleManager
 import com.example.shine.core.data.repository.AuthRepository
+import com.example.shine.core.data.repository.RemoteConfigRepository
 import com.example.shine.core.data.repository.ThemeRepository
 import com.example.shine.core.domain.SignOutUseCase
 import com.example.shine.core.model.AppLanguage
@@ -23,6 +24,7 @@ data class SettingsUiState(
     val avatarUrl: String? = null,
     val currentLanguage: AppLanguage = AppLanguage.SYSTEM,
     val currentTheme: AppTheme = AppTheme.SYSTEM,
+    val isMapFeatureEnabled: Boolean = true,
 )
 
 @HiltViewModel
@@ -32,25 +34,29 @@ class SettingsViewModel @Inject constructor(
     private val signOutUseCase: SignOutUseCase,
     private val appLocaleManager: AppLocaleManager,
     private val themeRepository: ThemeRepository,
+    remoteConfigRepository: RemoteConfigRepository,
 ) : BaseViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
         authRepository.session,
         appLocaleManager.currentLanguage,
         themeRepository.appTheme,
-    ) { session, currentLanguage, currentTheme ->
+        remoteConfigRepository.config,
+    ) { session, currentLanguage, currentTheme, remoteConfig ->
         SettingsUiState(
             displayName = session?.user?.displayName.orEmpty(),
             userEmail = session?.user?.email.orEmpty(),
             avatarUrl = session?.user?.avatarUrl,
             currentLanguage = currentLanguage,
             currentTheme = currentTheme,
+            isMapFeatureEnabled = remoteConfig.isMapFeatureEnabled,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState(
             currentLanguage = appLocaleManager.currentLanguage.value,
+            isMapFeatureEnabled = remoteConfigRepository.config.value.isMapFeatureEnabled,
         ),
     )
 

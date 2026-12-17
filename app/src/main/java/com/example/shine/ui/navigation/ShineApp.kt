@@ -55,6 +55,7 @@ import com.example.shine.core.navigation.rememberAppNavigator
 import com.example.shine.feature.auth.api.SignInNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.workspace.api.WorkspaceListNavKey
+import com.example.shine.ui.update.InAppUpdateOverlay
 
 @Composable
 fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
@@ -113,6 +114,10 @@ fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
                 }
             }
         }
+
+        InAppUpdateOverlay(
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 

@@ -21,6 +21,8 @@ import com.example.shine.core.data.repository.PaymentRepository
 import com.example.shine.core.data.repository.PaymentRepositoryImpl
 import com.example.shine.core.data.repository.PlanixRepository
 import com.example.shine.core.data.repository.PlanixRepositoryImpl
+import com.example.shine.core.data.repository.RemoteConfigRepository
+import com.example.shine.core.data.repository.RemoteConfigRepositoryImpl
 import com.example.shine.core.data.repository.ThemeRepository
 import com.example.shine.core.data.repository.ThemeRepositoryImpl
 import com.example.shine.core.data.repository.UserRepository
@@ -94,6 +96,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindNotificationRepository(impl: NotificationRepositoryImpl): NotificationRepository
+
+    @Binds
+    abstract fun bindRemoteConfigRepository(impl: RemoteConfigRepositoryImpl): RemoteConfigRepository
 
     @Binds
     @IntoSet

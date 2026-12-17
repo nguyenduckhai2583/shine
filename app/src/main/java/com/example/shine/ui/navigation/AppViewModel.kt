@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.network.NetworkMonitor
 import com.example.shine.core.data.repository.ThemeRepository
-import com.example.shine.core.session.SessionManager
-import com.example.shine.core.session.SessionPreloader
 import com.example.shine.core.model.AppTheme
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.EntryProviderInstaller
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.SessionPreloader
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,6 +1,8 @@
 package com.example.shine.feature.map
 
 import androidx.lifecycle.viewModelScope
+import com.example.shine.core.analytics.AnalyticsConstants
+import com.example.shine.core.analytics.AnalyticsTracker
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.data.repository.LocationRepository
@@ -29,6 +31,7 @@ import javax.inject.Inject
 class MapViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     private val locationServiceController: LocationServiceController,
+    analyticsTracker: AnalyticsTracker,
 ) : BaseViewModel() {
 
     private val permissionStatus = MutableStateFlow<PermissionStatus>(PermissionStatus.Idle)
@@ -70,6 +73,8 @@ class MapViewModel @Inject constructor(
         )
 
     init {
+        analyticsTracker.logEvent(AnalyticsConstants.EVENT_MAP_OPENED)
+
         combine(permissionStatus, locationEnabled) { status, enabled ->
             status == PermissionStatus.Granted && enabled == true
         }

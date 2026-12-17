@@ -3,7 +3,8 @@ package com.example.shine.crashlytics
 import com.example.shine.BuildConfig
 import com.example.shine.core.common.di.ApplicationScope
 import com.example.shine.core.common.startup.AppStartupTask
-import com.example.shine.core.crashlytics.CrashReporter
+import com.example.shine.core.analytics.AnalyticsTracker
+import com.example.shine.core.analytics.CrashReporter
 import com.example.shine.core.session.SessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 @Singleton
 class CrashlyticsStartupTask @Inject constructor(
     private val crashReporter: CrashReporter,
+    private val analyticsTracker: AnalyticsTracker,
     private val sessionManager: SessionManager,
     @ApplicationScope private val scope: CoroutineScope,
 ) : AppStartupTask {
@@ -38,6 +40,7 @@ class CrashlyticsStartupTask @Inject constructor(
                 .distinctUntilChanged()
                 .collect { (userId, workspaceId) ->
                     crashReporter.setUserId(userId)
+                    analyticsTracker.setUserId(userId)
                     crashReporter.setCustomKey(KEY_WORKSPACE_ID, workspaceId.orEmpty())
                 }
         }

@@ -8,6 +8,7 @@ import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.data.testUser
 import com.example.shine.core.testing.rules.MainDispatcherRule
+import com.example.shine.core.testing.util.FakeAnalyticsTracker
 import com.example.shine.core.testing.util.FakeCrashReporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
@@ -28,6 +29,7 @@ class CrashlyticsStartupTaskTest {
     private lateinit var sessionLocal: SessionLocalDataSource
     private lateinit var sessionManager: SessionManager
     private lateinit var crashReporter: FakeCrashReporter
+    private lateinit var analyticsTracker: FakeAnalyticsTracker
     private lateinit var startupTask: CrashlyticsStartupTask
 
     @Before
@@ -36,8 +38,10 @@ class CrashlyticsStartupTaskTest {
         sessionLocal = testSessionLocalDataSource()
         sessionManager = testSessionManager(sessionScope, sessionLocalDataSource = sessionLocal)
         crashReporter = FakeCrashReporter()
+        analyticsTracker = FakeAnalyticsTracker()
         startupTask = CrashlyticsStartupTask(
             crashReporter = crashReporter,
+            analyticsTracker = analyticsTracker,
             sessionManager = sessionManager,
             scope = sessionScope,
         )
@@ -68,10 +72,12 @@ class CrashlyticsStartupTaskTest {
         )
         sessionLocal.save(activeSession)
         assertEquals("user-42", crashReporter.userId)
+        assertEquals("user-42", analyticsTracker.userId)
         assertEquals("ws-99", crashReporter.customKeys[CrashlyticsStartupTask.KEY_WORKSPACE_ID])
 
         sessionLocal.clear()
         assertNull(crashReporter.userId)
+        assertNull(analyticsTracker.userId)
         assertEquals("", crashReporter.customKeys[CrashlyticsStartupTask.KEY_WORKSPACE_ID])
     }
 }

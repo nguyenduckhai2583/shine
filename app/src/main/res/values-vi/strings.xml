@@ -4,4 +4,12 @@
     <!-- App Shortcuts -->
     <string name="shortcut_profile_short">Trang cá nhân</string>
     <string name="shortcut_profile_long">Xem trang cá nhân</string>
+
+    <!-- In-App Updates -->
+    <string name="force_update_title">Yêu cầu cập nhật</string>
+    <string name="force_update_message">Phiên bản hiện tại đã cũ. Vui lòng cập nhật Shine lên phiên bản mới nhất để tiếp tục sử dụng.</string>
+    <string name="force_update_action">Cập nhật ngay</string>
+    <string name="force_update_retry">Thử lại</string>
+    <string name="flexible_update_downloaded">Đã tải xong bản cập nhật mới.</string>
+    <string name="flexible_update_restart">Khởi động lại</string>
 </resources>

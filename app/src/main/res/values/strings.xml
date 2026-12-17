@@ -6,4 +6,12 @@
     <!-- App Shortcuts -->
     <string name="shortcut_profile_short">Trang cá nhân</string>
     <string name="shortcut_profile_long">Xem trang cá nhân</string>
+
+    <!-- In-App Updates -->
+    <string name="force_update_title">Update required</string>
+    <string name="force_update_message">A newer version of Shine is required to continue using the app. Please update to the latest version.</string>
+    <string name="force_update_action">Update now</string>
+    <string name="force_update_retry">Retry</string>
+    <string name="flexible_update_downloaded">An update has been downloaded.</string>
+    <string name="flexible_update_restart">Restart</string>
 </resources>
