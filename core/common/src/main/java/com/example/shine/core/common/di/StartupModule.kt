@@ -8,6 +8,7 @@ import dagger.multibindings.Multibinds
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 abstract class StartupModule {
 
     @Multibinds

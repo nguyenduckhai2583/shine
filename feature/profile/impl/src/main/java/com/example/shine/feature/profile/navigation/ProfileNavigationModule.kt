@@ -22,6 +22,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object ProfileNavigationModule {
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)

@@ -19,6 +19,7 @@ import dagger.multibindings.IntoMap
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object SettingsNavigationModule {
 
     @Provides

@@ -31,7 +31,7 @@ class InAppUpdateViewModelTest {
 
     private fun createViewModel() = InAppUpdateViewModel(
         remoteConfigRepository = remoteConfigRepository,
-        appVersionProvider = AppVersionProvider { currentVersionCode },
+        appVersionProvider = { currentVersionCode },
         inAppUpdateManager = inAppUpdateManager,
     )
 

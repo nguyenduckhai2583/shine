@@ -20,6 +20,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object AlarmNavigationModule {
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)

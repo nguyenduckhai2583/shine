@@ -17,6 +17,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object MapNavigationModule {
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)

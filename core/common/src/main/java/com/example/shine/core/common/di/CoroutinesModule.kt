@@ -29,6 +29,7 @@ annotation class MainDispatcher
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object CoroutinesModule {
 
     @Provides

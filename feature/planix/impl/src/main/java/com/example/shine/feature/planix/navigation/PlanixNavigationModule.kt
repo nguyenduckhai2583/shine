@@ -22,6 +22,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object PlanixNavigationModule {
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)

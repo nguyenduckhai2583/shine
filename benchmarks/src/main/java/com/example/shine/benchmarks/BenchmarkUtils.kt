@@ -10,7 +10,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
-val PACKAGE_NAME: String = BuildConfig.TARGET_PACKAGE_NAME
+const val PACKAGE_NAME: String = BuildConfig.TARGET_PACKAGE_NAME
 
 /**
  * Grants runtime notification permission if the system dialog is displayed on Android 13+.

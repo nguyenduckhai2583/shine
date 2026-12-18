@@ -29,6 +29,7 @@ annotation class InMemoryDatabase
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object DatabaseModule {
 
     @Provides

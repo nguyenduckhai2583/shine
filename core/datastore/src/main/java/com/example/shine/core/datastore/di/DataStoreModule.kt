@@ -22,6 +22,7 @@ annotation class UserPreferencesDataStore
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 abstract class DataStoreModule {
 
     @Binds

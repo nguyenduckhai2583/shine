@@ -29,6 +29,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object ChannelNavigationModule {
 
     @OptIn(ExperimentalMaterial3AdaptiveApi::class)

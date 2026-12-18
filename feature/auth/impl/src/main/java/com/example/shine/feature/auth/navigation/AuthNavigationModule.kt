@@ -14,6 +14,7 @@ import dagger.multibindings.IntoSet
 
 @Module
 @InstallIn(SingletonComponent::class)
+@Suppress("unused")
 object AuthNavigationModule {
 
     @Provides
