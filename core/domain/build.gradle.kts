@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.ads)
     implementation(projects.core.common)
     implementation(projects.core.data)
     implementation(projects.core.model)

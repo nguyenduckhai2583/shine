@@ -54,6 +54,7 @@ android {
             "APP_NAME",
             "DEEP_LINK_HOST",
             "MAPS_API_KEY",
+            "ADMOB_APP_ID",
         )
 
         listOf("dev", "prod").forEach { envName ->
@@ -138,6 +139,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.designsystem)
     implementation(projects.core.payment)
+    implementation(projects.core.ads)
     implementation(projects.core.location)
     implementation(projects.core.alarm)
     implementation(projects.core.navigation)

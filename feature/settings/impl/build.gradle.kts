@@ -21,6 +21,7 @@ dependencies {
     implementation(projects.feature.map.api)
     implementation(projects.feature.shortcut.api)
 
+    implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
 
     testImplementation(projects.core.testing)

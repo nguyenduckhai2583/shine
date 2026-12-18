@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.shine.core.ads.AdConsentManager
 import com.example.shine.core.data.locale.AppLocaleManager
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.AuthState
@@ -37,12 +38,16 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var appLocaleManager: AppLocaleManager
 
+    @Inject
+    lateinit var adConsentManager: AdConsentManager
+
     private val appViewModel: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         appViewModel.handleIntent(intent)
+        adConsentManager.gatherConsent(this)
 
         var themeSettings by mutableStateOf(
             ThemeSettings.default(resources.configuration.isSystemInDarkTheme),

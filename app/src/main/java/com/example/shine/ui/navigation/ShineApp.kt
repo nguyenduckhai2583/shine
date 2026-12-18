@@ -46,6 +46,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.shine.R
+import com.example.shine.core.ads.ui.LocalBannerAdState
 import com.example.shine.core.model.AuthState
 import com.example.shine.core.navigation.AuthenticatedNavKey
 import com.example.shine.core.navigation.EntryProviderInstaller
@@ -55,69 +56,76 @@ import com.example.shine.core.navigation.rememberAppNavigator
 import com.example.shine.feature.auth.api.SignInNavKey
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.workspace.api.WorkspaceListNavKey
+import com.example.shine.ui.ads.AdsViewModel
 import com.example.shine.ui.update.InAppUpdateOverlay
 
 @Composable
-fun ShineApp(viewModel: AppViewModel = hiltViewModel()) {
+fun ShineApp(
+    viewModel: AppViewModel = hiltViewModel(),
+    adsViewModel: AdsViewModel = hiltViewModel(),
+) {
     val authState by viewModel.authState.collectAsStateWithLifecycle()
     val deepLinkResult by viewModel.deepLinkResult.collectAsStateWithLifecycle()
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
+    val bannerAdState by adsViewModel.bannerAdState.collectAsStateWithLifecycle()
 
     ReportDrawnWhen { authState != AuthState.Initializing }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .semantics { testTagsAsResourceId = true },
-    ) {
-        if (authState != AuthState.Initializing) {
-            ShineNavDisplay(
-                authState = authState,
-                deepLinkResult = deepLinkResult,
-                onDeepLinkConsumed = viewModel::onDeepLinkConsumed,
-                entryProviderInstallers = viewModel.entryProviderInstallers,
-            )
-        }
-
-        AnimatedVisibility(
-            visible = isOffline,
-            enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter),
+    CompositionLocalProvider(LocalBannerAdState provides bannerAdState) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics { testTagsAsResourceId = true },
         ) {
-            Surface(
-                color = MaterialTheme.colorScheme.errorContainer,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding(),
-                shadowElevation = 4.dp,
+            if (authState != AuthState.Initializing) {
+                ShineNavDisplay(
+                    authState = authState,
+                    deepLinkResult = deepLinkResult,
+                    onDeepLinkConsumed = viewModel::onDeepLinkConsumed,
+                    entryProviderInstallers = viewModel.entryProviderInstallers,
+                )
+            }
+
+            AnimatedVisibility(
+                visible = isOffline,
+                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
+                modifier = Modifier.align(Alignment.TopCenter),
             ) {
-                Row(
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
+                        .statusBarsPadding(),
+                    shadowElevation = 4.dp,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.error_no_internet),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.error_no_internet),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
                 }
             }
-        }
 
-        InAppUpdateOverlay(
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+            InAppUpdateOverlay(
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
@@ -151,6 +159,7 @@ private fun ShineNavDisplay(
                     navigator.resetTo(HomeNavKey)
                 }
             }
+
             AuthState.Initializing -> Unit
         }
     }

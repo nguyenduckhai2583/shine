@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.ads)
     implementation(projects.core.alarm)
     implementation(projects.core.common)
     implementation(projects.core.data)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.shine.core.ads.ui.BannerAd
 import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.openExactAlarmSettings
@@ -136,6 +138,9 @@ internal fun AlarmScreen(
                 title = stringResource(R.string.alarm_screen_title),
                 onBack = onBack,
             )
+        },
+        bottomBar = {
+            BannerAd(modifier = Modifier.navigationBarsPadding())
         },
         floatingActionButton = {
             if (hasAllPermissions) {

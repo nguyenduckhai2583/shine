@@ -1,6 +1,7 @@
 package com.example.shine.core.di
 
 import com.example.shine.BuildConfig
+import com.example.shine.core.ads.model.AdMobConfig
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
 import com.example.shine.core.network.NetworkConfig
 import com.example.shine.core.socket.SocketConfig
@@ -39,4 +40,12 @@ object AppConfigModule {
     fun provideAppVersionProvider(): AppVersionProvider = AppVersionProvider {
         BuildConfig.VERSION_CODE.toLong()
     }
+
+    @Provides
+    @Singleton
+    fun provideAdMobConfig(): AdMobConfig = AdMobConfig(
+        isDebug = BuildConfig.DEBUG,
+        bannerUnitId = BuildConfig.ADMOB_BANNER_UNIT_ID,
+        rewardedUnitId = BuildConfig.ADMOB_REWARDED_UNIT_ID,
+    )
 }

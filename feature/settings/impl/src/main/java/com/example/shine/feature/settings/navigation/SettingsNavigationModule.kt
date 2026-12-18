@@ -1,5 +1,7 @@
 package com.example.shine.feature.settings.navigation
 
+import androidx.activity.compose.LocalActivity
+import com.example.shine.core.domain.RunRewardedActionUseCase
 import com.example.shine.feature.alarm.api.AlarmListNavKey
 import com.example.shine.feature.home.HomeTab
 import com.example.shine.feature.home.api.HomeNavKey
@@ -22,7 +24,14 @@ object SettingsNavigationModule {
     @Provides
     @IntoMap
     @HomeTabKey(HomeTab.Settings)
-    fun provideSettingsTabContent(): HomeTabContentProvider = HomeTabContentProvider { navigator ->
+    fun provideSettingsTabContent(
+        runRewardedAction: RunRewardedActionUseCase,
+    ): HomeTabContentProvider = HomeTabContentProvider { navigator ->
+        val activity = LocalActivity.current
+        val openAlarm = {
+            navigator.popUntil(HomeNavKey)
+            navigator.navigate(AlarmListNavKey)
+        }
         SettingsRoute(
             onPlanixClick = {
                 navigator.popUntil(HomeNavKey)
@@ -33,8 +42,15 @@ object SettingsNavigationModule {
                 navigator.navigate(ProfileNavKey)
             },
             onAlarmClick = {
-                navigator.popUntil(HomeNavKey)
-                navigator.navigate(AlarmListNavKey)
+                if (activity != null) {
+                    runRewardedAction.execute(
+                        activity = activity,
+                        onGranted = openAlarm,
+                        onUnavailable = openAlarm,
+                    )
+                } else {
+                    openAlarm()
+                }
             },
             onMapClick = {
                 navigator.popUntil(HomeNavKey)
