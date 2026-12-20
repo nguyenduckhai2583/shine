@@ -47,20 +47,12 @@ class DefaultAppShortcutManagerTest {
     }
 
     @Test
-    fun updateRecentChannelShortcut_pushesDynamicShortcutWithExtras() {
+    fun updateRecentChannelShortcut_pushesDynamicShortcutWithUri() {
         shortcutManager.updateRecentChannelShortcut(channelId = "chan-99", channelName = "general")
 
         val shortcuts = ShortcutManagerCompat.getDynamicShortcuts(context)
         val recent = shortcuts.single { it.id == ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL }
         assertEquals("#general", recent.shortLabel.toString())
-        assertEquals(
-            ShortcutConstants.ACTION_OPEN_CHANNEL,
-            recent.intent.getStringExtra(ShortcutConstants.EXTRA_SHORTCUT_ACTION),
-        )
-        assertEquals(
-            "chan-99",
-            recent.intent.getStringExtra(ShortcutConstants.EXTRA_CHANNEL_ID),
-        )
         assertEquals("https://example.com/chat/channels/chan-99", recent.intent.data.toString())
     }
 

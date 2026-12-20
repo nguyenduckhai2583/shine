@@ -35,10 +35,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
             context = context,
             host = deepLinkConfig.host,
             channelId = channelId,
-        ).apply {
-            putExtra(ShortcutConstants.EXTRA_SHORTCUT_ACTION, ShortcutConstants.ACTION_OPEN_CHANNEL)
-            putExtra(ShortcutConstants.EXTRA_CHANNEL_ID, channelId)
-        }
+        )
 
         val formattedName = formatChannelName(channelName)
         val shortcut = ShortcutInfoCompat.Builder(context, ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL)

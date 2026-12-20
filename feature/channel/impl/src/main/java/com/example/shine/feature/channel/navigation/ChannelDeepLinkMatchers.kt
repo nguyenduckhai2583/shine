@@ -27,9 +27,6 @@ internal fun channelDeepLinkMatchers(
     ).withBackStack { matchResult ->
         listOf<NavKey>(HomeNavKey, matchResult.key)
     },
-    ChannelShortcutMatcher().withBackStack { matchResult ->
-        listOf<NavKey>(HomeNavKey, matchResult.key)
-    },
     ChannelDirectShareMatcher().withBackStack { matchResult ->
         listOf<NavKey>(HomeNavKey, matchResult.key)
     },

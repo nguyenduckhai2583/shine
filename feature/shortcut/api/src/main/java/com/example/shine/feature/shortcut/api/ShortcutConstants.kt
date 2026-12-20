@@ -10,7 +10,5 @@ object ShortcutConstants {
         "https://images.pexels.com/photos/37567214/pexels-photo-37567214.jpeg?_gl=1*136d79q*_ga*MTc0NjkzMTEzNi4xNzk2NzEyNDMw*_ga_8JE65Q40S6*czE3OTY3MTI0MzAkbzEkZzEkdDE3OTY3MTI0MzckajUzJGwwJGgw"
 
     const val EXTRA_SHORTCUT_ACTION = "shortcut_action"
-    const val EXTRA_CHANNEL_ID = "channel_id"
     const val ACTION_OPEN_PROFILE = "open_profile"
-    const val ACTION_OPEN_CHANNEL = "open_channel"
 }
