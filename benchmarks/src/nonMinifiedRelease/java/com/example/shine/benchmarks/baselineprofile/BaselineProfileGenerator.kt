@@ -15,8 +15,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Generates a Baseline Profile for Shine covering startup, Home tab navigation,
- * Channels/DMs list scrolling, and conversation detail transitions.
+ * Generates Startup and Baseline Profiles for Shine:
+ * - [generateStartup] captures only the cold startup path into both `startup-prof.txt` (for R8 DEX
+ *   layout optimization) and `baseline-prof.txt`.
+ * - [generateUserJourneys] captures post-startup journeys (tabs, Channels/DMs scrolling, detail
+ *   transitions) into `baseline-prof.txt` only.
  *
  * Run via:
  * `./gradlew :app:generateDevReleaseBaselineProfile` (or `generateProdReleaseBaselineProfile`).
@@ -28,10 +31,23 @@ class BaselineProfileGenerator {
     val baselineProfileRule = BaselineProfileRule()
 
     @Test
-    fun generate() {
+    fun generateStartup() {
         baselineProfileRule.collect(
             packageName = PACKAGE_NAME,
             includeInStartupProfile = true,
+        ) {
+            pressHome()
+            startActivityAndWait()
+            allowNotifications()
+            homeWaitForContent()
+        }
+    }
+
+    @Test
+    fun generateUserJourneys() {
+        baselineProfileRule.collect(
+            packageName = PACKAGE_NAME,
+            includeInStartupProfile = false,
         ) {
             pressHome()
             startActivityAndWait()
