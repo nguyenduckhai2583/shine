@@ -31,6 +31,9 @@ jobs:
         with:
           cache-read-only: false
 
+      - name: Check Module Graph Guardrail
+        run: ./gradlew checkModuleGraph --stacktrace
+
       - name: Run Unit Tests
         run: ./gradlew testDevDebugUnitTest --stacktrace
 

@@ -15,6 +15,8 @@ dependencies {
     compileOnly(libs.compose.compiler.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.hilt.gradlePlugin)
+
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {
@@ -51,6 +53,10 @@ gradlePlugin {
         register("androidFeatureImpl") {
             id = "shine.android.feature.impl"
             implementationClass = "AndroidFeatureImplConventionPlugin"
+        }
+        register("moduleGraphGuardrail") {
+            id = "shine.module.graph"
+            implementationClass = "ModuleGraphGuardrailConventionPlugin"
         }
     }
 }

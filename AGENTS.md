@@ -152,16 +152,21 @@ Shine/
    - Trong ViewModel, chỉ launch coroutines trong `viewModelScope`.
    - Thu thập Flow trên UI Compose bằng `collectAsStateWithLifecycle()`.
 4. **Bảo tồn Comment & Tài liệu:** Giữ nguyên các comment giải thích nghiệp vụ quan trọng trong code hiện có.
-5. **Kiểm tra Inspection sau khi chỉnh sửa (Post-Edit Verification):**
+5. **Kiểm tra Inspection & Module Graph sau khi chỉnh sửa (Post-Edit Verification):**
    - Sau khi tạo hoặc sửa bất kỳ file Kotlin/Java nào (bao gồm cả file `test`, `androidTest`, `testFixtures` và `:core:testing`), agent **bắt buộc** chạy `studio_analyze_file` trên **tất cả** các file vừa chạm vào.
    - Xử lý triệt để mọi `ERROR` và `WARNING` (unused imports/properties/parameters, redundant annotations, Kotlin inspection warnings) trước khi chạy test/build cuối cùng và bàn giao kết quả.
+   - **Architecture Guardrail (`checkModuleGraph`):** Bất cứ khi nào tạo module mới hoặc sửa dependency trong `build.gradle.kts` / `settings.gradle.kts` / `libs.versions.toml`, agent **bắt buộc** chạy `./gradlew checkModuleGraph` trước khi bàn giao. Guardrail (`build-logic` plugin `shine.module.graph`, chạy đầu tiên trên CI `analysis.yml`) tự động chặn:
+     1. `:feature:*:impl` phụ thuộc chéo `:feature:<other>:impl` hoặc `:app`.
+     2. `:feature:*:api` phụ thuộc `:app`, `:feature:*:impl`, hoặc `:core:*` ngoài `{:core:model, :core:navigation, :core:common}` (trừ unit test).
+     3. Mọi `:core:*` (kể cả `:core:testing`) phụ thuộc ngược lên `:feature:*` hoặc `:app`.
+     4. `:core:model` mất tính pure JVM (apply Android plugin, kéo project khác hoặc thư viện `androidx.*`/`com.android.*`/`android.*` ngoài unit test).
 
 ---
 
 ## 6. Quy tắc Kiểm thử (Testing Standards)
 
 > [!IMPORTANT]
-> Dự án áp dụng **Now in Android (NiA) Testing Architecture** theo cấu trúc multi-module: Unit Tests nằm ngay tại module chứa mã nguồn (`:core/*/src/test`, `:feature/*/impl/src/test`, `:app/src/test`), `testFixtures` dùng cho shared local helpers (`:core:datastore`, `:core:session`), `:core:testing` cung cấp Fakes/Rules dùng chung, và `:core:database/src/androidTest` chạy Instrumented SQLite tests cho Room DAOs.
+> Dự án áp dụng **Now in Android (NiA) Testing Architecture** theo cấu trúc multi-module: Unit Tests nằm ngay tại module chứa mã nguồn (`:core/*/src/test`, `:feature/*/impl/src/test`, `:app/src/test`), `testFixtures` dùng cho shared local helpers/fakes (`:core:datastore`, `:core:session`, `:feature:shortcut:api`), `:core:testing` cung cấp Fakes/Rules dùng chung tầng core, và `:core:database/src/androidTest` chạy Instrumented SQLite tests cho Room DAOs.
 
 - **Ưu tiên Fake thay cho Mockito (Fake-first):** Luôn sử dụng Fakes từ `:core:testing` (`Fake*Repository`, `Fake*Dao`, `Fake*UseCase`) hoặc `testFixtures` (`testSessionLocalDataSource()`). Chỉ dùng Mockito ở các boundary bên ngoài mà Android/SDK không thể fake gọn (ví dụ: Android framework, `WorkManager` nội bộ, hoặc Billing wrapper cấp thấp); **tránh** `mockStatic` không cần thiết, reflection, hoặc kéo cả feature graph vào test của `:app`.
 - **Quy ước đặt tên (`given_when_then`):** Đặt tên test rõ trạng thái/ngữ cảnh và kỳ vọng, ví dụ `stateIsInitialLoading_whenInitialized`, `createChannel_updatesStateAndClosesDialog_whenSuccessful`.
@@ -194,6 +199,17 @@ Shine/
 ## 7. Các Lệnh Thường dùng (Common Commands)
 
 ```bash
+# Kiểm tra quy tắc kiến trúc multi-module (bắt buộc khi thêm module hoặc sửa dependency)
+./gradlew checkModuleGraph
+
+# Xuất đồ thị phụ thuộc giữa các module ra file Markdown Mermaid (mặc định: build/reports/module-graph/module-graph.md)
+./gradlew printModuleGraph
+./gradlew printModuleGraph -Pmodule=:feature:home:impl -Poutput=build/home-graph.md
+./gradlew printModuleGraph -PincludeApp=true -PincludeTests=true
+
+# Chạy unit test cho build-logic convention plugins
+./gradlew :build-logic:convention:test
+
 # Kiểm tra build dự án (app dùng flavor dev/prod)
 ./gradlew :app:assembleDevDebug
 
