@@ -7,7 +7,7 @@ import com.example.shine.core.testing.repository.FakeAuthRepository
 import com.example.shine.core.testing.repository.FakeUserRepository
 import com.example.shine.core.testing.repository.FakeWorkspaceRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import com.example.shine.core.testing.util.FakeAppShortcutManager
+import com.example.shine.feature.shortcut.api.FakeAppShortcutManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch

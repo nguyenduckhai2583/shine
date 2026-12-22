@@ -17,4 +17,5 @@ dependencies {
     implementation(projects.feature.workspace.api)
 
     testImplementation(projects.core.testing)
+    testImplementation(testFixtures(projects.feature.shortcut.api))
 }

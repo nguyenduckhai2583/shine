@@ -14,7 +14,6 @@ dependencies {
     api(projects.core.domain)
     api(projects.core.location)
     api(projects.core.model)
-    api(projects.feature.shortcut.api)
     api(projects.core.session)
     api(testFixtures(projects.core.datastore))
     api(testFixtures(projects.core.session))

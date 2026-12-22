@@ -10,7 +10,7 @@ import com.example.shine.core.testing.repository.FakeRemoteConfigRepository
 import com.example.shine.core.testing.repository.FakeThemeRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
 import com.example.shine.core.testing.util.FakeAppLocaleManager
-import com.example.shine.core.testing.util.FakeAppShortcutManager
+import com.example.shine.feature.shortcut.api.FakeAppShortcutManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch

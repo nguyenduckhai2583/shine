@@ -1,7 +1,4 @@
-package com.example.shine.core.testing.util
-
-import com.example.shine.feature.shortcut.api.AppShortcutManager
-import com.example.shine.feature.shortcut.api.ShareShortcutTarget
+package com.example.shine.feature.shortcut.api
 
 class FakeAppShortcutManager : AppShortcutManager {
     var lastUpdatedChannelId: String? = null

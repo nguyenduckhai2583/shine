@@ -4,6 +4,10 @@ plugins {
 
 android {
     namespace = "com.example.shine.feature.shortcut.api"
+
+    testFixtures {
+        enable = true
+    }
 }
 
 dependencies {

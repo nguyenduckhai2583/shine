@@ -21,4 +21,5 @@ dependencies {
     implementation(libs.coil.compose)
 
     testImplementation(projects.core.testing)
+    testImplementation(testFixtures(projects.feature.shortcut.api))
 }

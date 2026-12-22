@@ -5,7 +5,7 @@ import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.testing.data.testChannel
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.repository.FakeDirectMessageRepository
-import com.example.shine.core.testing.util.FakeAppShortcutManager
+import com.example.shine.feature.shortcut.api.FakeAppShortcutManager
 import com.example.shine.feature.shortcut.api.ShareShortcutTarget
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

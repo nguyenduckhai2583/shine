@@ -6,7 +6,7 @@ import com.example.shine.core.testing.data.testChannel
 import com.example.shine.core.testing.data.testSession
 import com.example.shine.core.testing.repository.FakeChannelRepository
 import com.example.shine.core.testing.rules.MainDispatcherRule
-import com.example.shine.core.testing.util.FakeAppShortcutManager
+import com.example.shine.feature.shortcut.api.FakeAppShortcutManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

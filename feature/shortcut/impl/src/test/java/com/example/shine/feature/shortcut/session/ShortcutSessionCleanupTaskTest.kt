@@ -1,6 +1,6 @@
 package com.example.shine.feature.shortcut.session
 
-import com.example.shine.core.testing.util.FakeAppShortcutManager
+import com.example.shine.feature.shortcut.api.FakeAppShortcutManager
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
