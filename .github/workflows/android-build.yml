@@ -37,21 +37,29 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Inject environment secrets in-place into properties file and print configuration
+      # Inject environment secrets in-place into properties file
       - name: Inject Secrets into Environment File
         env:
           PASSWORD_SALT: ${{ secrets.PASSWORD_SALT }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
         run: |
           ENV_FILE="app/env/${{ inputs.environment }}.properties"
-          SECRET_KEYS=(PASSWORD_SALT)
+          SECRET_KEYS=(
+            PASSWORD_SALT
+            MAPS_API_KEY
+            ADMOB_APP_ID
+            ADMOB_BANNER_UNIT_ID
+            ADMOB_REWARDED_UNIT_ID
+          )
           for key in "${SECRET_KEYS[@]}"; do
             val="${!key}"
             if [ -n "$val" ]; then
               sed -i "s|^${key}=.*|${key}=${val}|" "$ENV_FILE"
             fi
           done
-          echo "=== Final $ENV_FILE ==="
-          cat "$ENV_FILE"
 
       # Decode Release Keystore if building release and secret is available
       - name: Setup Keystore
