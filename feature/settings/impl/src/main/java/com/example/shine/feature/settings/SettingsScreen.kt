@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -66,6 +67,7 @@ fun SettingsRoute(
     onAlarmClick: () -> Unit,
     onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onVoiceRecorderClick: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +82,7 @@ fun SettingsRoute(
         onProfileClick = onProfileClick,
         onAlarmClick = onAlarmClick,
         onMapClick = onMapClick,
+        onVoiceRecorderClick = onVoiceRecorderClick,
     )
 }
 
@@ -94,6 +97,7 @@ fun SettingsContent(
     onProfileClick: () -> Unit = {},
     onAlarmClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
+    onVoiceRecorderClick: () -> Unit = {},
 ) {
     var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(value = false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(value = false) }
@@ -192,7 +196,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_planix_title)) },
             supportingContent = { Text(stringResource(R.string.settings_planix_subtitle)) },
             trailingContent = {
                 Icon(
@@ -202,7 +205,9 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_planix_title))
+        }
 
         ListItem(
             modifier = Modifier.clickable(onClick = onAlarmClick),
@@ -213,7 +218,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_alarms_title)) },
             supportingContent = { Text(stringResource(R.string.settings_alarms_subtitle)) },
             trailingContent = {
                 Icon(
@@ -223,7 +227,9 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_alarms_title))
+        }
 
         if (uiState.isMapFeatureEnabled) {
             ListItem(
@@ -235,7 +241,6 @@ fun SettingsContent(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                headlineContent = { Text(stringResource(R.string.settings_map_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_map_subtitle)) },
                 trailingContent = {
                     Icon(
@@ -245,7 +250,31 @@ fun SettingsContent(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
-            )
+            ) {
+                Text(stringResource(R.string.settings_map_title))
+            }
+        }
+
+        ListItem(
+            modifier = Modifier.clickable(onClick = onVoiceRecorderClick),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Mic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = { Text(stringResource(R.string.settings_voice_recorder_subtitle)) },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            Text(stringResource(R.string.settings_voice_recorder_title))
         }
 
         HorizontalDivider()
@@ -267,7 +296,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_notifications_title)) },
             supportingContent = {
                 Text(
                     stringResource(
@@ -285,7 +313,9 @@ fun SettingsContent(
                     onCheckedChange = onToggleNotifications,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_notifications_title))
+        }
 
         ListItem(
             modifier = Modifier.clickable { showLanguageDialog = true },
@@ -296,7 +326,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_language_title)) },
             supportingContent = { Text(languageDisplayName(uiState.currentLanguage)) },
             trailingContent = {
                 Icon(
@@ -306,7 +335,9 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_language_title))
+        }
 
         ListItem(
             modifier = Modifier.clickable { showThemeDialog = true },
@@ -317,7 +348,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_theme_title)) },
             supportingContent = { Text(themeDisplayName(uiState.currentTheme)) },
             trailingContent = {
                 Icon(
@@ -327,7 +357,9 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_theme_title))
+        }
 
         ListItem(
             modifier = Modifier.clickable(onClick = onProfileClick),
@@ -338,7 +370,6 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            headlineContent = { Text(stringResource(R.string.settings_profile_title)) },
             supportingContent = { Text(stringResource(R.string.settings_profile_subtitle)) },
             trailingContent = {
                 Icon(
@@ -348,7 +379,9 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-        )
+        ) {
+            Text(stringResource(R.string.settings_profile_title))
+        }
 
         ListItem(
             modifier = Modifier.clickable(onClick = onSignOut),
@@ -359,13 +392,12 @@ fun SettingsContent(
                     tint = MaterialTheme.colorScheme.error,
                 )
             },
-            headlineContent = {
-                Text(
-                    text = stringResource(R.string.settings_sign_out),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            },
-        )
+        ) {
+            Text(
+                text = stringResource(R.string.settings_sign_out),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 
     if (showNotificationSettingsDialog) {

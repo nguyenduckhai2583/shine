@@ -6,6 +6,8 @@
     <string name="settings_alarms_subtitle">Quản lý báo thức và nhắc nhở cục bộ</string>
     <string name="settings_map_title">Bản đồ</string>
     <string name="settings_map_subtitle">Xem vị trí hiện tại của bạn</string>
+    <string name="settings_voice_recorder_title">Ghi âm</string>
+    <string name="settings_voice_recorder_subtitle">Ghi âm và nghe lại các bản ghi cục bộ</string>
     <string name="settings_section_account">Tài khoản</string>
     <string name="settings_notifications_title">Thông báo</string>
     <string name="settings_notifications_enabled">Thông báo đẩy đang bật</string>

@@ -19,6 +19,7 @@ dependencies {
     implementation(projects.feature.profile.api)
     implementation(projects.feature.alarm.api)
     implementation(projects.feature.map.api)
+    implementation(projects.feature.recorder.api)
     implementation(projects.feature.shortcut.api)
 
     implementation(libs.androidx.activity.compose)

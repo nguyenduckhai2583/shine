@@ -144,6 +144,7 @@ dependencies {
     implementation(projects.core.ads)
     implementation(projects.core.location)
     implementation(projects.core.alarm)
+    implementation(projects.core.audio)
     implementation(projects.core.navigation)
     implementation(projects.core.fcm)
     implementation(projects.feature.auth.api)
@@ -177,6 +178,8 @@ dependencies {
     implementation(projects.feature.widget.impl)
     implementation(projects.feature.shortcut.api)
     implementation(projects.feature.shortcut.impl)
+    implementation(projects.feature.recorder.api)
+    implementation(projects.feature.recorder.impl)
 
     implementation(libs.play.app.update)
     implementation(libs.play.app.update.ktx)

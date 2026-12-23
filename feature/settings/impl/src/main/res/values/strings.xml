@@ -6,6 +6,8 @@
     <string name="settings_alarms_subtitle">Manage local alarms and reminders</string>
     <string name="settings_map_title">Map</string>
     <string name="settings_map_subtitle">View your current foreground location</string>
+    <string name="settings_voice_recorder_title">Voice Recorder</string>
+    <string name="settings_voice_recorder_subtitle">Record and play local voice memos</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_enabled">Push notifications are enabled</string>

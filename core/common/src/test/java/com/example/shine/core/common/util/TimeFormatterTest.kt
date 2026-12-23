@@ -3,6 +3,8 @@ package com.example.shine.core.common.util
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.text.DateFormat
+import java.time.Instant
+import java.time.ZoneOffset
 import java.util.Date
 import java.util.Locale
 
@@ -66,5 +68,29 @@ class TimeFormatterTest {
         assertEquals("00:05", TimeFormatter.formatClockTime(0, 5, Locale.US))
         assertEquals("07:30", TimeFormatter.formatClockTime(7, 30, Locale.US))
         assertEquals("23:59", TimeFormatter.formatClockTime(23, 59, Locale.US))
+    }
+
+    @Test
+    fun formatDuration_handlesNegativeZeroAndMinutes() {
+        assertEquals("00:00", TimeFormatter.formatDuration(-5_000L))
+        assertEquals("00:00", TimeFormatter.formatDuration(0L))
+        assertEquals("00:59", TimeFormatter.formatDuration(59_999L))
+        assertEquals("01:05", TimeFormatter.formatDuration(65_000L))
+        assertEquals("60:00", TimeFormatter.formatDuration(3_600_000L))
+    }
+
+    @Test
+    fun formatFileTimestamp_formatsInProvidedZone() {
+        val millis = Instant.parse("2026-04-15T08:09:05Z").toEpochMilli()
+        assertEquals("20260415_080905", TimeFormatter.formatFileTimestamp(millis, ZoneOffset.UTC))
+    }
+
+    @Test
+    fun formatShortDateTime_formatsInProvidedLocaleAndZone() {
+        val millis = Instant.parse("2026-04-15T08:09:05Z").toEpochMilli()
+        assertEquals(
+            "15/04 08:09:05",
+            TimeFormatter.formatShortDateTime(millis, Locale.US, ZoneOffset.UTC),
+        )
     }
 }

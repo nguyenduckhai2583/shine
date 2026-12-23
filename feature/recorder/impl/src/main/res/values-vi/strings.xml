@@ -1,0 +1,14 @@
+<resources>
+    <string name="voice_recorder_title">Ghi âm</string>
+    <string name="voice_recorder_empty_title">Chưa có bản ghi nào</string>
+    <string name="voice_recorder_empty_subtitle">Nhấn nút micro bên dưới để bắt đầu ghi âm.</string>
+    <string name="voice_recorder_permission_title">Cần quyền micro</string>
+    <string name="voice_recorder_permission_message">Quyền micro đã bị từ chối vĩnh viễn. Vui lòng mở cài đặt ứng dụng để cho phép ghi âm.</string>
+    <string name="voice_recorder_cd_record">Bắt đầu ghi âm</string>
+    <string name="voice_recorder_cd_stop">Dừng ghi âm</string>
+    <string name="voice_recorder_cd_cancel">Hủy ghi âm</string>
+    <string name="voice_recorder_cd_play">Phát bản ghi</string>
+    <string name="voice_recorder_cd_pause">Tạm dừng</string>
+    <string name="voice_recorder_cd_delete">Xóa bản ghi</string>
+    <string name="voice_recorder_error_start">Không thể bắt đầu ghi âm</string>
+</resources>

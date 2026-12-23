@@ -10,6 +10,7 @@ import com.example.shine.feature.home.api.HomeTabKey
 import com.example.shine.feature.map.api.MapNavKey
 import com.example.shine.feature.planix.api.PlanixListNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
+import com.example.shine.feature.recorder.api.VoiceRecorderNavKey
 import com.example.shine.feature.settings.SettingsRoute
 import dagger.Module
 import dagger.Provides
@@ -56,6 +57,10 @@ object SettingsNavigationModule {
             onMapClick = {
                 navigator.popUntil(HomeNavKey)
                 navigator.navigate(MapNavKey)
+            },
+            onVoiceRecorderClick = {
+                navigator.popUntil(HomeNavKey)
+                navigator.navigate(VoiceRecorderNavKey)
             },
         )
     }
