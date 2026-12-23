@@ -5,4 +5,10 @@
     <string name="channel_error_dialog_default_message">An error occurred while creating channel \"#%1$s\". Would you like to retry or delete it?</string>
     <string name="action_retry">Retry</string>
     <string name="action_delete">Delete</string>
+    <string name="channel_search_placeholder">Search channels</string>
+    <string name="channel_search_back">Close search</string>
+    <string name="channel_search_clear">Clear search</string>
+    <string name="channel_search_recent_title">Recently opened</string>
+    <string name="channel_search_recent_empty">Recently opened channels will appear here</string>
+    <string name="channel_search_no_results">No channels match \"%1$s\"</string>
 </resources>

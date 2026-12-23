@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -61,6 +62,7 @@ class ChannelDetailViewModelTest {
         assertEquals(ChannelDetailUiState.Success(CHANNEL), viewModel.uiState.value)
         assertEquals("1", shortcutManager.lastUpdatedChannelId)
         assertEquals("general", shortcutManager.lastUpdatedChannelName)
+        assertEquals(listOf("1"), repository.recentChannelIdsFlow("ws-1").first())
     }
 
     @Test

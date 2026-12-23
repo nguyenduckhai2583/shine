@@ -60,13 +60,18 @@ class ChannelDetailViewModel @AssistedInject constructor(
         )
 
     init {
-        viewModelScope.launch {
-            channelRepository.getChannelFlow(channelId)
-                .filterNotNull()
-                .first()
-                .let { (id, name) -> shortcutManager.updateRecentChannelShortcut(id, name) }
-        }
+        recordChannelOpened()
         load()
+    }
+
+    private fun recordChannelOpened() {
+        viewModelScope.launch {
+            val channel = channelRepository.getChannelFlow(channelId).filterNotNull().first()
+            shortcutManager.updateRecentChannelShortcut(channel.id, channel.name)
+            sessionManager.currentWorkspaceId()?.let { workspaceId ->
+                channelRepository.recordRecentChannel(workspaceId, channel.id)
+            }
+        }
     }
 
     fun load() {

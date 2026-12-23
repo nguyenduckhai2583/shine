@@ -6,6 +6,7 @@ import com.example.shine.core.common.ui.UiText
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.Channel
+import com.example.shine.core.model.SyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -30,6 +33,13 @@ data class ChannelUiState(
     val userError: UiText? = null,
 )
 
+data class ChannelSearchUiState(
+    val workspaceId: String? = null,
+    val query: String = "",
+    val recentChannels: List<Channel> = emptyList(),
+    val searchResults: List<Channel> = emptyList(),
+)
+
 @HiltViewModel
 class ChannelViewModel @Inject constructor(
     private val channelRepository: ChannelRepository,
@@ -40,6 +50,7 @@ class ChannelViewModel @Inject constructor(
     private val isLoading = MutableStateFlow(true)
     private val isRefreshing = MutableStateFlow(false)
     private val userError = MutableStateFlow<UiText?>(null)
+    private val searchQuery = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<ChannelUiState> = sessionManager.workspaceId
@@ -77,6 +88,41 @@ class ChannelViewModel @Inject constructor(
             initialValue = ChannelUiState(isLoading = true),
         )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val searchUiState: StateFlow<ChannelSearchUiState> = uiState
+        .mapNotNull { it.workspaceId }
+        .distinctUntilChanged()
+        .flatMapLatest { workspaceId ->
+            combine(
+                uiState.map { it.channels }.distinctUntilChanged(),
+                channelRepository.recentChannelIdsFlow(workspaceId),
+                searchQuery,
+            ) { channels, recentIds, query ->
+                val syncedChannels = channels.filter { it.syncStatus == SyncStatus.SYNCED }
+                val syncedById = syncedChannels.associateBy { it.id }
+                val trimmed = query.trim()
+
+                ChannelSearchUiState(
+                    workspaceId = workspaceId,
+                    query = query,
+                    recentChannels = recentIds.mapNotNull(syncedById::get),
+                    searchResults = if (trimmed.isEmpty()) {
+                        emptyList()
+                    } else {
+                        syncedChannels.filter { channel ->
+                            channel.name.contains(trimmed, ignoreCase = true) ||
+                                (channel.categoryName?.contains(trimmed, ignoreCase = true) == true)
+                        }
+                    },
+                )
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ChannelSearchUiState(),
+        )
+
     private var currentWorkspaceId: String? = null
 
     init {
@@ -86,9 +132,14 @@ class ChannelViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collectLatest { workspaceId ->
                     currentWorkspaceId = workspaceId
+                    searchQuery.value = ""
                     loadChannels(isRefresh = false)
                 }
         }
+    }
+
+    fun onSearchQueryChange(query: String) {
+        searchQuery.value = query
     }
 
     fun refresh() {

@@ -14,6 +14,7 @@ class FakeChannelRepository(
 ) : ChannelRepository {
 
     private val channelsFlow = MutableStateFlow(initialChannels)
+    private val recentChannelIdsByWorkspace = MutableStateFlow<Map<String, List<String>>>(emptyMap())
     private var nextId = 1
 
     var nextError: Throwable? = null
@@ -29,6 +30,17 @@ class FakeChannelRepository(
 
     override fun getChannelFlow(id: String): Flow<Channel?> =
         channelsFlow.map { channels -> channels.find { it.id == id } }
+
+    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> =
+        recentChannelIdsByWorkspace.map { it[workspaceId].orEmpty() }
+
+    override suspend fun recordRecentChannel(workspaceId: String, channelId: String) {
+        recentChannelIdsByWorkspace.update { current ->
+            val updated = (listOf(channelId) + current[workspaceId].orEmpty().filterNot { it == channelId })
+                .take(5)
+            current + (workspaceId to updated)
+        }
+    }
 
     override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> {
         val sorted = channelsFlow.value
@@ -69,5 +81,6 @@ class FakeChannelRepository(
 
     override suspend fun clear() {
         channelsFlow.value = emptyList()
+        recentChannelIdsByWorkspace.value = emptyMap()
     }
 }

@@ -2,6 +2,9 @@ package com.example.shine.feature.channel
 
 import app.cash.turbine.test
 import com.example.shine.core.common.ui.UiText
+import com.example.shine.core.datastore.SessionLocalDataSource
+import com.example.shine.core.datastore.testSessionLocalDataSource
+import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.session.SessionManager
 import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.testing.data.testChannel
@@ -34,14 +37,18 @@ class ChannelViewModelTest {
         initialChannels = listOf(testChannel(id = "1", name = "general")),
     )
     private lateinit var sessionScope: CoroutineScope
+    private lateinit var sessionLocalDataSource: SessionLocalDataSource
     private lateinit var sessionManager: SessionManager
 
     @Before
     fun setUp() {
         sessionScope = CoroutineScope(mainDispatcherRule.testDispatcher)
+        sessionLocalDataSource = testSessionLocalDataSource(
+            initialSession = testSession(token = "tok", workspaceId = "ws-1"),
+        )
         sessionManager = testSessionManager(
             scope = sessionScope,
-            initialSession = testSession(token = "tok", workspaceId = "ws-1"),
+            sessionLocalDataSource = sessionLocalDataSource,
         )
     }
 
@@ -132,5 +139,69 @@ class ChannelViewModelTest {
         viewModel.deleteChannel("1")
 
         assertEquals(0, viewModel.uiState.value.channels.size)
+    }
+
+    @Test
+    fun onSearchQueryChange_filtersSyncedChannelsByNameAndCategoryIgnoringCase() = runTest {
+        channelRepository.sendChannels(
+            listOf(
+                testChannel(id = "1", name = "general", categoryName = "Company"),
+                testChannel(id = "2", name = "android-dev", categoryName = "Engineering"),
+                testChannel(id = "3", name = "pending-eng", categoryName = "Engineering", syncStatus = SyncStatus.PENDING),
+                testChannel(id = "4", name = "error-eng", categoryName = "Engineering", syncStatus = SyncStatus.ERROR),
+            ),
+        )
+        val viewModel = ChannelViewModel(channelRepository, sessionManager)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.searchUiState.collect() }
+
+        viewModel.onSearchQueryChange("  ENG  ")
+        assertEquals(listOf("2"), viewModel.searchUiState.value.searchResults.map { it.id })
+
+        viewModel.onSearchQueryChange("")
+        assertTrue(viewModel.searchUiState.value.searchResults.isEmpty())
+    }
+
+    @Test
+    fun recentChannels_keepsOrderAndSkipsMissingChannels() = runTest {
+        channelRepository.sendChannels(
+            listOf(
+                testChannel(id = "1", name = "general"),
+                testChannel(id = "3", name = "design"),
+            ),
+        )
+        channelRepository.recordRecentChannel("ws-1", "1")
+        channelRepository.recordRecentChannel("ws-1", "deleted")
+        channelRepository.recordRecentChannel("ws-1", "3")
+
+        val viewModel = ChannelViewModel(channelRepository, sessionManager)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.searchUiState.collect() }
+
+        assertEquals(listOf("3", "1"), viewModel.searchUiState.value.recentChannels.map { it.id })
+    }
+
+    @Test
+    fun workspaceChange_resetsSearchQueryAndUpdatesRecentChannels() = runTest {
+        channelRepository.sendChannels(
+            listOf(
+                testChannel(id = "1", name = "general"),
+                testChannel(id = "2", name = "ws2-channel"),
+            ),
+        )
+        channelRepository.recordRecentChannel("ws-1", "1")
+        channelRepository.recordRecentChannel("ws-2", "2")
+
+        val viewModel = ChannelViewModel(channelRepository, sessionManager)
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.searchUiState.collect() }
+
+        viewModel.onSearchQueryChange("gen")
+        assertEquals("gen", viewModel.searchUiState.value.query)
+        assertEquals(listOf("1"), viewModel.searchUiState.value.recentChannels.map { it.id })
+
+        sessionLocalDataSource.setWorkspaceId("ws-2")
+
+        assertEquals("ws-2", viewModel.searchUiState.value.workspaceId)
+        assertEquals("", viewModel.searchUiState.value.query)
+        assertTrue(viewModel.searchUiState.value.searchResults.isEmpty())
+        assertEquals(listOf("2"), viewModel.searchUiState.value.recentChannels.map { it.id })
     }
 }

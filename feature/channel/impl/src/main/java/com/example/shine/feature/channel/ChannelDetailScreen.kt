@@ -130,8 +130,9 @@ private fun ChannelInfo(channel: Channel) {
 private fun InfoRow(label: String, value: String) {
     ListItem(
         overlineContent = { Text(label) },
-        headlineContent = { Text(value) },
-    )
+    ) {
+        Text(value)
+    }
     HorizontalDivider()
 }
 

@@ -7,6 +7,7 @@ import com.example.shine.core.database.dao.ChannelDao
 import com.example.shine.core.database.entity.ChannelEntity
 import com.example.shine.core.database.entity.toDomain
 import com.example.shine.core.database.entity.toEntity
+import com.example.shine.core.datastore.UserPreferencesDataSource
 import com.example.shine.core.model.Channel
 import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.network.ChatApi
@@ -20,6 +21,7 @@ class ChannelRepositoryImpl @Inject constructor(
     private val api: ChatApi,
     private val channelDao: ChannelDao,
     private val channelSyncScheduler: ChannelSyncScheduler,
+    private val userPreferencesDataSource: UserPreferencesDataSource,
 ) : ChannelRepository {
 
     override suspend fun getChannels(workspaceId: String): Result<Unit> = suspendRunCatching {
@@ -60,12 +62,20 @@ class ChannelRepositoryImpl @Inject constructor(
     override fun getChannelFlow(id: String): Flow<Channel?> =
         channelDao.observeChannel(id).map { it?.toDomain() }
 
+    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> =
+        userPreferencesDataSource.recentChannelIds(workspaceId)
+
+    override suspend fun recordRecentChannel(workspaceId: String, channelId: String) {
+        userPreferencesDataSource.recordRecentChannel(workspaceId, channelId)
+    }
+
     override suspend fun onChannelCreated(channel: Channel, workspaceId: String) {
         channelDao.upsertChannel(channel.toEntity(workspaceId = workspaceId))
     }
 
     override suspend fun clear() {
         channelDao.clearAll()
+        userPreferencesDataSource.clearRecentChannels()
         channelSyncScheduler.cancelSync()
     }
 }

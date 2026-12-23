@@ -5,4 +5,10 @@
     <string name="channel_error_dialog_default_message">Đã xảy ra lỗi khi tạo kênh \"#%1$s\". Bạn muốn thử lại hay xóa kênh?</string>
     <string name="action_retry">Thử lại</string>
     <string name="action_delete">Xóa</string>
+    <string name="channel_search_placeholder">Tìm kiếm kênh</string>
+    <string name="channel_search_back">Đóng tìm kiếm</string>
+    <string name="channel_search_clear">Xóa tìm kiếm</string>
+    <string name="channel_search_recent_title">Mở gần đây</string>
+    <string name="channel_search_recent_empty">Các kênh bạn mở gần đây sẽ hiển thị ở đây</string>
+    <string name="channel_search_no_results">Không tìm thấy kênh khớp \"%1$s\"</string>
 </resources>

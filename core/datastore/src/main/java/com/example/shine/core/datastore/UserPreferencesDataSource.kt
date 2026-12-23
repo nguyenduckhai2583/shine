@@ -25,7 +25,40 @@ class UserPreferencesDataSource @Inject constructor(
         }
     }
 
+    fun recentChannelIds(workspaceId: String): Flow<List<String>> = dataStore.data.map { prefs ->
+        parseRecentChannelIds(prefs[recentChannelIdsKey(workspaceId)])
+    }
+
+    suspend fun recordRecentChannel(workspaceId: String, channelId: String) {
+        dataStore.edit { prefs ->
+            val key = recentChannelIdsKey(workspaceId)
+            val updated = (listOf(channelId) + parseRecentChannelIds(prefs[key]))
+                .distinct()
+                .take(MAX_RECENT_CHANNELS)
+            prefs[key] = updated.joinToString(RECENT_CHANNELS_SEPARATOR)
+        }
+    }
+
+    suspend fun clearRecentChannels() {
+        dataStore.edit { prefs ->
+            prefs.asMap().keys
+                .filter { it.name.startsWith(RECENT_CHANNELS_KEY_PREFIX) }
+                .forEach { prefs.remove(it) }
+        }
+    }
+
+    private fun parseRecentChannelIds(raw: String?): List<String> =
+        raw?.split(RECENT_CHANNELS_SEPARATOR)
+            ?.filter(String::isNotBlank)
+            .orEmpty()
+
+    private fun recentChannelIdsKey(workspaceId: String) =
+        stringPreferencesKey("$RECENT_CHANNELS_KEY_PREFIX$workspaceId")
+
     private companion object {
         val KEY_APP_THEME = stringPreferencesKey("app_theme")
+        const val RECENT_CHANNELS_KEY_PREFIX = "recent_opened_channel_ids_"
+        const val RECENT_CHANNELS_SEPARATOR = "\n"
+        const val MAX_RECENT_CHANNELS = 5
     }
 }

@@ -1,15 +1,21 @@
 package com.example.shine.core.data.repository
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
 import com.example.shine.core.data.testdoubles.FakeChannelDao
 import com.example.shine.core.data.testdoubles.FakeChannelSyncScheduler
 import com.example.shine.core.data.testdoubles.FakeChatApi
 import com.example.shine.core.database.entity.ChannelEntity
+import com.example.shine.core.datastore.UserPreferencesDataSource
 import com.example.shine.core.model.SyncStatus
 import com.example.shine.core.network.dto.ChannelDto
 import com.example.shine.core.testing.data.testChannel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,6 +28,7 @@ class ChannelRepositoryImplTest {
     private lateinit var api: FakeChatApi
     private lateinit var dao: FakeChannelDao
     private lateinit var syncScheduler: FakeChannelSyncScheduler
+    private lateinit var userPreferencesDataSource: UserPreferencesDataSource
     private lateinit var repository: ChannelRepositoryImpl
 
     @Before
@@ -29,10 +36,17 @@ class ChannelRepositoryImplTest {
         api = FakeChatApi()
         dao = FakeChannelDao()
         syncScheduler = FakeChannelSyncScheduler()
+        val fakeDataStore = object : DataStore<Preferences> {
+            override val data = MutableStateFlow(emptyPreferences())
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                data.updateAndGet { transform(it) }
+        }
+        userPreferencesDataSource = UserPreferencesDataSource(fakeDataStore)
         repository = ChannelRepositoryImpl(
             api = api,
             channelDao = dao,
             channelSyncScheduler = syncScheduler,
+            userPreferencesDataSource = userPreferencesDataSource,
         )
     }
 
@@ -174,12 +188,27 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun recordRecentChannel_deduplicatesAndCapsToFive() = runTest {
+        listOf("c1", "c2", "c3", "c4", "c5", "c6", "c2").forEach { id ->
+            repository.recordRecentChannel("ws-1", id)
+        }
+
+        assertEquals(
+            listOf("c2", "c6", "c5", "c4", "c3"),
+            repository.recentChannelIdsFlow("ws-1").first(),
+        )
+        assertTrue(repository.recentChannelIdsFlow("ws-2").first().isEmpty())
+    }
+
+    @Test
     fun clear_clearsDaoAndCancelsSync() = runTest {
         dao.upsertChannel(ChannelEntity(localId = "c1", id = "c1", workspaceId = "ws-1", name = "Test"))
+        repository.recordRecentChannel("ws-1", "c1")
 
         repository.clear()
 
         assertTrue(dao.getChannels("ws-1").isEmpty())
+        assertTrue(repository.recentChannelIdsFlow("ws-1").first().isEmpty())
         assertTrue(syncScheduler.isSyncCancelled)
     }
 }
