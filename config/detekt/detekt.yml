@@ -26,3 +26,21 @@ Compose:
     active: true
   ViewModelForwarding:
     active: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+
+style:
+  ForbiddenImport:
+    active: true
+    includes: ['**/*ViewModel.kt']
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.Dispatchers'
+        reason: 'Inject @IoDispatcher / @DefaultDispatcher instead of hardcoded Dispatchers in ViewModels.'
+  ForbiddenMethodCall:
+    active: true
+    excludes: ['**/feature/widget/**']
+    methods:
+      - value: 'androidx.compose.runtime.collectAsState'
+        reason: 'Use collectAsStateWithLifecycle() in Compose UI.'
