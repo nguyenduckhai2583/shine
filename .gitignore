@@ -32,3 +32,6 @@ app/*/release/
 # AI Agent Skills (Managed Globally in ~/.android-studio/skills)
 skills/
 
+# Graphify local output
+graphify-out/
+
