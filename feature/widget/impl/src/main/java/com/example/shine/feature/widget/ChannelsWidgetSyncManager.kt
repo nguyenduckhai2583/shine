@@ -54,7 +54,6 @@ class ChannelsWidgetSyncManager @Inject constructor(
                 }
         }
     }
-
 }
 
 private fun Channel.widgetSignature(): String = "${id}_${name}_$lastActivityAt"

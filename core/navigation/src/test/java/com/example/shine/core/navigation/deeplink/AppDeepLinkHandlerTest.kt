@@ -33,22 +33,20 @@ class AppDeepLinkHandlerTest {
 
     private val testHost = "employer.dev.hodfords.uk"
 
-    private fun backStackMatcher(): DeepLinkMatcher<NavKey, *> =
-        AppDeepLinkMatcher(
-            baseHost = testHost,
-            uriPattern = DeepLinkUri("https://$testHost/items/{id}"),
-            serializer = TestDetailKey.serializer(),
-        ).withBackStack { matchResult ->
-            listOf<NavKey>(TestHomeKey, matchResult.key)
-        }
+    private fun backStackMatcher(): DeepLinkMatcher<NavKey, *> = AppDeepLinkMatcher(
+        baseHost = testHost,
+        uriPattern = DeepLinkUri("https://$testHost/items/{id}"),
+        serializer = TestDetailKey.serializer(),
+    ).withBackStack { matchResult ->
+        listOf<NavKey>(TestHomeKey, matchResult.key)
+    }
 
-    private fun pushMatcher(): DeepLinkMatcher<NavKey, *> =
-        object : DeepLinkMatcher<TestModalKey, DeepLinkMatcher.MatchResult<TestModalKey>>() {
-            override fun matchRequest(request: DeepLinkRequest): MatchResult<TestModalKey>? {
-                val uri = request.uri ?: return null
-                return if (uri.path == "/modal") MatchResult(TestModalKey) else null
-            }
+    private fun pushMatcher(): DeepLinkMatcher<NavKey, *> = object : DeepLinkMatcher<TestModalKey, DeepLinkMatcher.MatchResult<TestModalKey>>() {
+        override fun matchRequest(request: DeepLinkRequest): MatchResult<TestModalKey>? {
+            val uri = request.uri ?: return null
+            return if (uri.path == "/modal") MatchResult(TestModalKey) else null
         }
+    }
 
     @Test
     fun nullIntent_whenHandled_returnsNull() {

@@ -30,17 +30,16 @@ class MediaCodecWaveformExtractor @Inject constructor(
     @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : AudioWaveformExtractor {
 
-    override suspend fun extract(filePath: String, sampleCount: Int): List<Float> =
-        withContext(defaultDispatcher) {
-            if (sampleCount <= 0) return@withContext emptyList()
-            try {
-                downsampleWaveform(decodePeaks(filePath), sampleCount)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                emptyList()
-            }
+    override suspend fun extract(filePath: String, sampleCount: Int): List<Float> = withContext(defaultDispatcher) {
+        if (sampleCount <= 0) return@withContext emptyList()
+        try {
+            downsampleWaveform(decodePeaks(filePath), sampleCount)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            emptyList()
         }
+    }
 
     private suspend fun decodePeaks(filePath: String): List<Int> {
         val extractor = MediaExtractor()

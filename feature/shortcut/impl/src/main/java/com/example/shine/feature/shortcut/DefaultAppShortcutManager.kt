@@ -81,6 +81,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
             val shortcutId = shareShortcutId(target)
             val displayName = when (target.type) {
                 ConversationType.CHANNEL -> formatChannelName(target.name)
+
                 ConversationType.DIRECT,
                 ConversationType.GROUP,
                 ConversationType.THREAD,
@@ -92,6 +93,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
                     host = deepLinkConfig.host,
                     channelId = target.id,
                 )
+
                 ConversationType.DIRECT,
                 ConversationType.GROUP,
                 -> DmIntent.create(
@@ -99,6 +101,7 @@ internal class DefaultAppShortcutManager @Inject constructor(
                     host = deepLinkConfig.host,
                     dmId = target.id,
                 )
+
                 ConversationType.THREAD -> error("Unsupported share shortcut type: ${target.type}")
             }
             val person = Person.Builder()
@@ -156,12 +159,12 @@ internal class DefaultAppShortcutManager @Inject constructor(
 
     private fun shareShortcutId(target: ShareShortcutTarget): String = when (target.type) {
         ConversationType.CHANNEL -> "${ShortcutConstants.SHARE_CHANNEL_ID_PREFIX}${target.id}"
+
         ConversationType.DIRECT,
         ConversationType.GROUP,
         ConversationType.THREAD,
         -> "${ShortcutConstants.SHARE_DM_ID_PREFIX}${target.id}"
     }
 
-    private fun formatChannelName(name: String): String =
-        if (name.startsWith("#")) name else "#$name"
+    private fun formatChannelName(name: String): String = if (name.startsWith("#")) name else "#$name"
 }

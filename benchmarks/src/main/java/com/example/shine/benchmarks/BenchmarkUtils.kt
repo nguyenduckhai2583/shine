@@ -28,8 +28,7 @@ fun MacrobenchmarkScope.allowNotifications() {
 /**
  * Waits until [selector] is found or returns null after [timeout] ms.
  */
-fun UiDevice.waitAndFindObject(selector: BySelector, timeout: Long = 5_000L): UiObject2? =
-    wait(Until.findObject(selector), timeout)
+fun UiDevice.waitAndFindObject(selector: BySelector, timeout: Long = 5_000L): UiObject2? = wait(Until.findObject(selector), timeout)
 
 /**
  * Flings [element] down and back up, following Now in Android's `flingElementDownUp` pattern.

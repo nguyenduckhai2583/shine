@@ -36,11 +36,9 @@ class SignInViewModel @Inject constructor(
 
     fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, errorMessage = null) }
 
-    fun onPasswordChange(value: String) =
-        _uiState.update { it.copy(password = value, errorMessage = null) }
+    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, errorMessage = null) }
 
-    fun onTogglePasswordVisibility() =
-        _uiState.update { it.copy(isPasswordVisible = !it.isPasswordVisible) }
+    fun onTogglePasswordVisibility() = _uiState.update { it.copy(isPasswordVisible = !it.isPasswordVisible) }
 
     fun signIn() {
         val state = _uiState.value

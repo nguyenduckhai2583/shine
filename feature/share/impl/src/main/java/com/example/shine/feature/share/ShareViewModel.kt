@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.shine.core.common.base.BaseViewModel
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.data.repository.DirectMessageRepository
-import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.SyncStatus
+import com.example.shine.core.session.SessionManager
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -29,7 +29,7 @@ class ShareViewModel @AssistedInject constructor(
     sessionManager: SessionManager,
 ) : BaseViewModel() {
 
-    private val _searchQuery = MutableStateFlow("")
+    private val searchQuery = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<ShareUiState> = sessionManager.workspaceId
@@ -39,7 +39,7 @@ class ShareViewModel @AssistedInject constructor(
             combine(
                 channelRepository.getChannelsFlow(workspaceId),
                 directMessageRepository.getDirectMessagesFlow(),
-                _searchQuery,
+                searchQuery,
             ) { channels, dms, query ->
                 val channelTargets = channels
                     .filter { it.syncStatus != SyncStatus.ERROR }
@@ -77,7 +77,7 @@ class ShareViewModel @AssistedInject constructor(
         )
 
     fun onSearchQueryChange(query: String) {
-        _searchQuery.value = query
+        searchQuery.value = query
     }
 
     fun onTargetClick(target: ShareTarget) {

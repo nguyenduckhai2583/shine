@@ -70,8 +70,7 @@ class FakePaymentEngine(
         return launchResult
     }
 
-    override fun needsFinalization(purchase: ProductPurchase): Boolean =
-        !purchase.isPending && ((mode == PurchaseMode.CONSUMABLE) || !purchase.isAcknowledged)
+    override fun needsFinalization(purchase: ProductPurchase): Boolean = !purchase.isPending && ((mode == PurchaseMode.CONSUMABLE) || !purchase.isAcknowledged)
 
     override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> {
         finalizedTokens += purchase.token

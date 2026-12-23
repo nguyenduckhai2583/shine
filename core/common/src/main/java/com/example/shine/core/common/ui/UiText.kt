@@ -35,8 +35,7 @@ sealed interface UiText {
     }
 }
 
-fun AppException.toUiText(): UiText =
-    errorMessage?.let { UiText.Raw(it) } ?: UiText.Resource(type.toStringRes())
+fun AppException.toUiText(): UiText = errorMessage?.let { UiText.Raw(it) } ?: UiText.Resource(type.toStringRes())
 
 fun Throwable.toUiText(): UiText = when (this) {
     is AppException -> toUiText()

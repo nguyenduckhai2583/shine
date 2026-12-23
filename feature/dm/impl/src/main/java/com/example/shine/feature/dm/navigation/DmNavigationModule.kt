@@ -80,6 +80,5 @@ object DmNavigationModule {
     @ElementsIntoSet
     fun provideDmDeepLinkMatchers(
         config: DeepLinkConfig,
-    ): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
-        dmDeepLinkMatchers(config)
+    ): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> = dmDeepLinkMatchers(config)
 }

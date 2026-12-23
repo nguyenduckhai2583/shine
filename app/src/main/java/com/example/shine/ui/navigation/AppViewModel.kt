@@ -43,12 +43,15 @@ class AppViewModel @Inject constructor(
                     }
                     emit(AuthState.Authenticated)
                 }
+
                 AuthState.Unauthenticated -> {
                     sessionPreloader.reset()
                     emit(AuthState.Unauthenticated)
                 }
+
                 AuthState.SelectWorkspace,
-                AuthState.Initializing -> emit(state)
+                AuthState.Initializing,
+                -> emit(state)
             }
         }
         .stateIn(

@@ -5,17 +5,28 @@ fun loadEnv(envName: String): Properties = Properties().apply {
     file("env/$envName.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
-fun ProductFlavor.buildTypedConfigField(key: String, rawValue: String) {
-    val (type, value) = when {
-        rawValue.equals("true", ignoreCase = true) || rawValue.equals("false", ignoreCase = true) ->
-            "boolean" to rawValue.lowercase()
-        rawValue.toIntOrNull() != null ->
-            "int" to rawValue
-        rawValue.toLongOrNull() != null ->
-            "long" to "${rawValue}L"
-        else ->
-            "String" to "\"$rawValue\""
-    }
+fun ProductFlavor.buildTypedConfigField(
+    key: String,
+    rawValue: String,
+) {
+    val (type, value) =
+        when {
+            rawValue.equals("true", ignoreCase = true) || rawValue.equals("false", ignoreCase = true) -> {
+                "boolean" to rawValue.lowercase()
+            }
+
+            rawValue.toIntOrNull() != null -> {
+                "int" to rawValue
+            }
+
+            rawValue.toLongOrNull() != null -> {
+                "long" to "${rawValue}L"
+            }
+
+            else -> {
+                "String" to "\"$rawValue\""
+            }
+        }
     buildConfigField(type, key, value)
 }
 
@@ -34,9 +45,10 @@ plugins {
 android {
     namespace = "com.example.shine"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
-        }
+        version =
+            release(37) {
+                minorApiLevel = 2
+            }
     }
 
     defaultConfig {
@@ -52,12 +64,13 @@ android {
     flavorDimensions += listOf("environment")
 
     productFlavors {
-        val manifestKeys = setOf(
-            "APP_NAME",
-            "DEEP_LINK_HOST",
-            "MAPS_API_KEY",
-            "ADMOB_APP_ID",
-        )
+        val manifestKeys =
+            setOf(
+                "APP_NAME",
+                "DEEP_LINK_HOST",
+                "MAPS_API_KEY",
+                "ADMOB_APP_ID",
+            )
 
         listOf("dev", "prod").forEach { envName ->
             create(envName) {

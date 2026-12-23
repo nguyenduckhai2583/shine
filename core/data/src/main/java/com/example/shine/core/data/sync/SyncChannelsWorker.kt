@@ -41,35 +41,32 @@ class SyncChannelsWorker @AssistedInject constructor(
         if (hasRetry) Result.retry() else Result.success()
     }
 
-    private suspend fun syncChannel(channel: ChannelEntity): SyncResult =
-        suspendRunCatching {
-            val request = CreateChannelRequestDto(
-                name = channel.name,
-                isPrivate = channel.isPrivate,
-                isEncrypted = channel.isEncrypted,
-            )
-            val response = chatApi.createChannel(
-                request = request,
-                workspaceId = channel.workspaceId,
-            )
-            channelDao.markSynced(localId = channel.localId, serverId = response.id)
-        }.fold(
-            onSuccess = { SyncResult.Success },
-            onFailure = { error -> resolveSyncFailure(channel.localId, error) },
+    private suspend fun syncChannel(channel: ChannelEntity): SyncResult = suspendRunCatching {
+        val request = CreateChannelRequestDto(
+            name = channel.name,
+            isPrivate = channel.isPrivate,
+            isEncrypted = channel.isEncrypted,
         )
+        val response = chatApi.createChannel(
+            request = request,
+            workspaceId = channel.workspaceId,
+        )
+        channelDao.markSynced(localId = channel.localId, serverId = response.id)
+    }.fold(
+        onSuccess = { SyncResult.Success },
+        onFailure = { error -> resolveSyncFailure(channel.localId, error) },
+    )
 
-    private suspend fun resolveSyncFailure(localId: String, error: Throwable): SyncResult {
-        return if (error.shouldRetry) {
-            SyncResult.Retry
-        } else {
-            val message = when (error) {
-                is AppException -> error.errorMessage
-                else -> error.message
-            } ?: appContext.getString(R.string.channel_create_failed)
+    private suspend fun resolveSyncFailure(localId: String, error: Throwable): SyncResult = if (error.shouldRetry) {
+        SyncResult.Retry
+    } else {
+        val message = when (error) {
+            is AppException -> error.errorMessage
+            else -> error.message
+        } ?: appContext.getString(R.string.channel_create_failed)
 
-            channelDao.markSyncError(localId = localId, errorMessage = message)
-            SyncResult.Failure(message)
-        }
+        channelDao.markSyncError(localId = localId, errorMessage = message)
+        SyncResult.Failure(message)
     }
 
     private sealed interface SyncResult {

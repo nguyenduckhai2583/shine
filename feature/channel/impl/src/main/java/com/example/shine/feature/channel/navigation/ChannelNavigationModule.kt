@@ -81,6 +81,5 @@ object ChannelNavigationModule {
     @ElementsIntoSet
     fun provideChannelDeepLinkMatchers(
         config: DeepLinkConfig,
-    ): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
-        channelDeepLinkMatchers(config)
+    ): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> = channelDeepLinkMatchers(config)
 }

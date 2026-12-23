@@ -1,9 +1,9 @@
 package com.example.shine.core.socket
 
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.socket.client.SocketClient
 import com.example.shine.core.socket.event.ConversationCreatedEvent
 import com.example.shine.core.socket.event.SocketEvent
-import com.example.shine.core.model.ConversationType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

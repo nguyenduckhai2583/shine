@@ -61,7 +61,6 @@ fun UserProfileDto.toRequest(avatarId: String? = null) = UpdateUserRequest(
     avatarId = avatarId,
 )
 
-
 fun UserProfileDto.toDomain(fallbackAvatarUrl: String? = null) = User(
     id = id,
     email = email,
@@ -69,7 +68,3 @@ fun UserProfileDto.toDomain(fallbackAvatarUrl: String? = null) = User(
     lastName = lastName,
     avatarUrl = avatar?.signedUrl?.takeIf { it.isNotBlank() } ?: fallbackAvatarUrl,
 )
-
-
-
-

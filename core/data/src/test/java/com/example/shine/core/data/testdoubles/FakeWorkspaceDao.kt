@@ -14,8 +14,7 @@ class FakeWorkspaceDao : WorkspaceDao {
 
     override suspend fun getWorkspaces(): List<WorkspaceEntity> = workspacesFlow.value
 
-    override suspend fun getWorkspace(id: String): WorkspaceEntity? =
-        workspacesFlow.value.firstOrNull { it.id == id }
+    override suspend fun getWorkspace(id: String): WorkspaceEntity? = workspacesFlow.value.firstOrNull { it.id == id }
 
     override suspend fun upsertWorkspaces(workspaces: List<WorkspaceEntity>) {
         val incomingIds = workspaces.map { it.id }.toSet()

@@ -46,9 +46,7 @@ class FakeShineDatabase(
 
     override fun clearAllTables() = Unit
 
-    override fun createOpenHelper(config: DatabaseConfiguration): SupportSQLiteOpenHelper =
-        error("Not used in JVM unit tests")
+    override fun createOpenHelper(config: DatabaseConfiguration): SupportSQLiteOpenHelper = error("Not used in JVM unit tests")
 
-    override fun createInvalidationTracker(): InvalidationTracker =
-        error("Not used in JVM unit tests")
+    override fun createInvalidationTracker(): InvalidationTracker = error("Not used in JVM unit tests")
 }

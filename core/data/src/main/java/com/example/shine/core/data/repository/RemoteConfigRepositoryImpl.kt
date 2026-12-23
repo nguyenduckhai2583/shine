@@ -47,29 +47,25 @@ class RemoteConfigRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun observeRealTimeUpdates(): Flow<AppRemoteConfig> {
-        return remoteConfigClient.observeRealTimeUpdates()
-            .mapNotNull {
-                try {
-                    remoteConfigClient.activate()
-                    val updated = readCurrentConfig()
-                    _config.value = updated
-                    updated
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    crashReporter.recordException(e)
-                    null
-                }
+    override fun observeRealTimeUpdates(): Flow<AppRemoteConfig> = remoteConfigClient.observeRealTimeUpdates()
+        .mapNotNull {
+            try {
+                remoteConfigClient.activate()
+                val updated = readCurrentConfig()
+                _config.value = updated
+                updated
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                crashReporter.recordException(e)
+                null
             }
-    }
+        }
 
-    private fun readCurrentConfig(): AppRemoteConfig {
-        return AppRemoteConfig(
-            minVersionCode = remoteConfigClient.getLong(RemoteConfigConstants.KEY_MIN_VERSION_CODE),
-            isMapFeatureEnabled = remoteConfigClient.getBoolean(RemoteConfigConstants.KEY_ENABLE_MAP_FEATURE),
-        )
-    }
+    private fun readCurrentConfig(): AppRemoteConfig = AppRemoteConfig(
+        minVersionCode = remoteConfigClient.getLong(RemoteConfigConstants.KEY_MIN_VERSION_CODE),
+        isMapFeatureEnabled = remoteConfigClient.getBoolean(RemoteConfigConstants.KEY_ENABLE_MAP_FEATURE),
+    )
 
     companion object {
         val DEFAULT_VALUES: Map<String, Any> = mapOf(

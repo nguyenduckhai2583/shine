@@ -14,8 +14,7 @@ class FakeUserDao : UserDao {
 
     override suspend fun getUsers(): List<UserEntity> = usersFlow.value
 
-    override suspend fun getUser(id: String): UserEntity? =
-        usersFlow.value.find { it.id == id }
+    override suspend fun getUser(id: String): UserEntity? = usersFlow.value.find { it.id == id }
 
     override suspend fun upsertUsers(users: List<UserEntity>) {
         val incomingIds = users.map { it.id }.toSet()

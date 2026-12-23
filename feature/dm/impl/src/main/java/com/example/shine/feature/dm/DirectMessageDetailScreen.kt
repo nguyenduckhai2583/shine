@@ -82,7 +82,9 @@ fun DirectMessageDetailScreen(
         ) {
             when (uiState) {
                 DirectMessageDetailUiState.Loading -> CircularProgressIndicator()
+
                 is DirectMessageDetailUiState.Success -> DirectMessageInfo(uiState.directMessage)
+
                 is DirectMessageDetailUiState.Error -> Column(
                     modifier = Modifier.padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),

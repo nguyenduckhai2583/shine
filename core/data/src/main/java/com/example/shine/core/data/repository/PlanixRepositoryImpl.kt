@@ -21,28 +21,24 @@ class PlanixRepositoryImpl @Inject constructor(
 ) : PlanixRepository {
 
     @OptIn(ExperimentalPagingApi::class)
-    override fun getProjectsPagingFlow(searchKey: String?): Flow<PagingData<Project>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = 25,
-                initialLoadSize = 25,
-                prefetchDistance = 1,
-                enablePlaceholders = true,
-            ),
-            remoteMediator = PlanixRemoteMediator(
-                planixApi = planixApi,
-                database = database,
-                searchKey = searchKey,
-            ),
-            pagingSourceFactory = {
-                database.projectDao().getProjectsPagingSource()
-            },
-        ).flow.map { pagingData ->
-            pagingData.map { it.toDomain() }
-        }
+    override fun getProjectsPagingFlow(searchKey: String?): Flow<PagingData<Project>> = Pager(
+        config = PagingConfig(
+            pageSize = 25,
+            initialLoadSize = 25,
+            prefetchDistance = 1,
+            enablePlaceholders = true,
+        ),
+        remoteMediator = PlanixRemoteMediator(
+            planixApi = planixApi,
+            database = database,
+            searchKey = searchKey,
+        ),
+        pagingSourceFactory = {
+            database.projectDao().getProjectsPagingSource()
+        },
+    ).flow.map { pagingData ->
+        pagingData.map { it.toDomain() }
     }
 
-    override fun getProjectById(id: String): Flow<Project?> {
-        return database.projectDao().getProjectById(id).map { it?.toDomain() }
-    }
+    override fun getProjectById(id: String): Flow<Project?> = database.projectDao().getProjectById(id).map { it?.toDomain() }
 }

@@ -65,6 +65,5 @@ object ShareImageUriExtractor {
         }
     }
 
-    private fun ClipData.extractUris(): List<Uri> =
-        (0 until itemCount).mapNotNull { index -> getItemAt(index)?.uri }
+    private fun ClipData.extractUris(): List<Uri> = (0 until itemCount).mapNotNull { index -> getItemAt(index)?.uri }
 }

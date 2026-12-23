@@ -53,7 +53,7 @@ class UserRepositoryImpl @Inject constructor(
             DraftMediaRequest(
                 name = fileName,
                 mimeType = mimeType,
-            )
+            ),
         )
 
         // 2. Upload image binary directly to storage via presigned form data

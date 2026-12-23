@@ -45,6 +45,5 @@ object ProfileNavigationModule {
 
     @Provides
     @ElementsIntoSet
-    fun provideProfileDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
-        profileDeepLinkMatchers()
+    fun provideProfileDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> = profileDeepLinkMatchers()
 }

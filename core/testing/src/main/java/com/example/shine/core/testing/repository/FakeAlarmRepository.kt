@@ -28,10 +28,9 @@ class FakeAlarmRepository(
 
     override fun canScheduleExactAlarms(): Boolean = canScheduleExactAlarmsResult
 
-    override fun observeAlarms(): Flow<List<Alarm>> =
-        alarmsFlow.map { map ->
-            map.values.sortedWith(compareBy(Alarm::hour, Alarm::minute, Alarm::id))
-        }
+    override fun observeAlarms(): Flow<List<Alarm>> = alarmsFlow.map { map ->
+        map.values.sortedWith(compareBy(Alarm::hour, Alarm::minute, Alarm::id))
+    }
 
     override fun observeRingingAlarmId(): StateFlow<String?> = ringingAlarmIdFlow.asStateFlow()
 

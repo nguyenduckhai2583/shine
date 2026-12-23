@@ -184,8 +184,11 @@ fun ProfileScreen(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isUploading) MaterialTheme.colorScheme.outline
-                            else MaterialTheme.colorScheme.primary
+                            if (isUploading) {
+                                MaterialTheme.colorScheme.outline
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
                         )
                         .border(
                             width = 2.dp,

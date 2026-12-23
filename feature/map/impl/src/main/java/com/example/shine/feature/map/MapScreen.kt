@@ -84,9 +84,11 @@ fun MapRoute(
 
         when (status) {
             PermissionStatus.Idle -> locationPermissionState.request()
+
             PermissionStatus.Granted -> if (notificationPermissionState.status == PermissionStatus.Idle) {
                 notificationPermissionState.request()
             }
+
             PermissionStatus.Denied,
             PermissionStatus.PermanentDenied,
             -> Unit

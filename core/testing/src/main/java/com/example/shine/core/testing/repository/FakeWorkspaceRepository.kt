@@ -29,8 +29,7 @@ class FakeWorkspaceRepository(
         workspacesFlow.value = workspaces
     }
 
-    override suspend fun fetchWorkspaces(): Result<List<Workspace>> =
-        nextError?.let { Result.failure(it) } ?: Result.success(workspacesFlow.value)
+    override suspend fun fetchWorkspaces(): Result<List<Workspace>> = nextError?.let { Result.failure(it) } ?: Result.success(workspacesFlow.value)
 
     override suspend fun selectWorkspace(workspaceId: String) {
         _selectedWorkspaceId.value = workspaceId

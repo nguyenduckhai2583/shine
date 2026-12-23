@@ -2,8 +2,8 @@ package com.example.shine.core.network
 
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.testSessionLocalDataSource
-import com.example.shine.core.session.SessionManager
 import com.example.shine.core.model.Session
+import com.example.shine.core.session.SessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -28,7 +28,6 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthInterceptorTest {
 
@@ -50,9 +49,13 @@ class AuthInterceptorTest {
                     refreshCalls.incrementAndGet()
                     refreshResponse
                 }
+
                 request.headers["Authorization"] == null -> MockResponse(code = 200)
+
                 request.headers["Authorization"] == "Bearer $validToken" -> MockResponse(code = 200)
+
                 request.headers["Authorization"] == "Bearer revoked" -> MockResponse(code = 401)
+
                 else -> MockResponse(code = 440)
             }
         }
@@ -150,7 +153,9 @@ class AuthInterceptorTest {
                     refreshCalls.incrementAndGet()
                     refreshResponse
                 }
+
                 request.headers["Authorization"] == "Bearer new" -> MockResponse(code = 200)
+
                 else -> MockResponse(code = 401)
             }
         }
@@ -203,8 +208,7 @@ class AuthInterceptorTest {
         assertEquals(1, refreshCalls.get())
     }
 
-    private fun call(): Int =
-        client.newCall(Request(server.url("/api"))).execute().use { it.code }
+    private fun call(): Int = client.newCall(Request(server.url("/api"))).execute().use { it.code }
 
     private fun saveSession(token: String, workspaceId: String? = null) = runBlocking {
         local.save(Session(token = token, refreshToken = "r1", expireAt = null, user = null, workspaceId = workspaceId))

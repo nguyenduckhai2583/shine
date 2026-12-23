@@ -11,6 +11,5 @@ internal class ConsumablePurchaseEngine @Inject constructor(
 
     override fun needsFinalization(purchase: ProductPurchase): Boolean = !purchase.isPending
 
-    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> =
-        client.consume(purchase.token)
+    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> = client.consume(purchase.token)
 }

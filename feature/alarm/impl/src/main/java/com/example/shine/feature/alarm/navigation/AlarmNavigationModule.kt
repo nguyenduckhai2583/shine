@@ -40,6 +40,5 @@ object AlarmNavigationModule {
 
     @Provides
     @ElementsIntoSet
-    fun provideAlarmDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
-        alarmDeepLinkMatchers()
+    fun provideAlarmDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> = alarmDeepLinkMatchers()
 }

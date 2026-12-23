@@ -40,6 +40,7 @@ class AppDeepLinkHandler @Inject constructor(
             is BackStackMatchResult<*, *> -> DeepLinkResult.Replace(
                 result.backStack.filterIsInstance<NavKey>(),
             )
+
             else -> DeepLinkResult.Push(listOf(result.key))
         }
     }

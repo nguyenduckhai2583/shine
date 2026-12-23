@@ -27,9 +27,8 @@ internal fun BillingResult.toError(): BillingError {
     }
 }
 
-internal fun BillingResult.toResult(): Result<Unit> =
-    if (responseCode == BillingClient.BillingResponseCode.OK) {
-        Result.success(Unit)
-    } else {
-        Result.failure(BillingException(toError()))
-    }
+internal fun BillingResult.toResult(): Result<Unit> = if (responseCode == BillingClient.BillingResponseCode.OK) {
+    Result.success(Unit)
+} else {
+    Result.failure(BillingException(toError()))
+}

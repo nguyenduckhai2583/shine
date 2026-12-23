@@ -23,13 +23,11 @@ class AlarmRepositoryImpl @Inject constructor(
 
     private val ringingAlarmId = MutableStateFlow<String?>(null)
 
-    override fun canScheduleExactAlarms(): Boolean =
-        alarmScheduler.canScheduleExactAlarms()
+    override fun canScheduleExactAlarms(): Boolean = alarmScheduler.canScheduleExactAlarms()
 
-    override fun observeAlarms(): Flow<List<Alarm>> =
-        alarmDao.observeAllAlarms().map { entities ->
-            entities.map { it.toDomain() }
-        }
+    override fun observeAlarms(): Flow<List<Alarm>> = alarmDao.observeAllAlarms().map { entities ->
+        entities.map { it.toDomain() }
+    }
 
     override fun observeRingingAlarmId(): StateFlow<String?> = ringingAlarmId.asStateFlow()
 
@@ -41,8 +39,7 @@ class AlarmRepositoryImpl @Inject constructor(
         ringingAlarmId.compareAndSet(alarmId, null)
     }
 
-    override suspend fun getAlarmById(id: String): Alarm? =
-        alarmDao.getAlarmById(id)?.toDomain()
+    override suspend fun getAlarmById(id: String): Alarm? = alarmDao.getAlarmById(id)?.toDomain()
 
     override suspend fun saveAlarm(alarm: Alarm): Result<Alarm> = suspendRunCatching {
         alarmDao.upsertAlarm(alarm.toEntity())

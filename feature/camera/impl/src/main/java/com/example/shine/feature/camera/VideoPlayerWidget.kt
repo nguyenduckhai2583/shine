@@ -95,11 +95,13 @@ fun VideoPlayerWidget(
                 Lifecycle.Event.ON_PAUSE -> {
                     exoPlayer.pause()
                 }
+
                 Lifecycle.Event.ON_RESUME -> {
                     if (currentIsPlaying) {
                         exoPlayer.play()
                     }
                 }
+
                 else -> Unit
             }
         }

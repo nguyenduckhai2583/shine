@@ -2,8 +2,8 @@ package com.example.shine.core.payment
 
 import android.app.Activity
 import com.example.shine.core.payment.engine.PlayBillingClient
-import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.BillingProductType
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase

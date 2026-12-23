@@ -10,12 +10,12 @@ import com.example.shine.core.database.entity.DirectMessageEntity
 import com.example.shine.core.database.entity.UserEntity
 import com.example.shine.core.datastore.SessionLocalDataSource
 import com.example.shine.core.datastore.testSessionLocalDataSource
-import com.example.shine.core.session.SessionManager
-import com.example.shine.core.session.testSessionManager
 import com.example.shine.core.model.DirectMessage
 import com.example.shine.core.model.Session
 import com.example.shine.core.model.User
 import com.example.shine.core.network.dto.DirectMessageDto
+import com.example.shine.core.session.SessionManager
+import com.example.shine.core.session.testSessionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

@@ -17,4 +17,3 @@ fun UserDto.toDomain() = User(
     lastName = lastName,
     avatarUrl = avatarUrl?.takeIf { it.isNotBlank() } ?: avatar?.signedUrl,
 )
-

@@ -47,6 +47,7 @@ class SessionManager @Inject constructor(
         .map { state ->
             when (state) {
                 SessionCache.Loading -> AuthState.Initializing
+
                 is SessionCache.Loaded -> when {
                     state.session == null -> AuthState.Unauthenticated
                     state.session.workspaceId.isNullOrEmpty() -> AuthState.SelectWorkspace
@@ -61,8 +62,7 @@ class SessionManager @Inject constructor(
             initialValue = AuthState.Initializing,
         )
 
-    suspend fun getSession(): Session? =
-        (cache.first { it is SessionCache.Loaded } as SessionCache.Loaded).session
+    suspend fun getSession(): Session? = (cache.first { it is SessionCache.Loaded } as SessionCache.Loaded).session
 
     suspend fun currentToken(): String? = getSession()?.token
 

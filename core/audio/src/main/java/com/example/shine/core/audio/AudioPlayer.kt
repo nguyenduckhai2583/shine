@@ -106,21 +106,21 @@ class Media3AudioPlayer @Inject constructor(
         _state.value = PlaybackState()
     }
 
-    private fun getOrCreatePlayer(): ExoPlayer =
-        exoPlayer ?: ExoPlayer.Builder(context)
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
-                    .build(),
-                /* handleAudioFocus = */ true,
-            )
-            .setHandleAudioBecomingNoisy(true)
-            .build()
-            .also { created ->
-                created.addListener(listener)
-                exoPlayer = created
-            }
+    private fun getOrCreatePlayer(): ExoPlayer = exoPlayer ?: ExoPlayer.Builder(context)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
+                .build(),
+            /* handleAudioFocus = */
+            true,
+        )
+        .setHandleAudioBecomingNoisy(true)
+        .build()
+        .also { created ->
+            created.addListener(listener)
+            exoPlayer = created
+        }
 
     private fun syncPlayingState() {
         val activePlayer = exoPlayer ?: return

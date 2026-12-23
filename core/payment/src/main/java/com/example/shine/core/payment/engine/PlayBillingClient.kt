@@ -27,8 +27,8 @@ import com.example.shine.core.payment.mapper.toResult
 import com.example.shine.core.payment.mapper.toSubscriptionProductInfos
 import com.example.shine.core.payment.model.BillingError
 import com.example.shine.core.payment.model.BillingException
-import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.BillingProductType
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -87,15 +87,13 @@ internal class DefaultPlayBillingClient(
 
     override suspend fun queryOneTimeProducts(
         productIds: List<String>,
-    ): Result<List<ProductInfo.OneTime>> =
-        queryProductDetails(BillingProductType.INAPP, productIds)
-            .map { list -> list.mapNotNull { it.toOneTimeProductInfo() } }
+    ): Result<List<ProductInfo.OneTime>> = queryProductDetails(BillingProductType.INAPP, productIds)
+        .map { list -> list.mapNotNull { it.toOneTimeProductInfo() } }
 
     override suspend fun querySubscriptionProducts(
         productIds: List<String>,
-    ): Result<List<ProductInfo.Subscription>> =
-        queryProductDetails(BillingProductType.SUBS, productIds)
-            .map { list -> list.flatMap { it.toSubscriptionProductInfos() } }
+    ): Result<List<ProductInfo.Subscription>> = queryProductDetails(BillingProductType.SUBS, productIds)
+        .map { list -> list.flatMap { it.toSubscriptionProductInfos() } }
 
     override suspend fun queryPurchases(
         productType: BillingProductType,
@@ -129,6 +127,7 @@ internal class DefaultPlayBillingClient(
 
         val offerToken = when (request) {
             is BillingRequest.OneTime -> productDetails.findOneTimeOfferToken()
+
             is BillingRequest.Subscription -> productDetails.findSubscriptionOfferToken(request.basePlanId)
                 ?: return Result.failure(BillingException(BillingError.ProductUnavailable))
         }

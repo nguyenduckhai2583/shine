@@ -91,6 +91,7 @@ fun WorkspaceListScreen(
         ) {
             when {
                 uiState.isLoading && uiState.workspaces.isEmpty() -> CircularProgressIndicator()
+
                 uiState.errorMessage != null && uiState.workspaces.isEmpty() -> Column(
                     modifier = Modifier.padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -98,6 +99,7 @@ fun WorkspaceListScreen(
                 ) {
                     Text(uiState.errorMessage.asString(), color = MaterialTheme.colorScheme.error)
                 }
+
                 uiState.workspaces.isEmpty() -> Column(
                     modifier = Modifier.padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -105,6 +107,7 @@ fun WorkspaceListScreen(
                 ) {
                     Text("No workspaces available")
                 }
+
                 else -> Column(
                     modifier = Modifier
                         .widthIn(max = 520.dp)

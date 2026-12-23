@@ -94,16 +94,14 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "AlarmReceiver"
 
-        fun stopIntent(context: Context, alarmId: String): Intent =
-            Intent(context, AlarmReceiver::class.java).apply {
-                action = AlarmServiceConstants.ACTION_STOP_ALARM
-                putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-            }
+        fun stopIntent(context: Context, alarmId: String): Intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = AlarmServiceConstants.ACTION_STOP_ALARM
+            putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+        }
 
-        fun snoozeIntent(context: Context, alarmId: String): Intent =
-            Intent(context, AlarmReceiver::class.java).apply {
-                action = AlarmServiceConstants.ACTION_SNOOZE_ALARM
-                putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-            }
+        fun snoozeIntent(context: Context, alarmId: String): Intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = AlarmServiceConstants.ACTION_SNOOZE_ALARM
+            putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+        }
     }
 }

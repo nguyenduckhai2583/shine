@@ -109,11 +109,14 @@ fun ShineTheme(
     val colorScheme = remember(context, darkTheme, themeBrand, dynamicColor) {
         when (themeBrand) {
             ShineThemeBrand.OCEAN -> OceanColorScheme
+
             ShineThemeBrand.DEFAULT -> when {
                 dynamicColor && supportsDynamicTheming() -> {
                     if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
                 }
+
                 darkTheme -> DarkDefaultColorScheme
+
                 else -> LightDefaultColorScheme
             }
         }

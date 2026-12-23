@@ -104,6 +104,5 @@ class TokenRefreshSchedulerTest {
         assertEquals(emptyList<String>(), refreshedFrom)
     }
 
-    private fun session(token: String, expireAtSeconds: Long?) =
-        Session(token = token, refreshToken = "r", expireAt = expireAtSeconds, user = null)
+    private fun session(token: String, expireAtSeconds: Long?) = Session(token = token, refreshToken = "r", expireAt = expireAtSeconds, user = null)
 }

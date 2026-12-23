@@ -12,6 +12,7 @@ interface AudioRecorder {
     fun start(outputFile: File)
     fun stop()
     fun cancel()
+
     /** Returns the current microphone input level normalized to [0f, 1f]. */
     fun normalizedAmplitude(): Float
     fun release()
@@ -85,12 +86,11 @@ class AndroidAudioRecorder @Inject constructor(
     }
 
     @Suppress("DEPRECATION")
-    private fun createMediaRecorder(): MediaRecorder =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(context)
-        } else {
-            MediaRecorder()
-        }
+    private fun createMediaRecorder(): MediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        MediaRecorder(context)
+    } else {
+        MediaRecorder()
+    }
 
     private companion object {
         const val MAX_MEDIA_RECORDER_AMPLITUDE = 32_767

@@ -115,15 +115,13 @@ class AlarmRingingActivity : ComponentActivity() {
     }
 
     companion object {
-        fun createIntent(context: Context, alarmId: String): Intent =
-            Intent(context, AlarmRingingActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_NO_USER_ACTION
-                putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-            }
+        fun createIntent(context: Context, alarmId: String): Intent = Intent(context, AlarmRingingActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_NO_USER_ACTION
+            putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+        }
 
-        private fun Intent.alarmId(): String =
-            getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
+        private fun Intent.alarmId(): String = getStringExtra(AlarmConstants.EXTRA_ALARM_ID).orEmpty()
     }
 }
 

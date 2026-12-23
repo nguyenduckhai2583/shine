@@ -37,11 +37,6 @@ spotless {
         target("**/src/**/*.kt")
         targetExclude("**/build/**", "**/generated/**")
         ktlint(libs.versions.ktlint.get())
-            .editorConfigOverride(
-                mapOf(
-                    "ktlint_function_naming_ignore_when_annotated_with" to "Composable",
-                ),
-            )
     }
     kotlinGradle {
         target("**/*.gradle.kts")

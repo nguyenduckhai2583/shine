@@ -70,7 +70,7 @@ private fun LandscapeLayout(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 24.dp)
+                    .padding(top = 24.dp),
             ) {
                 recordingIndicator()
             }
@@ -107,20 +107,20 @@ private fun PortraitLayout(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
+                .fillMaxWidth(),
         ) {
             viewfinder()
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 40.dp)
+                    .padding(top = 40.dp),
             ) {
                 recordingIndicator()
             }
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 20.dp)
+                    .padding(bottom = 20.dp),
             ) {
                 shutterButton()
             }

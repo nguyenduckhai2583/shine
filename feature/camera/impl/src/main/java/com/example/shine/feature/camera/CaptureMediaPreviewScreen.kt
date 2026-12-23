@@ -106,7 +106,9 @@ fun CaptureMediaPreviewScreen(
                     onTogglePlay = { isVideoPlaying = !isVideoPlaying },
                 )
             }
-        } else null
+        } else {
+            null
+        }
 
         if (isLandscape) {
             LandscapeLayout(

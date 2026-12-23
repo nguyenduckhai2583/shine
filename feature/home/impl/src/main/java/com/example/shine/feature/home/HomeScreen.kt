@@ -204,6 +204,7 @@ private fun HomeTopAppBar(
                     }
 
                     HomeTab.Dms -> Text(stringResource(R.string.home_tab_dms))
+
                     HomeTab.Settings -> Text(stringResource(R.string.home_tab_settings))
                 }
             }

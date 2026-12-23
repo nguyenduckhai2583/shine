@@ -22,11 +22,9 @@ class FakeProjectDao : ProjectDao {
         }
     }
 
-    override fun getProjectsPagingSource(): PagingSource<Int, ProjectEntity> =
-        error("PagingSource is not used in JVM unit tests")
+    override fun getProjectsPagingSource(): PagingSource<Int, ProjectEntity> = error("PagingSource is not used in JVM unit tests")
 
-    override fun getProjectById(id: String): Flow<ProjectEntity?> =
-        projectsFlow.map { list -> list.find { it.id == id } }
+    override fun getProjectById(id: String): Flow<ProjectEntity?> = projectsFlow.map { list -> list.find { it.id == id } }
 
     override suspend fun clearProjects() {
         projectsFlow.value = emptyList()

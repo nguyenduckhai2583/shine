@@ -146,27 +146,23 @@ internal class DefaultLocationClient @Inject constructor(
         return LocationManagerCompat.isLocationEnabled(locationManager)
     }
 
-    private fun hasLocationPermission(): Boolean =
-        hasFineLocationPermission() || hasCoarseLocationPermission()
+    private fun hasLocationPermission(): Boolean = hasFineLocationPermission() || hasCoarseLocationPermission()
 
-    private fun hasFineLocationPermission(): Boolean =
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED
+    private fun hasFineLocationPermission(): Boolean = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_FINE_LOCATION,
+    ) == PackageManager.PERMISSION_GRANTED
 
-    private fun hasCoarseLocationPermission(): Boolean =
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED
+    private fun hasCoarseLocationPermission(): Boolean = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_COARSE_LOCATION,
+    ) == PackageManager.PERMISSION_GRANTED
 
-    private fun locationPriority(): Int =
-        if (!hasFineLocationPermission() && hasCoarseLocationPermission()) {
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY
-        } else {
-            Priority.PRIORITY_HIGH_ACCURACY
-        }
+    private fun locationPriority(): Int = if (!hasFineLocationPermission() && hasCoarseLocationPermission()) {
+        Priority.PRIORITY_BALANCED_POWER_ACCURACY
+    } else {
+        Priority.PRIORITY_HIGH_ACCURACY
+    }
 
     private companion object {
         const val TAG = "DefaultLocationClient"

@@ -1,8 +1,8 @@
 package com.example.shine.core.network
 
-import com.example.shine.core.network.dto.ApiErrorResponse
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.network.dto.ApiErrorResponse
 import kotlinx.serialization.json.Json
 import okhttp3.Request
 import okio.Timeout
@@ -77,14 +77,18 @@ class ErrorMappingCallAdapterFactory(private val json: Json) : CallAdapter.Facto
 
     private fun Throwable.toAppException(): AppException = when (this) {
         is AppException -> this
+
         is HttpException -> AppException(
             type = if (code() in 400..499) AppErrorEnum.BAD_REQUEST else AppErrorEnum.SERVER,
             errorMessage = parseMessage(),
             statusCode = code(),
             cause = this,
         )
+
         is SocketTimeoutException -> AppException(type = AppErrorEnum.TIMEOUT, cause = this)
+
         is IOException -> AppException(type = AppErrorEnum.NO_INTERNET, cause = this)
+
         else -> AppException(type = AppErrorEnum.UNKNOWN, cause = this)
     }
 

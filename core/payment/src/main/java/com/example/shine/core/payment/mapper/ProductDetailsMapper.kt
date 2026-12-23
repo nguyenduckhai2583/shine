@@ -43,8 +43,7 @@ internal fun ProductDetails.toSubscriptionProductInfos(): List<ProductInfo.Subsc
     }
 }
 
-internal fun ProductDetails.findOneTimeOfferToken(): String? =
-    (oneTimePurchaseOfferDetailsList?.firstOrNull() ?: oneTimePurchaseOfferDetails)?.offerToken
+internal fun ProductDetails.findOneTimeOfferToken(): String? = (oneTimePurchaseOfferDetailsList?.firstOrNull() ?: oneTimePurchaseOfferDetails)?.offerToken
 
 internal fun ProductDetails.findSubscriptionOfferToken(basePlanId: String?): String? {
     val offers = subscriptionOfferDetails.orEmpty()
@@ -58,7 +57,6 @@ internal fun ProductDetails.findSubscriptionOfferToken(basePlanId: String?): Str
 
 internal fun selectPreferredOffer(
     offers: List<ProductDetails.SubscriptionOfferDetails>,
-): ProductDetails.SubscriptionOfferDetails? =
-    offers.firstOrNull { offer ->
-        offer.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L }
-    } ?: offers.firstOrNull { it.offerId != null } ?: offers.firstOrNull()
+): ProductDetails.SubscriptionOfferDetails? = offers.firstOrNull { offer ->
+    offer.pricingPhases.pricingPhaseList.any { it.priceAmountMicros == 0L }
+} ?: offers.firstOrNull { it.offerId != null } ?: offers.firstOrNull()

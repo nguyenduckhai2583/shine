@@ -27,6 +27,7 @@ class AuthInterceptor @Inject constructor(
                 response.close()
                 chain.proceed(request.withAuth(newToken, session.workspaceId))
             }
+
             else -> response
         }
     }

@@ -278,7 +278,7 @@ private fun PlanixDetailScreenSuccessPreview() {
                     status = "ACTIVE",
                     logoUrl = null,
                     leaderName = "John Doe",
-                )
+                ),
             ),
             onBack = {},
         )

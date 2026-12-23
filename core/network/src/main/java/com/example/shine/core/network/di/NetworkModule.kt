@@ -99,8 +99,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideWorkspaceApi(retrofit: Retrofit): WorkspaceApi =
-        retrofit.create(WorkspaceApi::class.java)
+    fun provideWorkspaceApi(retrofit: Retrofit): WorkspaceApi = retrofit.create(WorkspaceApi::class.java)
 
     @Provides
     @Singleton
@@ -108,19 +107,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providePaymentApi(retrofit: Retrofit): PaymentApi =
-        retrofit.create(PaymentApi::class.java)
+    fun providePaymentApi(retrofit: Retrofit): PaymentApi = retrofit.create(PaymentApi::class.java)
 
     @Suppress("unused")
     @Provides
     @Singleton
-    fun provideNotificationApi(retrofit: Retrofit): NotificationApi =
-        retrofit.create(NotificationApi::class.java)
+    fun provideNotificationApi(retrofit: Retrofit): NotificationApi = retrofit.create(NotificationApi::class.java)
 
     @Provides
     @Singleton
-    fun provideTokenRefreshApi(@Unauthenticated retrofit: Retrofit): TokenRefreshApi =
-        retrofit.create(TokenRefreshApi::class.java)
+    fun provideTokenRefreshApi(@Unauthenticated retrofit: Retrofit): TokenRefreshApi = retrofit.create(TokenRefreshApi::class.java)
 
     private fun buildRetrofit(
         client: OkHttpClient,

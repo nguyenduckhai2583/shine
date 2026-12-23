@@ -11,16 +11,13 @@ class FakeAlarmDao : AlarmDao {
 
     private val alarmsFlow = MutableStateFlow<Map<String, AlarmEntity>>(emptyMap())
 
-    override fun observeAllAlarms(): Flow<List<AlarmEntity>> =
-        alarmsFlow.map { map ->
-            map.values.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
-        }
+    override fun observeAllAlarms(): Flow<List<AlarmEntity>> = alarmsFlow.map { map ->
+        map.values.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
+    }
 
-    override suspend fun getAllAlarms(): List<AlarmEntity> =
-        alarmsFlow.value.values.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
+    override suspend fun getAllAlarms(): List<AlarmEntity> = alarmsFlow.value.values.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
 
-    override suspend fun getEnabledAlarms(): List<AlarmEntity> =
-        getAllAlarms().filter { it.isEnabled }
+    override suspend fun getEnabledAlarms(): List<AlarmEntity> = getAllAlarms().filter { it.isEnabled }
 
     override suspend fun getAlarmById(id: String): AlarmEntity? = alarmsFlow.value[id]
 

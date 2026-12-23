@@ -35,8 +35,7 @@ class LocationRepositoryImplTest {
         }
     }
 
-    private fun createRepository(client: FakeLocationClient = FakeLocationClient()): LocationRepositoryImpl =
-        LocationRepositoryImpl(locationClient = client)
+    private fun createRepository(client: FakeLocationClient = FakeLocationClient()): LocationRepositoryImpl = LocationRepositoryImpl(locationClient = client)
 
     private fun mockLocation(
         latitude: Double,

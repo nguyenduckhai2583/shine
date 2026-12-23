@@ -153,7 +153,9 @@ private fun ShineNavDisplay(
     LaunchedEffect(authState) {
         when (authState) {
             AuthState.Unauthenticated -> navigator.resetTo(SignInNavKey)
+
             AuthState.SelectWorkspace -> navigator.resetTo(WorkspaceListNavKey)
+
             AuthState.Authenticated -> {
                 if (navigator.currentKey !is AuthenticatedNavKey) {
                     navigator.resetTo(HomeNavKey)

@@ -1,9 +1,9 @@
 package com.example.shine.core.payment.engine
 
 import android.app.Activity
-import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.BillingProductType
 import com.example.shine.core.payment.model.BillingReplacement
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -18,11 +18,9 @@ internal class SubscriptionPurchaseEngine @Inject constructor(
 
     override val events: Flow<PaymentEvent> get() = client.events
 
-    override suspend fun queryProducts(productIds: List<String>): Result<List<ProductInfo>> =
-        client.querySubscriptionProducts(productIds)
+    override suspend fun queryProducts(productIds: List<String>): Result<List<ProductInfo>> = client.querySubscriptionProducts(productIds)
 
-    override suspend fun queryActivePurchases(): Result<List<ProductPurchase>> =
-        client.queryPurchases(BillingProductType.SUBS)
+    override suspend fun queryActivePurchases(): Result<List<ProductPurchase>> = client.queryPurchases(BillingProductType.SUBS)
 
     override suspend fun launchPurchase(
         activity: Activity,
@@ -46,11 +44,9 @@ internal class SubscriptionPurchaseEngine @Inject constructor(
         )
     }
 
-    override fun needsFinalization(purchase: ProductPurchase): Boolean =
-        !purchase.isPending && !purchase.isAcknowledged
+    override fun needsFinalization(purchase: ProductPurchase): Boolean = !purchase.isPending && !purchase.isAcknowledged
 
-    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> =
-        if (purchase.isAcknowledged) Result.success(Unit) else client.acknowledge(purchase.token)
+    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> = if (purchase.isAcknowledged) Result.success(Unit) else client.acknowledge(purchase.token)
 
     override fun disconnect() {
         client.disconnect()

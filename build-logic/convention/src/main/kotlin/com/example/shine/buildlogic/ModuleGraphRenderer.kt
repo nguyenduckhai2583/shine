@@ -102,5 +102,4 @@ private fun String.shortLabel(): String = when {
     else -> this
 }
 
-private fun String.toMermaidId(): String =
-    trimStart(':').replace(Regex("[^a-zA-Z0-9_]"), "_")
+private fun String.toMermaidId(): String = trimStart(':').replace(Regex("[^a-zA-Z0-9_]"), "_")

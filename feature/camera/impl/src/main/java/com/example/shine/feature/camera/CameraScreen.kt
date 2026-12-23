@@ -99,7 +99,8 @@ fun CameraScreen(
         }
 
         PermissionStatus.Denied,
-        PermissionStatus.PermanentDenied -> {
+        PermissionStatus.PermanentDenied,
+        -> {
             val isPermanent = status == PermissionStatus.PermanentDenied
             CameraPermissionDeniedWidget(
                 onClose = onClose,

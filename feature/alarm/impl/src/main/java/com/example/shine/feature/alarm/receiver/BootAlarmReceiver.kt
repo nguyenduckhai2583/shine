@@ -34,6 +34,7 @@ class BootAlarmReceiver : BroadcastReceiver() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             -> true
+
             else -> false
         }
         if (!validAction) return

@@ -31,8 +31,7 @@ class ChannelRepositoryImpl @Inject constructor(
         channelDao.replaceSyncedChannels(workspaceId, serverEntities)
     }
 
-    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> =
-        channelDao.getRecentChannels(workspaceId, limit).map { it.toDomain() }
+    override suspend fun getRecentChannels(workspaceId: String, limit: Int): List<Channel> = channelDao.getRecentChannels(workspaceId, limit).map { it.toDomain() }
 
     override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> = suspendRunCatching {
         val entity = api.getConversation(id).toEntity(workspaceId = workspaceId)
@@ -45,7 +44,7 @@ class ChannelRepositoryImpl @Inject constructor(
                 name = name,
                 workspaceId = workspaceId,
                 syncStatus = SyncStatus.PENDING,
-            )
+            ),
         )
         channelSyncScheduler.scheduleImmediateSync()
     }
@@ -54,16 +53,13 @@ class ChannelRepositoryImpl @Inject constructor(
         channelDao.deleteChannel(channelId)
     }
 
-    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> =
-        channelDao.observeChannels(workspaceId, limit).map { entities ->
-            entities.map { it.toDomain() }
-        }
+    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> = channelDao.observeChannels(workspaceId, limit).map { entities ->
+        entities.map { it.toDomain() }
+    }
 
-    override fun getChannelFlow(id: String): Flow<Channel?> =
-        channelDao.observeChannel(id).map { it?.toDomain() }
+    override fun getChannelFlow(id: String): Flow<Channel?> = channelDao.observeChannel(id).map { it?.toDomain() }
 
-    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> =
-        userPreferencesDataSource.recentChannelIds(workspaceId)
+    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> = userPreferencesDataSource.recentChannelIds(workspaceId)
 
     override suspend fun recordRecentChannel(workspaceId: String, channelId: String) {
         userPreferencesDataSource.recordRecentChannel(workspaceId, channelId)

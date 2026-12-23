@@ -39,15 +39,14 @@ fun isUnitTestOnlyConfiguration(name: String): Boolean {
     return lower.contains("test") && !lower.contains("testfixtures")
 }
 
-fun validateModuleGraph(modules: List<ModuleSnapshot>): List<String> =
-    modules.flatMap { module ->
-        buildList {
-            if (module.path.isFeatureImplPath()) addAll(validateFeatureImpl(module))
-            if (module.path.isFeatureApiPath()) addAll(validateFeatureApi(module))
-            if (module.path.isCorePath()) addAll(validateCore(module))
-            if (module.path == ":core:model") addAll(validateCoreModel(module))
-        }
-    }.distinct().sorted()
+fun validateModuleGraph(modules: List<ModuleSnapshot>): List<String> = modules.flatMap { module ->
+    buildList {
+        if (module.path.isFeatureImplPath()) addAll(validateFeatureImpl(module))
+        if (module.path.isFeatureApiPath()) addAll(validateFeatureApi(module))
+        if (module.path.isCorePath()) addAll(validateCore(module))
+        if (module.path == ":core:model") addAll(validateCoreModel(module))
+    }
+}.distinct().sorted()
 
 /** Rule 1: `:feature:*:impl` must not depend on another `:feature:*:impl` or `:app`. */
 private fun validateFeatureImpl(module: ModuleSnapshot): List<String> = buildList {

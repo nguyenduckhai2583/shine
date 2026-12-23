@@ -71,13 +71,11 @@ class MainActivity : AppCompatActivity() {
         val content: View = findViewById(android.R.id.content)
         content.viewTreeObserver.addOnPreDrawListener(
             object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    return if (appViewModel.authState.value !is AuthState.Initializing) {
-                        content.viewTreeObserver.removeOnPreDrawListener(this)
-                        true
-                    } else {
-                        false
-                    }
+                override fun onPreDraw(): Boolean = if (appViewModel.authState.value !is AuthState.Initializing) {
+                    content.viewTreeObserver.removeOnPreDrawListener(this)
+                    true
+                } else {
+                    false
                 }
             },
         )

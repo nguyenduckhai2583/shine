@@ -8,4 +8,3 @@ data class CreateChannelRequestDto(
     val isPrivate: Boolean = false,
     val isEncrypted: Boolean = false,
 )
-

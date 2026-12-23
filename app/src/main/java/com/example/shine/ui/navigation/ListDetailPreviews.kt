@@ -105,7 +105,11 @@ fun MockListDetailNavDisplay(
     }
 
     val isTwoPane = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
-    val detailOnBack: (() -> Unit)? = if (isTwoPane) null else { { navigator.pop() } }
+    val detailOnBack: (() -> Unit)? = if (isTwoPane) {
+        null
+    } else {
+        { navigator.pop() }
+    }
 
     val selectedChannelId =
         (navigator.backStack.lastOrNull { it is ChannelDetailNavKey } as? ChannelDetailNavKey)?.channelId

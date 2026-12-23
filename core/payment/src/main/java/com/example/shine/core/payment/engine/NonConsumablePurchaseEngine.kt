@@ -9,9 +9,7 @@ internal class NonConsumablePurchaseEngine @Inject constructor(
     client: PlayBillingClient,
 ) : OneTimePurchaseEngine(client) {
 
-    override fun needsFinalization(purchase: ProductPurchase): Boolean =
-        !purchase.isPending && !purchase.isAcknowledged
+    override fun needsFinalization(purchase: ProductPurchase): Boolean = !purchase.isPending && !purchase.isAcknowledged
 
-    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> =
-        if (purchase.isAcknowledged) Result.success(Unit) else client.acknowledge(purchase.token)
+    override suspend fun finalizePurchase(purchase: ProductPurchase): Result<Unit> = if (purchase.isAcknowledged) Result.success(Unit) else client.acknowledge(purchase.token)
 }

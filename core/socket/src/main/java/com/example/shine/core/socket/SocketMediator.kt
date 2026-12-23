@@ -11,4 +11,3 @@ import com.example.shine.core.socket.event.SocketEvent
 interface SocketMediator {
     suspend fun handleEvent(event: SocketEvent)
 }
-

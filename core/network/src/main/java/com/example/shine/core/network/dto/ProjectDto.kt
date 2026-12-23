@@ -3,7 +3,6 @@ package com.example.shine.core.network.dto
 import com.example.shine.core.model.Project
 import kotlinx.serialization.Serializable
 
-
 @Serializable
 data class ProjectDto(
     val id: String,
@@ -21,10 +20,9 @@ data class FileDto(
     val path: String? = null,
 )
 
-fun ProjectDto.resolveLogoUrl(): String? =
-    logo?.signedUrl?.takeIf { it.isNotEmpty() }
-        ?: logoUrl?.takeIf { it.isNotEmpty() }
-        ?: defaultLogoPath?.takeIf { it.isNotEmpty() }
+fun ProjectDto.resolveLogoUrl(): String? = logo?.signedUrl?.takeIf { it.isNotEmpty() }
+    ?: logoUrl?.takeIf { it.isNotEmpty() }
+    ?: defaultLogoPath?.takeIf { it.isNotEmpty() }
 
 fun ProjectDto.toDomain(): Project = Project(
     id = id,

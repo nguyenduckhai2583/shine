@@ -200,8 +200,11 @@ fun ChannelsContent(
                                     onClick = {
                                         when (channel.syncStatus) {
                                             SyncStatus.SYNCED -> onChannelClick(channel)
+
                                             SyncStatus.ERROR -> errorChannelToHandle = channel
-                                            SyncStatus.PENDING -> { /* Disabled */
+
+                                            SyncStatus.PENDING -> {
+                                                /* Disabled */
                                             }
                                         }
                                     },
@@ -226,7 +229,7 @@ fun ChannelsContent(
                                 ?: stringResource(
                                     R.string.channel_error_dialog_default_message,
                                     channel.name,
-                                )
+                                ),
                         )
                     },
                     confirmButton = {
@@ -234,18 +237,18 @@ fun ChannelsContent(
                             onClick = {
                                 onDeleteChannel(channel.id)
                                 errorChannelToHandle = null
-                            }
+                            },
                         ) {
                             Text(stringResource(R.string.action_delete))
                         }
                     },
                     dismissButton = {
                         TextButton(
-                            onClick = { errorChannelToHandle = null }
+                            onClick = { errorChannelToHandle = null },
                         ) {
                             Text(stringResource(android.R.string.cancel))
                         }
-                    }
+                    },
                 )
             }
         }
@@ -260,13 +263,14 @@ private fun ChannelsContentPreview() {
             uiState = ChannelUiState(
                 channels = listOf(
                     Channel(
-                        "1", "general",
+                        "1",
+                        "general",
                         isPrivate = false,
                         isEncrypted = false,
                         isDefault = true,
                         categoryName = null,
                         createdAt = null,
-                        lastActivityAt = null
+                        lastActivityAt = null,
                     ),
                     Channel(
                         "2", "pending-channel",
@@ -276,7 +280,7 @@ private fun ChannelsContentPreview() {
                         categoryName = null,
                         createdAt = null,
                         lastActivityAt = null,
-                        syncStatus = SyncStatus.PENDING
+                        syncStatus = SyncStatus.PENDING,
                     ),
                     Channel(
                         "3", "error-channel",
@@ -287,7 +291,7 @@ private fun ChannelsContentPreview() {
                         createdAt = null,
                         lastActivityAt = null,
                         syncStatus = SyncStatus.ERROR,
-                        syncErrorMessage = "Tên kênh đã tồn tại"
+                        syncErrorMessage = "Tên kênh đã tồn tại",
                     ),
                 ),
             ),

@@ -37,7 +37,9 @@ fun rememberAppNavigator(
 fun rememberDetailOnBack(navigator: AppNavigator): (() -> Unit)? {
     val isTwoPane =
         calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
-    return if (isTwoPane) null else {
+    return if (isTwoPane) {
+        null
+    } else {
         { navigator.pop() }
     }
 }
@@ -64,9 +66,7 @@ class AppNavigator(
     /**
      * Pops the top destination if backstack size > 1 (retaining the root destination).
      */
-    fun pop(): Boolean {
-        return backStack.size > 1 && backStack.removeLastOrNull() != null
-    }
+    fun pop(): Boolean = backStack.size > 1 && backStack.removeLastOrNull() != null
 
     /**
      * Clears the backstack and sets [key] as the sole destination.

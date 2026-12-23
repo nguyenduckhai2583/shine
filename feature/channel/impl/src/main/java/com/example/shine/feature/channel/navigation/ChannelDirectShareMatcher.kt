@@ -6,11 +6,10 @@ import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 import androidx.navigation3.runtime.deeplink.IntentExtrasKey
 import com.example.shine.core.navigation.deeplink.ShareImageUriExtractor
-import com.example.shine.feature.shortcut.api.ShortcutConstants
 import com.example.shine.feature.channel.api.ChannelDetailNavKey
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 
-internal class ChannelDirectShareMatcher :
-    DeepLinkMatcher<ChannelDetailNavKey, DeepLinkMatcher.MatchResult<ChannelDetailNavKey>>() {
+internal class ChannelDirectShareMatcher : DeepLinkMatcher<ChannelDetailNavKey, DeepLinkMatcher.MatchResult<ChannelDetailNavKey>>() {
 
     override fun matchRequest(request: DeepLinkRequest): MatchResult<ChannelDetailNavKey>? {
         if (!ShareImageUriExtractor.isImageShareRequest(request)) return null

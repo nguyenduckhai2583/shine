@@ -82,9 +82,12 @@ fun VoiceRecorderRoute(
         onStartRecording = {
             when (micPermission.status) {
                 PermissionStatus.Granted -> viewModel.startRecording()
+
                 PermissionStatus.PermanentDenied -> showPermissionDialog = true
+
                 PermissionStatus.Idle,
-                PermissionStatus.Denied -> micPermission.request()
+                PermissionStatus.Denied,
+                -> micPermission.request()
             }
         },
         onStopRecording = viewModel::stopRecording,

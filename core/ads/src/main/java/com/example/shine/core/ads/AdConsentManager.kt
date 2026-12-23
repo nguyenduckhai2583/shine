@@ -41,7 +41,8 @@ internal class DefaultAdConsentManager @Inject constructor(
     override val canRequestAds: StateFlow<Boolean> = _canRequestAds.asStateFlow()
 
     private val _isPrivacyOptionsRequired = MutableStateFlow(false)
-    override val isPrivacyOptionsRequired: StateFlow<Boolean> = _isPrivacyOptionsRequired.asStateFlow()
+    override val isPrivacyOptionsRequired: StateFlow<Boolean> =
+        _isPrivacyOptionsRequired.asStateFlow()
 
     override fun gatherConsent(
         activity: Activity,
@@ -80,7 +81,7 @@ internal class DefaultAdConsentManager @Inject constructor(
         _canRequestAds.value = canRequest
         _isPrivacyOptionsRequired.value =
             consentInformation.privacyOptionsRequirementStatus ==
-                ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
         if (canRequest) {
             adsInitializer.initialize()
         }

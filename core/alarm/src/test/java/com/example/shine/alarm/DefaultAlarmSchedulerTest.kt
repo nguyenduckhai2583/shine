@@ -70,13 +70,12 @@ class DefaultAlarmSchedulerTest {
         assertEquals("alarm-2", shadowOf(remaining!!).savedIntent.getStringExtra(AlarmConstants.EXTRA_ALARM_ID))
     }
 
-    private fun findScheduledPendingIntent(alarmId: String): PendingIntent? =
-        PendingIntent.getBroadcast(
-            application,
-            alarmId.hashCode(),
-            Intent(AlarmConstants.ACTION_ALARM_TRIGGERED).apply {
-                setPackage(application.packageName)
-            },
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
-        )
+    private fun findScheduledPendingIntent(alarmId: String): PendingIntent? = PendingIntent.getBroadcast(
+        application,
+        alarmId.hashCode(),
+        Intent(AlarmConstants.ACTION_ALARM_TRIGGERED).apply {
+            setPackage(application.packageName)
+        },
+        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+    )
 }

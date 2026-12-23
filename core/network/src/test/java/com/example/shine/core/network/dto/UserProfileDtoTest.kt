@@ -82,5 +82,3 @@ class UserProfileDtoTest {
         assertEquals("https://cdn.example.com/avatar.png", user.avatarUrl)
     }
 }
-
-

@@ -51,11 +51,9 @@ class ConnectivityManagerNetworkMonitor @Inject constructor(
         return cm.getNetworkCapabilities(network).isValidatedInternet()
     }
 
-    private fun NetworkCapabilities?.isValidatedInternet(): Boolean {
-        return this != null &&
-            hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    }
+    private fun NetworkCapabilities?.isValidatedInternet(): Boolean = this != null &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 
     companion object {
         private const val TAG = "ConnectivityManagerNetworkMonitor"

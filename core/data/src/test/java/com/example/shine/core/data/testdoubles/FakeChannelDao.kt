@@ -12,14 +12,11 @@ class FakeChannelDao : ChannelDao {
 
     private val entitiesFlow = MutableStateFlow<List<ChannelEntity>>(emptyList())
 
-    override fun observeChannels(workspaceId: String, limit: Int): Flow<List<ChannelEntity>> =
-        entitiesFlow.map { list -> filterAndSortByCreatedAt(list, workspaceId, limit) }
+    override fun observeChannels(workspaceId: String, limit: Int): Flow<List<ChannelEntity>> = entitiesFlow.map { list -> filterAndSortByCreatedAt(list, workspaceId, limit) }
 
-    override fun observeChannel(idOrLocalId: String): Flow<ChannelEntity?> =
-        entitiesFlow.map { list -> list.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId } }
+    override fun observeChannel(idOrLocalId: String): Flow<ChannelEntity?> = entitiesFlow.map { list -> list.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId } }
 
-    override suspend fun getChannels(workspaceId: String, limit: Int): List<ChannelEntity> =
-        filterAndSortByCreatedAt(entitiesFlow.value, workspaceId, limit)
+    override suspend fun getChannels(workspaceId: String, limit: Int): List<ChannelEntity> = filterAndSortByCreatedAt(entitiesFlow.value, workspaceId, limit)
 
     override suspend fun getRecentChannels(
         workspaceId: String,
@@ -32,11 +29,9 @@ class FakeChannelDao : ChannelDao {
         return if (limit > 0) sorted.take(limit) else sorted
     }
 
-    override suspend fun getChannel(idOrLocalId: String): ChannelEntity? =
-        entitiesFlow.value.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId }
+    override suspend fun getChannel(idOrLocalId: String): ChannelEntity? = entitiesFlow.value.firstOrNull { it.id == idOrLocalId || it.localId == idOrLocalId }
 
-    override suspend fun getChannelsBySyncStatus(status: SyncStatus): List<ChannelEntity> =
-        entitiesFlow.value.filter { it.syncStatus == status }
+    override suspend fun getChannelsBySyncStatus(status: SyncStatus): List<ChannelEntity> = entitiesFlow.value.filter { it.syncStatus == status }
 
     override suspend fun upsertChannel(channel: ChannelEntity) {
         entitiesFlow.update { current ->

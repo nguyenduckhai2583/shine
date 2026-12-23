@@ -22,9 +22,7 @@ class PlanixRemoteMediator(
     private val projectDao by lazy { database.projectDao() }
     private val projectRemoteKeyDao by lazy { database.projectRemoteKeyDao() }
 
-    override suspend fun initialize(): InitializeAction {
-        return InitializeAction.LAUNCH_INITIAL_REFRESH
-    }
+    override suspend fun initialize(): InitializeAction = InitializeAction.LAUNCH_INITIAL_REFRESH
 
     override suspend fun load(
         loadType: LoadType,
@@ -32,7 +30,9 @@ class PlanixRemoteMediator(
     ): MediatorResult {
         val page = when (loadType) {
             LoadType.REFRESH -> 1
+
             LoadType.PREPEND -> return MediatorResult.Success(endOfPaginationReached = true)
+
             LoadType.APPEND -> {
                 val remoteKey = getRemoteKeyForLastItem(state)
                 val nextKey = remoteKey?.nextKey

@@ -192,11 +192,10 @@ class AlarmRingingService : Service() {
     companion object {
         private const val TAG = "AlarmRingingService"
 
-        fun startIntent(context: Context, alarmId: String, isSnooze: Boolean): Intent =
-            Intent(context, AlarmRingingService::class.java).apply {
-                action = AlarmServiceConstants.ACTION_START_RINGING
-                putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
-                putExtra(AlarmServiceConstants.EXTRA_IS_SNOOZE, isSnooze)
-            }
+        fun startIntent(context: Context, alarmId: String, isSnooze: Boolean): Intent = Intent(context, AlarmRingingService::class.java).apply {
+            action = AlarmServiceConstants.ACTION_START_RINGING
+            putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+            putExtra(AlarmServiceConstants.EXTRA_IS_SNOOZE, isSnooze)
+        }
     }
 }

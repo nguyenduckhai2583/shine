@@ -41,13 +41,11 @@ data class PaginationResponse<T>(
     /**
      * Maps the items to a new type while preserving pagination metadata.
      */
-    inline fun <R> map(transform: (T) -> R): PaginationResponse<R> {
-        return PaginationResponse(
-            items = items?.map(transform),
-            total = total,
-            lastPage = lastPage,
-            perPage = perPage,
-            currentPage = currentPage,
-        )
-    }
+    inline fun <R> map(transform: (T) -> R): PaginationResponse<R> = PaginationResponse(
+        items = items?.map(transform),
+        total = total,
+        lastPage = lastPage,
+        perPage = perPage,
+        currentPage = currentPage,
+    )
 }

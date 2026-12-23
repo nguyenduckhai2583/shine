@@ -24,4 +24,3 @@ class AppThemeTest {
         assertEquals(AppTheme.SYSTEM, AppTheme.fromStorageKey("unknown"))
     }
 }
-

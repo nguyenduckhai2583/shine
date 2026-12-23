@@ -28,6 +28,7 @@ fun DirectMessageDto.resolveDisplayName(
     chatUsersMap: Map<String, String> = emptyMap(),
 ): String = when {
     !name.isNullOrBlank() -> name
+
     !members.isNullOrEmpty() -> {
         val otherMembers = members.filter { it.id != currentUserId }
         val membersToUse = otherMembers.ifEmpty { members }
@@ -37,12 +38,14 @@ fun DirectMessageDto.resolveDisplayName(
         }
         if (names.isNotEmpty()) names.joinToString(", ") else "Direct Message"
     }
+
     !recipientIds.isNullOrEmpty() -> {
         val otherIds = recipientIds.filter { it != currentUserId }
         val idsToUse = otherIds.ifEmpty { recipientIds }
         val names = idsToUse.mapNotNull { chatUsersMap[it]?.takeIf { name -> name.isNotBlank() } }
         if (names.isNotEmpty()) names.joinToString(", ") else "Direct Message"
     }
+
     else -> "Direct Message"
 }
 

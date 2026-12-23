@@ -11,11 +11,9 @@ class FakeConversationSettingDao : ConversationSettingDao {
 
     private val settingsFlow = MutableStateFlow<Map<String, ConversationSettingEntity>>(emptyMap())
 
-    override fun observeConversationSetting(conversationId: String): Flow<ConversationSettingEntity?> =
-        settingsFlow.map { it[conversationId] }
+    override fun observeConversationSetting(conversationId: String): Flow<ConversationSettingEntity?> = settingsFlow.map { it[conversationId] }
 
-    override suspend fun getConversationSetting(conversationId: String): ConversationSettingEntity? =
-        settingsFlow.value[conversationId]
+    override suspend fun getConversationSetting(conversationId: String): ConversationSettingEntity? = settingsFlow.value[conversationId]
 
     override suspend fun upsertConversationSetting(setting: ConversationSettingEntity) {
         settingsFlow.update { it + (setting.conversationId to setting) }

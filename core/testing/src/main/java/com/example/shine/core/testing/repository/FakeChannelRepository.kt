@@ -25,14 +25,11 @@ class FakeChannelRepository(
         channelsFlow.value = channels
     }
 
-    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> =
-        channelsFlow.map { channels -> if (limit > 0) channels.take(limit) else channels }
+    override fun getChannelsFlow(workspaceId: String, limit: Int): Flow<List<Channel>> = channelsFlow.map { channels -> if (limit > 0) channels.take(limit) else channels }
 
-    override fun getChannelFlow(id: String): Flow<Channel?> =
-        channelsFlow.map { channels -> channels.find { it.id == id } }
+    override fun getChannelFlow(id: String): Flow<Channel?> = channelsFlow.map { channels -> channels.find { it.id == id } }
 
-    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> =
-        recentChannelIdsByWorkspace.map { it[workspaceId].orEmpty() }
+    override fun recentChannelIdsFlow(workspaceId: String): Flow<List<String>> = recentChannelIdsByWorkspace.map { it[workspaceId].orEmpty() }
 
     override suspend fun recordRecentChannel(workspaceId: String, channelId: String) {
         recentChannelIdsByWorkspace.update { current ->
@@ -54,8 +51,7 @@ class FakeChannelRepository(
         return nextError?.let { Result.failure(it) } ?: Result.success(Unit)
     }
 
-    override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> =
-        nextError?.let { Result.failure(it) } ?: Result.success(Unit)
+    override suspend fun getChannel(id: String, workspaceId: String): Result<Unit> = nextError?.let { Result.failure(it) } ?: Result.success(Unit)
 
     override suspend fun createChannel(name: String, workspaceId: String): Result<Unit> {
         nextError?.let { return Result.failure(it) }

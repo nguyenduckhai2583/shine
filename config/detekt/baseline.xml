@@ -75,29 +75,78 @@
     <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a3", hour = 7, minute = 0, label = "Enabled Early", isEnabled = true, repeatDaysBitmask = 0))</ID>
     <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "b", hour = 8, minute = 0, label = "Standup", isEnabled = true, repeatDaysBitmask = 0))</ID>
     <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "c", hour = 8, minute = 0, label = "Sync", isEnabled = false, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDeepLinkMatchers.kt:&lt;no name provided&gt;$override</ID>
     <ID>MaxLineLength:AlarmRepositoryImplTest.kt:AlarmRepositoryImplTest$val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = false)).getOrThrow()</ID>
+    <ID>MaxLineLength:AlarmRingingActivity.kt:AlarmRingingActivity.Companion$fun</ID>
+    <ID>MaxLineLength:AlarmRingingService.kt:AlarmRingingService.Companion$fun</ID>
+    <ID>MaxLineLength:AppDeepLinkHandlerTest.kt:AppDeepLinkHandlerTest$private</ID>
+    <ID>MaxLineLength:BenchmarkUtils.kt:fun</ID>
     <ID>MaxLineLength:ChannelDao.kt:ChannelDao$@Query("SELECT * FROM channels WHERE workspaceId = :workspaceId ORDER BY createdAt DESC, lastActivityAt DESC LIMIT :limit")</ID>
     <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "error-1", id = null, workspaceId = "ws-1", name = "Failed", syncStatus = SyncStatus.ERROR)</ID>
     <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "new-synced", id = "new-synced", workspaceId = "ws-1", name = "Fresh", syncStatus = SyncStatus.SYNCED)</ID>
     <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "old-synced", id = "old-synced", workspaceId = "ws-1", name = "Old", syncStatus = SyncStatus.SYNCED)</ID>
     <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "pending-1", id = null, workspaceId = "ws-1", name = "Pending", syncStatus = SyncStatus.PENDING)</ID>
+    <ID>MaxLineLength:ChannelDirectShareMatcher.kt:ChannelDirectShareMatcher$internal</ID>
+    <ID>MaxLineLength:ChannelRepositoryImpl.kt:ChannelRepositoryImpl$override</ID>
+    <ID>MaxLineLength:ChannelRepositoryImpl.kt:ChannelRepositoryImpl$override fun recentChannelIdsFlow: Flow&lt;List&lt;String&gt;&gt;</ID>
+    <ID>MaxLineLength:ChannelRepositoryImpl.kt:ChannelRepositoryImpl$override suspend fun getRecentChannels: List&lt;Channel&gt;</ID>
+    <ID>MaxLineLength:ChannelRepositoryImplTest.kt:ChannelRepositoryImplTest.&lt;no name provided&gt;$override suspend fun updateData: Preferences</ID>
     <ID>MaxLineLength:ChannelViewModelTest.kt:ChannelViewModelTest$testChannel(id = "3", name = "pending-eng", categoryName = "Engineering", syncStatus = SyncStatus.PENDING)</ID>
     <ID>MaxLineLength:ChannelsGlanceWidget.kt:ChannelsGlanceWidget$channelRepository.getChannelsFlow(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)</ID>
     <ID>MaxLineLength:ChannelsGlanceWidget.kt:ChannelsGlanceWidget$channelRepository.getRecentChannels(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)</ID>
+    <ID>MaxLineLength:ConversationSettingRepositoryImpl.kt:ConversationSettingRepositoryImpl$override fun getConversationSettingFlow: Flow&lt;ConversationSetting?&gt;</ID>
+    <ID>MaxLineLength:ConversationSettingRepositoryImpl.kt:ConversationSettingRepositoryImpl$override suspend</ID>
     <ID>MaxLineLength:CreateChannelDialog.kt:text = "Channel is where conversations happen around a topic. Use a name that’s easy to find and understand."</ID>
     <ID>MaxLineLength:DataModule.kt:DataModule$abstract</ID>
+    <ID>MaxLineLength:DefaultAlarmScheduler.kt:DefaultAlarmScheduler$override fun canScheduleExactAlarms: Boolean</ID>
     <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d1", name = "Old", type = ConversationType.DIRECT, createdAt = 100L, lastActivityAt = null)</ID>
     <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d2", name = "Newest", type = ConversationType.GROUP, createdAt = 50L, lastActivityAt = 900L)</ID>
     <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d3", name = "CreatedSecond", type = ConversationType.DIRECT, createdAt = 400L, lastActivityAt = null)</ID>
+    <ID>MaxLineLength:DirectMessageRepositoryImpl.kt:DirectMessageRepositoryImpl$override</ID>
+    <ID>MaxLineLength:DirectMessageRepositoryImpl.kt:DirectMessageRepositoryImpl$override fun getDirectMessageFlow: Flow&lt;DirectMessage?&gt;</ID>
+    <ID>MaxLineLength:DirectMessageRepositoryImpl.kt:DirectMessageRepositoryImpl$override suspend fun getRecentDirectMessages: List&lt;DirectMessage&gt;</ID>
+    <ID>MaxLineLength:DmDirectShareMatcher.kt:DmDirectShareMatcher$internal</ID>
+    <ID>MaxLineLength:FakeAlarmDao.kt:FakeAlarmDao$override suspend fun getAllAlarms: List&lt;AlarmEntity&gt;</ID>
+    <ID>MaxLineLength:FakeChannelDao.kt:FakeChannelDao$override fun observeChannel: Flow&lt;ChannelEntity?&gt;</ID>
+    <ID>MaxLineLength:FakeChannelDao.kt:FakeChannelDao$override fun observeChannels: Flow&lt;List&lt;ChannelEntity&gt;&gt;</ID>
+    <ID>MaxLineLength:FakeChannelDao.kt:FakeChannelDao$override suspend fun getChannel: ChannelEntity?</ID>
+    <ID>MaxLineLength:FakeChannelDao.kt:FakeChannelDao$override suspend fun getChannels: List&lt;ChannelEntity&gt;</ID>
+    <ID>MaxLineLength:FakeChannelDao.kt:FakeChannelDao$override suspend fun getChannelsBySyncStatus: List&lt;ChannelEntity&gt;</ID>
+    <ID>MaxLineLength:FakeChannelRepository.kt:FakeChannelRepository$override fun getChannelFlow: Flow&lt;Channel?&gt;</ID>
+    <ID>MaxLineLength:FakeChannelRepository.kt:FakeChannelRepository$override fun getChannelsFlow: Flow&lt;List&lt;Channel&gt;&gt;</ID>
+    <ID>MaxLineLength:FakeChannelRepository.kt:FakeChannelRepository$override fun recentChannelIdsFlow: Flow&lt;List&lt;String&gt;&gt;</ID>
+    <ID>MaxLineLength:FakeChannelRepository.kt:FakeChannelRepository$override suspend fun getChannel: Result&lt;Unit&gt;</ID>
+    <ID>MaxLineLength:FakeConversationSettingDao.kt:FakeConversationSettingDao$override fun observeConversationSetting: Flow&lt;ConversationSettingEntity?&gt;</ID>
+    <ID>MaxLineLength:FakeConversationSettingRepository.kt:FakeConversationSettingRepository$override fun getConversationSettingFlow: Flow&lt;ConversationSetting?&gt;</ID>
+    <ID>MaxLineLength:FakeDirectMessageDao.kt:FakeDirectMessageDao$override fun observeDirectMessage: Flow&lt;DirectMessageEntity?&gt;</ID>
+    <ID>MaxLineLength:FakeDirectMessageDao.kt:FakeDirectMessageDao$override fun observeDirectMessages: Flow&lt;List&lt;DirectMessageEntity&gt;&gt;</ID>
+    <ID>MaxLineLength:FakeDirectMessageRepository.kt:FakeDirectMessageRepository$override fun getDirectMessageFlow: Flow&lt;DirectMessage?&gt;</ID>
+    <ID>MaxLineLength:FakeDirectMessageRepository.kt:FakeDirectMessageRepository$override suspend fun getDirectMessage: Result&lt;Unit&gt;</ID>
+    <ID>MaxLineLength:FakePaymentEngine.kt:FakePaymentEngine$override fun needsFinalization: Boolean</ID>
+    <ID>MaxLineLength:FakePlanixRepository.kt:FakePlanixRepository$override fun getProjectById: Flow&lt;Project?&gt;</ID>
+    <ID>MaxLineLength:FakeProjectDao.kt:FakeProjectDao$override fun getProjectById: Flow&lt;ProjectEntity?&gt;</ID>
+    <ID>MaxLineLength:FakeProjectDao.kt:FakeProjectDao$override fun getProjectsPagingSource: PagingSource&lt;Int, ProjectEntity&gt;</ID>
+    <ID>MaxLineLength:FakeShineDatabase.kt:FakeShineDatabase$override fun createOpenHelper: SupportSQLiteOpenHelper</ID>
+    <ID>MaxLineLength:FakeWorkspaceRepository.kt:FakeWorkspaceRepository$override suspend fun fetchWorkspaces: Result&lt;List&lt;Workspace&gt;&gt;</ID>
     <ID>MaxLineLength:HomeScreen.kt:icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.home_tab_dms)) }</ID>
     <ID>MaxLineLength:HomeScreen.kt:icon = { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_tab_settings)) }</ID>
+    <ID>MaxLineLength:LocationRepositoryImpl.kt:LocationRepositoryImpl$override</ID>
+    <ID>MaxLineLength:LocationRepositoryImplTest.kt:LocationRepositoryImplTest$private fun createRepository: LocationRepositoryImpl</ID>
     <ID>MaxLineLength:ModuleGraphGuardrailConventionPlugin.kt:ModuleGraphGuardrailConventionPlugin$description = "Writes the module dependency graph in Mermaid format to a Markdown file (-Pmodule=..., -PincludeApp=true, -PincludeTests=true, -Poutput=...)."</ID>
     <ID>MaxLineLength:ModuleGraphValidator.kt:add("${module.path} (${dep.configuration}) must not depend on another feature impl ${dep.targetPath}; depend on its :api module instead.")</ID>
     <ID>MaxLineLength:ModuleGraphValidator.kt:add("${module.path} (${dep.configuration}) must not depend on core implementation module ${dep.targetPath} (allowed: $ALLOWED_FEATURE_API_CORE_DEPS).")</ID>
+    <ID>MaxLineLength:NetworkModule.kt:NetworkModule$fun</ID>
+    <ID>MaxLineLength:NonConsumablePurchaseEngine.kt:NonConsumablePurchaseEngine$override suspend fun finalizePurchase: Result&lt;Unit&gt;</ID>
+    <ID>MaxLineLength:OneTimePurchaseEngine.kt:OneTimePurchaseEngine$override suspend fun queryActivePurchases: Result&lt;List&lt;ProductPurchase&gt;&gt;</ID>
+    <ID>MaxLineLength:OneTimePurchaseEngine.kt:OneTimePurchaseEngine$override suspend fun queryProducts: Result&lt;List&lt;ProductInfo&gt;&gt;</ID>
     <ID>MaxLineLength:PaymentApiTest.kt:PaymentApiTest$server.enqueue(MockResponse(code = 200, body = """{"verified":true,"ownedProductIds":["shine_pro"],"balance":250}"""))</ID>
     <ID>MaxLineLength:PaymentLifecycleManagerTest.kt:PaymentLifecycleManagerTest$fun</ID>
     <ID>MaxLineLength:PaymentRepositoryImplTest.kt:PaymentRepositoryImplTest$fun</ID>
+    <ID>MaxLineLength:PlanixRepositoryImpl.kt:PlanixRepositoryImpl$override fun getProjectById: Flow&lt;Project?&gt;</ID>
+    <ID>MaxLineLength:ProductDetailsMapper.kt:internal fun ProductDetails.findOneTimeOfferToken: String?</ID>
+    <ID>MaxLineLength:ProfileNavigationModule.kt:ProfileNavigationModule$fun</ID>
     <ID>MaxLineLength:RetryInterceptor.kt:RetryInterceptor$"HTTP ${response.code} on ${request.url}. Retrying attempt ${attempt + 1}/$maxRetries after ${delayMs}ms"</ID>
+    <ID>MaxLineLength:RewardedAdManager.kt:private</ID>
     <ID>MaxLineLength:SessionManager.kt:SessionManager$*</ID>
     <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertFalse(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND, mimeType = "text/plain")))</ID>
     <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertFalse(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND, mimeType = null)))</ID>
@@ -106,15 +155,19 @@
     <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertTrue(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND_MULTIPLE, mimeType = "image/*")))</ID>
     <ID>MaxLineLength:ShareViewModelTest.kt:ShareViewModelTest$listOf("dm-7", "channel-7", "dm-6", "channel-6", "dm-5", "channel-5", "dm-4", "channel-4", "dm-3", "channel-3")</ID>
     <ID>MaxLineLength:ShareViewModelTest.kt:ShareViewModelTest$testChannel(id = "c-err", name = "failed-channel", syncStatus = SyncStatus.ERROR, lastActivityAt = 999L)</ID>
+    <ID>MaxLineLength:SubscriptionPurchaseEngine.kt:SubscriptionPurchaseEngine$override suspend fun finalizePurchase: Result&lt;Unit&gt;</ID>
+    <ID>MaxLineLength:SubscriptionPurchaseEngine.kt:SubscriptionPurchaseEngine$override suspend fun queryActivePurchases: Result&lt;List&lt;ProductPurchase&gt;&gt;</ID>
+    <ID>MaxLineLength:SubscriptionPurchaseEngine.kt:SubscriptionPurchaseEngine$override suspend fun queryProducts: Result&lt;List&lt;ProductInfo&gt;&gt;</ID>
+    <ID>MaxLineLength:TokenRefreshSchedulerTest.kt:TokenRefreshSchedulerTest$private fun session</ID>
     <ID>MaxLineLength:TokenRefreshSchedulerTest.kt:TokenRefreshSchedulerTest$sessions.value = session(newToken, expireAtSeconds = testScheduler.currentTime / 1_000 + nextLifetimeSeconds)</ID>
+    <ID>MaxLineLength:UserPreferencesDataSource.kt:UserPreferencesDataSource$private fun recentChannelIdsKey</ID>
     <ID>MaxLineLength:VoiceRecordingStore.kt:LocalVoiceRecordingStore$displayName = "${VoiceRecorderConstants.RECORDING_DISPLAY_PREFIX} ${TimeFormatter.formatShortDateTime(lastModified)}"</ID>
+    <ID>MaxLineLength:VoiceRecordingStore.kt:LocalVoiceRecordingStore$private fun waveformFileFor: File</ID>
     <ID>ModifierMissing:ShineApp.kt:@Composable fun ShineApp</ID>
     <ID>MultipleEmitters:ChannelDetailScreen.kt:@Composable private fun InfoRow</ID>
     <ID>MultipleEmitters:DirectMessageDetailScreen.kt:@Composable private fun InfoRow</ID>
     <ID>MultipleEmitters:RecorderControlBar.kt:@Composable private fun ActiveRecordingProgress</ID>
     <ID>NestedBlockDepth:AudioWaveformExtractor.kt:MediaCodecWaveformExtractor$private suspend fun decodePeaks: List&lt;Int&gt;</ID>
-    <ID>NewLineAtEndOfFile:ExampleInstrumentedTest.kt:com.example.shine.ExampleInstrumentedTest.kt</ID>
-    <ID>NewLineAtEndOfFile:ExampleUnitTest.kt:com.example.shine.ExampleUnitTest.kt</ID>
     <ID>ParameterNaming:CameraControls.kt:onModeSelected: (CameraCaptureMode) -&gt; Unit</ID>
     <ID>ParameterNaming:CameraScreen.kt:onAvailableLensesDetected: (List&lt;CameraLens&gt;) -&gt; Unit</ID>
     <ID>ParameterNaming:CameraScreen.kt:onMediaCaptured: (CapturedMedia) -&gt; Unit</ID>
@@ -195,7 +248,5 @@
     <ID>TooManyFunctions:NetworkModule.kt:NetworkModule</ID>
     <ID>TooManyFunctions:SocketServiceImpl.kt:SocketServiceImpl : SocketService</ID>
     <ID>TooManyFunctions:VoiceRecorderViewModel.kt:VoiceRecorderViewModel : ViewModel</ID>
-    <ID>WildcardImport:ExampleInstrumentedTest.kt:import org.junit.Assert.*</ID>
-    <ID>WildcardImport:ExampleUnitTest.kt:import org.junit.Assert.*</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -53,16 +53,21 @@ class MapViewModel @Inject constructor(
         .flatMapLatest { (status, enabled) ->
             when (status) {
                 PermissionStatus.Idle -> flowOf(MapUiState.Loading)
+
                 PermissionStatus.Denied,
                 PermissionStatus.PermanentDenied,
                 -> flowOf(MapUiState.PermissionDenied)
+
                 PermissionStatus.Granted -> when (enabled) {
                     null -> flowOf(MapUiState.Loading)
+
                     false -> flowOf(MapUiState.LocationDisabled)
-                    true -> locationRepository
-                        .observeLocation(MapConstants.LOCATION_UPDATE_INTERVAL_MILLIS)
-                        .map<LocationData, MapUiState> { MapUiState.Tracking(userLocation = it) }
-                        .onStart { emit(MapUiState.Tracking()) }
+
+                    true ->
+                        locationRepository
+                            .observeLocation(MapConstants.LOCATION_UPDATE_INTERVAL_MILLIS)
+                            .map<LocationData, MapUiState> { MapUiState.Tracking(userLocation = it) }
+                            .onStart { emit(MapUiState.Tracking()) }
                 }
             }
         }

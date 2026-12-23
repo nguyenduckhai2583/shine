@@ -127,7 +127,7 @@ private fun ActivePlaybackTimer(
     Text(
         text = "${TimeFormatter.formatDuration(progressState.currentPositionMs)} / ${
             TimeFormatter.formatDuration(
-                duration
+                duration,
             )
         }",
         style = MaterialTheme.typography.bodySmall,

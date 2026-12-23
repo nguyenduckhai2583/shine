@@ -11,12 +11,11 @@ import com.example.shine.feature.home.api.HomeNavKey
 
 internal fun alarmDeepLinkMatchers(): Set<DeepLinkMatcher<NavKey, *>> = setOf(
     object : DeepLinkMatcher<AlarmListNavKey, DeepLinkMatcher.MatchResult<AlarmListNavKey>>() {
-        override fun matchRequest(request: DeepLinkRequest): MatchResult<AlarmListNavKey>? =
-            if (request.extras[DeepLinkRequest.ActionExtrasKey] == AlarmConstants.ACTION_SHOW_ALARMS) {
-                MatchResult(AlarmListNavKey)
-            } else {
-                null
-            }
+        override fun matchRequest(request: DeepLinkRequest): MatchResult<AlarmListNavKey>? = if (request.extras[DeepLinkRequest.ActionExtrasKey] == AlarmConstants.ACTION_SHOW_ALARMS) {
+            MatchResult(AlarmListNavKey)
+        } else {
+            null
+        }
     }.withBackStack { matchResult ->
         listOf<NavKey>(HomeNavKey, matchResult.key)
     },

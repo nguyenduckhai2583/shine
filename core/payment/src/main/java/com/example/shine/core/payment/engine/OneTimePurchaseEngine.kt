@@ -1,8 +1,8 @@
 package com.example.shine.core.payment.engine
 
 import android.app.Activity
-import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.BillingProductType
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.PaymentEvent
 import com.example.shine.core.payment.model.ProductInfo
 import com.example.shine.core.payment.model.ProductPurchase
@@ -14,11 +14,9 @@ internal abstract class OneTimePurchaseEngine(
 
     override val events: Flow<PaymentEvent> = client.events
 
-    override suspend fun queryProducts(productIds: List<String>): Result<List<ProductInfo>> =
-        client.queryOneTimeProducts(productIds)
+    override suspend fun queryProducts(productIds: List<String>): Result<List<ProductInfo>> = client.queryOneTimeProducts(productIds)
 
-    override suspend fun queryActivePurchases(): Result<List<ProductPurchase>> =
-        client.queryPurchases(BillingProductType.INAPP)
+    override suspend fun queryActivePurchases(): Result<List<ProductPurchase>> = client.queryPurchases(BillingProductType.INAPP)
 
     override suspend fun launchPurchase(
         activity: Activity,

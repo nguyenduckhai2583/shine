@@ -38,8 +38,7 @@ class ChannelRepositoryImplTest {
         syncScheduler = FakeChannelSyncScheduler()
         val fakeDataStore = object : DataStore<Preferences> {
             override val data = MutableStateFlow(emptyPreferences())
-            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-                data.updateAndGet { transform(it) }
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = data.updateAndGet { transform(it) }
         }
         userPreferencesDataSource = UserPreferencesDataSource(fakeDataStore)
         repository = ChannelRepositoryImpl(

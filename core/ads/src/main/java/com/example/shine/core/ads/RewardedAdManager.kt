@@ -115,20 +115,19 @@ internal open class DefaultRewardedAdManager @Inject constructor(
     }
 }
 
-private fun RewardedAd.asLoadedAd(): LoadedRewardedAd =
-    LoadedRewardedAd { activity, onRewarded, onDismissed, onFailedToShow ->
-        fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdDismissedFullScreenContent() {
-                fullScreenContentCallback = null
-                onDismissed()
-            }
-
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                fullScreenContentCallback = null
-                onFailedToShow()
-            }
+private fun RewardedAd.asLoadedAd(): LoadedRewardedAd = LoadedRewardedAd { activity, onRewarded, onDismissed, onFailedToShow ->
+    fullScreenContentCallback = object : FullScreenContentCallback() {
+        override fun onAdDismissedFullScreenContent() {
+            fullScreenContentCallback = null
+            onDismissed()
         }
-        show(activity) { item ->
-            onRewarded(AdRewardItem(type = item.type, amount = item.amount))
+
+        override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+            fullScreenContentCallback = null
+            onFailedToShow()
         }
     }
+    show(activity) { item ->
+        onRewarded(AdRewardItem(type = item.type, amount = item.amount))
+    }
+}

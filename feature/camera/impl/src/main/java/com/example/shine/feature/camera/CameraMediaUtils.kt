@@ -20,13 +20,11 @@ object CameraMediaUtils {
         return File.createTempFile("VID_${System.currentTimeMillis()}_", ".mp4", videoDir)
     }
 
-    fun getFileUri(context: Context, file: File): Uri {
-        return FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            file,
-        )
-    }
+    fun getFileUri(context: Context, file: File): Uri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        file,
+    )
 
     fun getVideoThumbnail(context: Context, uri: Uri): Bitmap? {
         val retriever = MediaMetadataRetriever()

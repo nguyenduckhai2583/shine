@@ -25,21 +25,13 @@ internal class DefaultRemoteConfigClient @Inject constructor(
         remoteConfig.setDefaultsAsync(defaults).await()
     }
 
-    override suspend fun fetchAndActivate(): Boolean {
-        return remoteConfig.fetchAndActivate().await()
-    }
+    override suspend fun fetchAndActivate(): Boolean = remoteConfig.fetchAndActivate().await()
 
-    override suspend fun activate(): Boolean {
-        return remoteConfig.activate().await()
-    }
+    override suspend fun activate(): Boolean = remoteConfig.activate().await()
 
-    override fun getLong(key: String): Long {
-        return remoteConfig.getLong(key)
-    }
+    override fun getLong(key: String): Long = remoteConfig.getLong(key)
 
-    override fun getBoolean(key: String): Boolean {
-        return remoteConfig.getBoolean(key)
-    }
+    override fun getBoolean(key: String): Boolean = remoteConfig.getBoolean(key)
 
     override fun observeRealTimeUpdates(): Flow<Set<String>> = callbackFlow {
         val registration = remoteConfig.addOnConfigUpdateListener(

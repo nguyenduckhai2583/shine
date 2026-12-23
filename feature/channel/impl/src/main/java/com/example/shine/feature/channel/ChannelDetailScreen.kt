@@ -86,7 +86,9 @@ fun ChannelDetailScreen(
         ) {
             when (uiState) {
                 ChannelDetailUiState.Loading -> CircularProgressIndicator()
+
                 is ChannelDetailUiState.Success -> ChannelInfo(uiState.channel)
+
                 is ChannelDetailUiState.Error -> Column(
                     modifier = Modifier.padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),

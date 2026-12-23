@@ -44,8 +44,7 @@ abstract class ShineDatabase : RoomDatabase() {
     abstract fun conversationSettingDao(): ConversationSettingDao
     abstract fun alarmDao(): AlarmDao
 
-    open suspend fun <R> runTransaction(block: suspend () -> R): R =
-        withTransaction(block)
+    open suspend fun <R> runTransaction(block: suspend () -> R): R = withTransaction(block)
 
     open fun clearAll() {
         clearAllTables()

@@ -88,9 +88,7 @@ class SessionPreloaderTest {
     fun preloadIfNeeded_whenTaskFails_completesGracefullyWithoutCancellingSiblings() = runTest(testDispatcher) {
         var siblingRan = false
         val failingTask = object : SessionPreloadTask {
-            override suspend fun preload(workspaceId: String) {
-                throw RuntimeException("Network error")
-            }
+            override suspend fun preload(workspaceId: String): Unit = throw RuntimeException("Network error")
         }
         val siblingTask = object : SessionPreloadTask {
             override suspend fun preload(workspaceId: String) {

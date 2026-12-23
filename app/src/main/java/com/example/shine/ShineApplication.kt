@@ -11,7 +11,10 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Provider {
+class ShineApplication :
+    Application(),
+    CameraXConfig.Provider,
+    Configuration.Provider {
 
     @Inject
     lateinit var startupTasks: Set<@JvmSuppressWildcards AppStartupTask>
@@ -29,9 +32,7 @@ class ShineApplication : Application(), CameraXConfig.Provider, Configuration.Pr
         startupTasks.forEach { it.start() }
     }
 
-    override fun getCameraXConfig(): CameraXConfig {
-        return CameraXConfig.Builder.fromConfig(Camera2Config.defaultConfig())
-            .setAvailableCamerasLimiter(CameraSelector.Builder().build())
-            .build()
-    }
+    override fun getCameraXConfig(): CameraXConfig = CameraXConfig.Builder.fromConfig(Camera2Config.defaultConfig())
+        .setAvailableCamerasLimiter(CameraSelector.Builder().build())
+        .build()
 }

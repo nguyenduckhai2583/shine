@@ -77,8 +77,7 @@ class LocalVoiceRecordingStore @Inject constructor(
         }
     }
 
-    private fun waveformFileFor(audioFilePath: String): File =
-        File("$audioFilePath.${VoiceRecorderConstants.WAVEFORM_FILE_EXTENSION}")
+    private fun waveformFileFor(audioFilePath: String): File = File("$audioFilePath.${VoiceRecorderConstants.WAVEFORM_FILE_EXTENSION}")
 
     private fun cachedDurationMillis(file: File, lastModified: Long): Long {
         val path = file.absolutePath

@@ -3,9 +3,9 @@ package com.example.shine.feature.profile.navigation
 import android.content.Intent
 import com.example.shine.core.navigation.deeplink.AppDeepLinkHandler
 import com.example.shine.core.navigation.deeplink.DeepLinkResult
-import com.example.shine.feature.shortcut.api.ShortcutConstants
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.profile.api.ProfileNavKey
+import com.example.shine.feature.shortcut.api.ShortcutConstants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

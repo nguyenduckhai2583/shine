@@ -5,9 +5,9 @@ import com.example.shine.core.payment.engine.SubscriptionPurchaseEngine
 import com.example.shine.core.payment.engine.resolveSubscriptionReplacement
 import com.example.shine.core.payment.model.BillingError
 import com.example.shine.core.payment.model.BillingException
-import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.BillingProductType
 import com.example.shine.core.payment.model.BillingReplacement
+import com.example.shine.core.payment.model.BillingRequest
 import com.example.shine.core.payment.model.ProductPurchase
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

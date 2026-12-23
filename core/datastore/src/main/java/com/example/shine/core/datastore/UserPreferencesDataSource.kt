@@ -47,13 +47,11 @@ class UserPreferencesDataSource @Inject constructor(
         }
     }
 
-    private fun parseRecentChannelIds(raw: String?): List<String> =
-        raw?.split(RECENT_CHANNELS_SEPARATOR)
-            ?.filter(String::isNotBlank)
-            .orEmpty()
+    private fun parseRecentChannelIds(raw: String?): List<String> = raw?.split(RECENT_CHANNELS_SEPARATOR)
+        ?.filter(String::isNotBlank)
+        .orEmpty()
 
-    private fun recentChannelIdsKey(workspaceId: String) =
-        stringPreferencesKey("$RECENT_CHANNELS_KEY_PREFIX$workspaceId")
+    private fun recentChannelIdsKey(workspaceId: String) = stringPreferencesKey("$RECENT_CHANNELS_KEY_PREFIX$workspaceId")
 
     private companion object {
         val KEY_APP_THEME = stringPreferencesKey("app_theme")

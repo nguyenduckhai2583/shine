@@ -24,7 +24,8 @@ class AlarmNotificationHelper @Inject constructor(
         get() = context.getSystemService(NotificationManager::class.java)
 
     fun ensureNotificationChannel() {
-        val existing = notificationManager.getNotificationChannel(AlarmServiceConstants.NOTIFICATION_CHANNEL_ID)
+        val existing =
+            notificationManager.getNotificationChannel(AlarmServiceConstants.NOTIFICATION_CHANNEL_ID)
         if (existing != null) return
 
         val channel = NotificationChannel(
@@ -46,12 +47,11 @@ class AlarmNotificationHelper @Inject constructor(
      * loaded from the database. It only needs the id: the full-screen activity loads the
      * alarm details by itself. This is the only notification carrying the full-screen intent.
      */
-    fun buildInitialRingingNotification(alarmId: String): Notification =
-        baseRingingNotification(alarmId)
-            .setContentTitle(context.getString(R.string.alarm_notification_default_label))
-            .setContentText(context.getString(R.string.alarm_notification_ringing_subtitle))
-            .setFullScreenIntent(activityPendingIntent(alarmId), true)
-            .build()
+    fun buildInitialRingingNotification(alarmId: String): Notification = baseRingingNotification(alarmId)
+        .setContentTitle(context.getString(R.string.alarm_notification_default_label))
+        .setContentText(context.getString(R.string.alarm_notification_ringing_subtitle))
+        .setFullScreenIntent(activityPendingIntent(alarmId), true)
+        .build()
 
     /** Replaces the initial notification with the alarm's label and time. */
     fun updateRingingNotification(alarm: Alarm) {
@@ -89,8 +89,16 @@ class AlarmNotificationHelper @Inject constructor(
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(activityPendingIntent(alarmId))
-            .addAction(0, context.getString(R.string.alarm_notification_action_snooze), snoozePendingIntent)
-            .addAction(0, context.getString(R.string.alarm_notification_action_dismiss), dismissPendingIntent)
+            .addAction(
+                0,
+                context.getString(R.string.alarm_notification_action_snooze),
+                snoozePendingIntent,
+            )
+            .addAction(
+                0,
+                context.getString(R.string.alarm_notification_action_dismiss),
+                dismissPendingIntent,
+            )
     }
 
     private fun activityPendingIntent(alarmId: String): PendingIntent = PendingIntent.getActivity(

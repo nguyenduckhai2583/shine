@@ -267,8 +267,8 @@ private fun PlanixListScreenPreview() {
                 listOf(
                     Project("1", "Mobile App Redesign", "MAR", "ACTIVE", null, "John Doe"),
                     Project("2", "Backend Migration", "BM", "ACTIVE", null, "Alice Smith"),
-                )
-            )
+                ),
+            ),
         ).collectAsLazyPagingItems()
 
         PlanixListScreen(

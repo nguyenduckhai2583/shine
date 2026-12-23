@@ -4,15 +4,15 @@ import android.util.Log
 import com.example.shine.core.data.repository.ChannelRepository
 import com.example.shine.core.data.repository.DirectMessageRepository
 import com.example.shine.core.data.source.local.UserLocalDataSource
+import com.example.shine.core.model.ConversationType
 import com.example.shine.core.network.dto.ChannelDto
 import com.example.shine.core.network.dto.DirectMessageDto
 import com.example.shine.core.network.dto.toDomain
+import com.example.shine.core.session.SessionManager
 import com.example.shine.core.socket.SocketMediator
 import com.example.shine.core.socket.event.ConversationCreatedEvent
 import com.example.shine.core.socket.event.SocketEvent
 import com.example.shine.core.socket.model.ConvSocketMessage
-import com.example.shine.core.model.ConversationType
-import com.example.shine.core.session.SessionManager
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import javax.inject.Inject
@@ -44,6 +44,7 @@ class ConversationSocketMediator @Inject constructor(
                     Log.e(TAG, "Failed to process CHANNEL creation: ${e.message}", e)
                 }
             }
+
             ConversationType.DIRECT,
             ConversationType.GROUP,
             -> {
@@ -63,6 +64,7 @@ class ConversationSocketMediator @Inject constructor(
                     Log.e(TAG, "Failed to process DIRECT/GROUP creation: ${e.message}", e)
                 }
             }
+
             ConversationType.THREAD -> {
                 // Thread conversation created; extensible for future thread handling
             }

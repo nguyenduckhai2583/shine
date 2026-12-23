@@ -16,8 +16,7 @@ interface ObserveShouldShowAdsUseCase {
 class ObserveShouldShowAdsUseCaseImpl @Inject constructor(
     private val paymentRepository: PaymentRepository,
 ) : ObserveShouldShowAdsUseCase {
-    override operator fun invoke(): Flow<Boolean> =
-        paymentRepository.entitlement
-            .map { entitlement -> !entitlement.isAdFree() }
-            .distinctUntilChanged()
+    override operator fun invoke(): Flow<Boolean> = paymentRepository.entitlement
+        .map { entitlement -> !entitlement.isAdFree() }
+        .distinctUntilChanged()
 }

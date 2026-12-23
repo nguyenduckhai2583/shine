@@ -260,5 +260,4 @@ class ChannelsGlanceWidget : GlanceAppWidget() {
             )
         }
     }
-
 }

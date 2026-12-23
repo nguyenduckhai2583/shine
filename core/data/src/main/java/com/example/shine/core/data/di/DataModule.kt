@@ -38,9 +38,9 @@ import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerChannelSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerFcmTokenSyncScheduler
-import com.example.shine.core.socket.SocketMediator
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
+import com.example.shine.core.socket.SocketMediator
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

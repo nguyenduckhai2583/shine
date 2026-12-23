@@ -15,16 +15,14 @@ class ConversationSettingRepositoryImpl @Inject constructor(
     private val conversationSettingDao: ConversationSettingDao,
 ) : ConversationSettingRepository {
 
-    override fun getConversationSettingFlow(conversationId: String): Flow<ConversationSetting?> =
-        conversationSettingDao.observeConversationSetting(conversationId).map { it?.toDomain() }
+    override fun getConversationSettingFlow(conversationId: String): Flow<ConversationSetting?> = conversationSettingDao.observeConversationSetting(conversationId).map { it?.toDomain() }
 
-    override suspend fun setNotificationEnabled(conversationId: String, enabled: Boolean): Result<Unit> =
-        suspendRunCatching {
-            conversationSettingDao.upsertConversationSetting(
-                ConversationSettingEntity(
-                    conversationId = conversationId,
-                    isNotificationEnabled = enabled,
-                )
-            )
-        }
+    override suspend fun setNotificationEnabled(conversationId: String, enabled: Boolean): Result<Unit> = suspendRunCatching {
+        conversationSettingDao.upsertConversationSetting(
+            ConversationSettingEntity(
+                conversationId = conversationId,
+                isNotificationEnabled = enabled,
+            ),
+        )
+    }
 }

@@ -90,6 +90,7 @@ fun DmsContent(
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
+
             uiState.dms.isEmpty() -> {
                 PullToRefreshBox(
                     isRefreshing = uiState.isRefreshing,
@@ -106,6 +107,7 @@ fun DmsContent(
                     }
                 }
             }
+
             else -> {
                 PullToRefreshBox(
                     isRefreshing = uiState.isRefreshing,

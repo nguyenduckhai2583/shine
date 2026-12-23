@@ -95,8 +95,11 @@ fun CameraPermissionDeniedWidget(
 
             Text(
                 text = stringResource(
-                    if (isPermanent) R.string.camera_permission_description
-                    else R.string.camera_permission_rationale_description,
+                    if (isPermanent) {
+                        R.string.camera_permission_description
+                    } else {
+                        R.string.camera_permission_rationale_description
+                    },
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.7f),
@@ -111,8 +114,11 @@ fun CameraPermissionDeniedWidget(
             ) {
                 Text(
                     text = stringResource(
-                        if (isPermanent) R.string.camera_permission_settings
-                        else R.string.camera_permission_grant,
+                        if (isPermanent) {
+                            R.string.camera_permission_settings
+                        } else {
+                            R.string.camera_permission_grant
+                        },
                     ),
                     fontWeight = FontWeight.SemiBold,
                 )

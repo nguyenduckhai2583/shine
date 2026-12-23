@@ -1,7 +1,7 @@
 package com.example.shine.core.network.dto
 
-import com.example.shine.core.model.ConversationType
 import com.example.shine.core.common.di.CommonModule
+import com.example.shine.core.model.ConversationType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -11,8 +11,7 @@ class FakeProjectRemoteKeyDao : ProjectRemoteKeyDao {
         remoteKeys.forEach { this.remoteKeys[it.projectId] = it }
     }
 
-    override suspend fun getRemoteKeyByProjectId(projectId: String): ProjectRemoteKeyEntity? =
-        remoteKeys[projectId]
+    override suspend fun getRemoteKeyByProjectId(projectId: String): ProjectRemoteKeyEntity? = remoteKeys[projectId]
 
     override suspend fun clearRemoteKeys() {
         remoteKeys.clear()

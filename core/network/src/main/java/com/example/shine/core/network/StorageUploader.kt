@@ -1,9 +1,9 @@
 package com.example.shine.core.network
 
 import com.example.shine.core.common.di.IoDispatcher
-import com.example.shine.core.network.di.Unauthenticated
 import com.example.shine.core.common.error.AppErrorEnum
 import com.example.shine.core.common.error.AppException
+import com.example.shine.core.network.di.Unauthenticated
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

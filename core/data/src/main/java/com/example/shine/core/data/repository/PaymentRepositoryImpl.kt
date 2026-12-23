@@ -34,7 +34,8 @@ class PaymentRepositoryImpl @Inject constructor(
     private val paymentApi: PaymentApi,
     private val sessionManager: SessionManager,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) : PaymentRepository, PaymentEventHandler {
+) : PaymentRepository,
+    PaymentEventHandler {
 
     private val _products = MutableStateFlow<List<PaymentProduct>>(emptyList())
     override val products: StateFlow<List<PaymentProduct>> = _products.asStateFlow()
@@ -82,38 +83,43 @@ class PaymentRepositoryImpl @Inject constructor(
     override suspend fun onPaymentEvent(event: PaymentEvent) {
         when (event) {
             is PaymentEvent.Purchased -> handlePurchased(event.purchase)
+
             PaymentEvent.AlreadyOwned -> refreshEntitlementAndRecoverPurchases()
+
             is PaymentEvent.Pending -> _paymentStatus.value = PaymentStatus.Pending(event.productId)
+
             PaymentEvent.UserCancelled -> _paymentStatus.value = PaymentStatus.Idle
-            is PaymentEvent.Failed -> _paymentStatus.value = PaymentStatus.Failed(event.error.toDomain())
+
+            is PaymentEvent.Failed ->
+                _paymentStatus.value =
+                    PaymentStatus.Failed(event.error.toDomain())
         }
     }
 
-    override suspend fun refreshEntitlementAndRecoverPurchases(): Result<Unit> =
-        withContext(ioDispatcher) {
-            val userId = sessionManager.currentUserId() ?: return@withContext Result.success(Unit)
+    override suspend fun refreshEntitlementAndRecoverPurchases(): Result<Unit> = withContext(ioDispatcher) {
+        val userId = sessionManager.currentUserId() ?: return@withContext Result.success(Unit)
 
-            val entitlementResult = suspendRunCatching {
-                _entitlement.value = paymentApi.getEntitlement().toDomain()
-            }
+        val entitlementResult = suspendRunCatching {
+            _entitlement.value = paymentApi.getEntitlement().toDomain()
+        }
 
-            paymentEngine.queryActivePurchases()
-                .onSuccess { activePurchases ->
-                    for (purchase in activePurchases) {
-                        val productId = purchase.primaryProductId
-                        if (
-                            !purchase.isPending &&
-                            (productId != null) &&
-                            paymentEngine.needsFinalization(purchase) &&
-                            purchase.belongsToUser(userId)
-                        ) {
-                            verifyAndFinalize(purchase, productId)
-                        }
+        paymentEngine.queryActivePurchases()
+            .onSuccess { activePurchases ->
+                for (purchase in activePurchases) {
+                    val productId = purchase.primaryProductId
+                    if (
+                        !purchase.isPending &&
+                        (productId != null) &&
+                        paymentEngine.needsFinalization(purchase) &&
+                        purchase.belongsToUser(userId)
+                    ) {
+                        verifyAndFinalize(purchase, productId)
                     }
                 }
+            }
 
-            entitlementResult
-        }
+        entitlementResult
+    }
 
     override fun clearSession() {
         _products.value = emptyList()
@@ -135,7 +141,9 @@ class PaymentRepositoryImpl @Inject constructor(
         _paymentStatus.value = PaymentStatus.Verifying(productId)
         verifyAndFinalize(purchase, productId)
             .onSuccess { _paymentStatus.value = PaymentStatus.Succeeded(productId) }
-            .onFailure { error -> _paymentStatus.value = PaymentStatus.Failed(error.toPaymentError()) }
+            .onFailure { error ->
+                _paymentStatus.value = PaymentStatus.Failed(error.toPaymentError())
+            }
     }
 
     private suspend fun verifyAndFinalize(

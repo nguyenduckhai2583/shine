@@ -125,11 +125,11 @@ fun CameraView(
 
         val hasBackCamera =
             runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) }.getOrDefault(
-                defaultValue = false
+                defaultValue = false,
             )
         val hasFrontCamera =
             runCatching { cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) }.getOrDefault(
-                defaultValue = false
+                defaultValue = false,
             )
 
         val detectedLenses = buildList {
@@ -169,7 +169,7 @@ fun CameraView(
                     lifecycleOwner,
                     cameraSelector,
                     preview,
-                    fallbackUseCase
+                    fallbackUseCase,
                 )
                 boundCamera = camera
             }

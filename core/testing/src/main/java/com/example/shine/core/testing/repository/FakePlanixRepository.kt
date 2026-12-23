@@ -32,6 +32,5 @@ class FakePlanixRepository(
         }
     }
 
-    override fun getProjectById(id: String): Flow<Project?> =
-        projectsFlow.map { projects -> projects.find { it.id == id } }
+    override fun getProjectById(id: String): Flow<Project?> = projectsFlow.map { projects -> projects.find { it.id == id } }
 }

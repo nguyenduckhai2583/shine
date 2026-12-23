@@ -11,4 +11,3 @@ interface TokenRefreshApi {
     @POST("user-services/auth/refresh-token")
     fun refreshToken(@Body request: RefreshTokenRequest): Call<SessionDto>
 }
-

@@ -21,8 +21,7 @@ class FakeConversationSettingRepository(
         settingsFlow.update { it + (setting.conversationId to setting) }
     }
 
-    override fun getConversationSettingFlow(conversationId: String): Flow<ConversationSetting?> =
-        settingsFlow.map { it[conversationId] }
+    override fun getConversationSettingFlow(conversationId: String): Flow<ConversationSetting?> = settingsFlow.map { it[conversationId] }
 
     override suspend fun setNotificationEnabled(conversationId: String, enabled: Boolean): Result<Unit> {
         nextError?.let { return Result.failure(it) }

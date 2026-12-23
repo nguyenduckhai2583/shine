@@ -8,8 +8,7 @@ import androidx.navigation3.runtime.deeplink.IntentExtrasKey
 import com.example.shine.core.navigation.deeplink.ShareImageUriExtractor
 import com.example.shine.feature.share.api.ShareNavKey
 
-internal class ShareIntentMatcher :
-    DeepLinkMatcher<ShareNavKey, DeepLinkMatcher.MatchResult<ShareNavKey>>() {
+internal class ShareIntentMatcher : DeepLinkMatcher<ShareNavKey, DeepLinkMatcher.MatchResult<ShareNavKey>>() {
 
     override fun matchRequest(request: DeepLinkRequest): MatchResult<ShareNavKey>? {
         if (!ShareImageUriExtractor.isImageShareRequest(request)) return null

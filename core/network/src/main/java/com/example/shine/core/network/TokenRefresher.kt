@@ -37,7 +37,6 @@ class TokenRefresher @Inject constructor(
 
         val fresh = response.body()?.toDomain() ?: return null
 
-
         val merged = fresh.copy(
             refreshToken = fresh.refreshToken ?: session.refreshToken,
             expireAt = fresh.expireAt ?: session.expireAt,

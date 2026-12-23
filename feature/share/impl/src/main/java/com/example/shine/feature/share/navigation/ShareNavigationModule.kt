@@ -37,6 +37,5 @@ object ShareNavigationModule {
 
     @Provides
     @ElementsIntoSet
-    fun provideShareDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> =
-        shareDeepLinkMatchers()
+    fun provideShareDeepLinkMatchers(): Set<@JvmSuppressWildcards DeepLinkMatcher<NavKey, *>> = shareDeepLinkMatchers()
 }
