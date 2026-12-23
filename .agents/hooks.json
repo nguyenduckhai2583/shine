@@ -4,7 +4,7 @@
       {
         "type": "command",
         "command": "./hooks/verify-changes.sh",
-        "timeout": 120
+        "timeout": 240
       }
     ]
   }

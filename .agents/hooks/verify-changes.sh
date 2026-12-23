@@ -22,8 +22,10 @@ if [[ -z "$CHANGED" ]]; then
 fi
 
 TASKS=()
+UPDATE_GRAPH=false
 if printf '%s\n' "$CHANGED" | grep -qE '\.(kt|kts)$'; then
   TASKS+=(spotlessCheck detekt)
+  UPDATE_GRAPH=true
 fi
 if printf '%s\n' "$CHANGED" | grep -qE '(^|/)(build\.gradle\.kts|settings\.gradle\.kts|libs\.versions\.toml)$'; then
   TASKS+=(checkModuleGraph)
@@ -38,6 +40,9 @@ OUTPUT="$(./gradlew "${TASKS[@]}" --console=plain 2>&1)"
 EXIT_CODE=$?
 
 if [[ $EXIT_CODE -eq 0 ]]; then
+  if [[ "$UPDATE_GRAPH" == "true" ]]; then
+    graphify update . >/dev/null 2>&1 || true
+  fi
   echo '{}'
   exit 0
 fi
