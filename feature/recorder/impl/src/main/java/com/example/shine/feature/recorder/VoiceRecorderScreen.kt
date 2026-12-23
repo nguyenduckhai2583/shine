@@ -44,8 +44,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun VoiceRecorderRoute(
-    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     viewModel: VoiceRecorderViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

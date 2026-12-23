@@ -1,6 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">Shine</string>
-
     <string name="error_no_internet">No internet connection</string>
 
     <!-- App Shortcuts -->

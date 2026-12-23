@@ -35,7 +35,7 @@ jobs:
         run: ./gradlew checkModuleGraph --stacktrace
 
       - name: Run Unit Tests
-        run: ./gradlew testDevDebugUnitTest --stacktrace
+        run: ./gradlew testDebugUnitTest :app:testDevDebugUnitTest --stacktrace
 
       - name: Run Android Lint
-        run: ./gradlew lintDevDebug --stacktrace
+        run: ./gradlew lintDebug :app:lintDevDebug --stacktrace
