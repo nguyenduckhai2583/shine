@@ -3,6 +3,7 @@ package com.example.shine.core.data.session
 import com.example.shine.alarm.AlarmScheduler
 import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.FcmTokenSyncScheduler
+import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.database.ShineDatabase
 import com.example.shine.core.database.di.InMemoryDatabase
 import com.example.shine.core.session.SessionCleanupTask
@@ -22,7 +23,7 @@ class DataSessionCleanupTask @Inject constructor(
         channelSyncScheduler.cancelSync()
         fcmTokenSyncScheduler.cancelSync()
         for ((id) in database.alarmDao().getAllAlarms()) {
-            alarmScheduler.cancel(id)
+            suspendRunCatching { alarmScheduler.cancel(id) }
         }
         database.clearAll()
         inMemoryDatabase.clearAll()

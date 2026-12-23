@@ -88,6 +88,55 @@ class PaymentRepositoryImplTest {
     }
 
     @Test
+    fun `recovery skips pending purchase`() = runTest {
+        val api = FakePaymentApi()
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.CONSUMABLE).apply {
+            activePurchasesResult = Result.success(
+                listOf(
+                    ProductPurchase(
+                        token = "tok_pending",
+                        productIds = listOf("pack_small"),
+                        isAcknowledged = false,
+                        isPending = true,
+                        obfuscatedAccountId = "user_1",
+                    ),
+                ),
+            )
+        }
+        val repo = createRepository(engine, api, backgroundScope)
+
+        repo.refreshEntitlementAndRecoverPurchases()
+
+        assertTrue(api.verifyRequests.isEmpty())
+        assertTrue(engine.finalizedTokens.isEmpty())
+    }
+
+    @Test
+    fun `recovery does not finalize when backend verification returns false`() = runTest {
+        val api = FakePaymentApi().apply {
+            verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = false)
+        }
+        val engine = FakePaymentEngine(FakePaymentEngine.PurchaseMode.CONSUMABLE).apply {
+            activePurchasesResult = Result.success(
+                listOf(
+                    ProductPurchase(
+                        token = "tok_unverified",
+                        productIds = listOf("pack_small"),
+                        isAcknowledged = false,
+                        obfuscatedAccountId = "user_1",
+                    ),
+                ),
+            )
+        }
+        val repo = createRepository(engine, api, backgroundScope)
+
+        repo.refreshEntitlementAndRecoverPurchases()
+
+        assertEquals(1, api.verifyRequests.size)
+        assertTrue(engine.finalizedTokens.isEmpty())
+    }
+
+    @Test
     fun `onPaymentEvent Purchased verifies with Backend, finalizes on engine, and updates status`() = runTest {
         val api = FakePaymentApi().apply {
             verifyPurchaseResponse = VerifyPurchaseResponseDto(verified = true, balance = 100)

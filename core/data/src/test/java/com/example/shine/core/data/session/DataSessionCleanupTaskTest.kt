@@ -53,4 +53,15 @@ class DataSessionCleanupTaskTest {
         assertEquals(1, database.clearAllCount)
         assertEquals(1, inMemoryDatabase.clearAllCount)
     }
+
+    @Test
+    fun cleanUp_stillClearsDatabases_whenAlarmCancelThrows() = runTest {
+        alarmDao.upsertAlarm(testAlarm(id = "alarm-42").toEntity())
+        alarmScheduler.cancelError = IllegalStateException("boom")
+
+        task.cleanUp()
+
+        assertEquals(1, database.clearAllCount)
+        assertEquals(1, inMemoryDatabase.clearAllCount)
+    }
 }

@@ -4,6 +4,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -80,6 +81,31 @@ class RetryInterceptorTest {
         assertEquals(200, response.code)
         assertEquals(3, server.requestCount)
         assertEquals(listOf(1000L, 3000L), recordedDelays)
+    }
+
+    @Test
+    fun `does not retry POST on 503 because it may create duplicates`() {
+        server.enqueue(MockResponse(code = 503))
+        server.enqueue(MockResponse(code = 200))
+
+        val request = Request.Builder().url(server.url("/test")).post("{}".toRequestBody()).build()
+        val response = client.newCall(request).execute()
+
+        assertEquals(503, response.code)
+        assertEquals(1, server.requestCount)
+        assertEquals(emptyList<Long>(), recordedDelays)
+    }
+
+    @Test
+    fun `retries PUT on 503 because it is idempotent`() {
+        server.enqueue(MockResponse(code = 503))
+        server.enqueue(MockResponse(code = 200))
+
+        val request = Request.Builder().url(server.url("/test")).put("{}".toRequestBody()).build()
+        val response = client.newCall(request).execute()
+
+        assertEquals(200, response.code)
+        assertEquals(2, server.requestCount)
     }
 
     @Test

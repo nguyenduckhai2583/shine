@@ -9,7 +9,7 @@ import javax.inject.Singleton
 
 /**
  * Mirrors employer-mobile `RetryInterceptor`:
- * Retries requests when receiving transient server errors (500, 502, 503, 504).
+ * Retries idempotent requests (GET, HEAD, PUT, DELETE) on transient server errors (500, 502, 503, 504).
  * HTTP 429 (Too Many Requests) is explicitly NOT retried.
  * Retries up to [maxRetries] times with configurable delays (default: 1s, 3s, 5s).
  */
@@ -56,6 +56,9 @@ class RetryInterceptor(
     }
 
     private fun shouldRetry(response: Response, request: Request): Boolean {
+        if (request.method !in IDEMPOTENT_METHODS) {
+            return false
+        }
         if (request.body?.isOneShot() == true) {
             return false
         }
@@ -71,6 +74,7 @@ class RetryInterceptor(
         val DEFAULT_RETRY_DELAYS_MS = listOf(1000L, 3000L, 5000L)
 
         const val HTTP_TOO_MANY_REQUESTS = 429
+        private val IDEMPOTENT_METHODS = setOf("GET", "HEAD", "PUT", "DELETE")
         val RETRYABLE_STATUS_CODES = setOf(
             500, // Internal Server Error
             502, // Bad Gateway

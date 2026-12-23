@@ -2,4 +2,6 @@
 <full-backup-content>
     <!-- Exclude hardware-encrypted session from auto backup (Keystore key is device-bound) -->
     <exclude domain="file" path="datastore/session.preferences_pb" />
+    <!-- Room DB is a server cache (DMs, channels) plus local alarms; never restore it onto another device/user -->
+    <exclude domain="database" path="." />
 </full-backup-content>

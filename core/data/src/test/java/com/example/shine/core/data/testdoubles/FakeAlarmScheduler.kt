@@ -6,6 +6,7 @@ import com.example.shine.alarm.model.AlarmSchedule
 class FakeAlarmScheduler : AlarmScheduler {
 
     var canScheduleExactAlarmsResult: Boolean = true
+    var cancelError: Throwable? = null
     val scheduledAlarms = mutableListOf<AlarmSchedule>()
     val scheduledSnoozes = mutableListOf<Pair<String, Int>>()
     val cancelledAlarmIds = mutableListOf<String>()
@@ -21,6 +22,7 @@ class FakeAlarmScheduler : AlarmScheduler {
     }
 
     override fun cancel(alarmId: String) {
+        cancelError?.let { throw it }
         cancelledAlarmIds += alarmId
     }
 }
