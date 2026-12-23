@@ -7,6 +7,9 @@ plugins {
 
 android {
     namespace = "com.example.shine.feature.widget"
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }
 
 dependencies {
@@ -21,7 +24,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.glance)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material3)
 
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)

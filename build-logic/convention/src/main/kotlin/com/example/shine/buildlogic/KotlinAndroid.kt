@@ -2,14 +2,15 @@ package com.example.shine.buildlogic
 
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.JavaVersion
-import org.gradle.api.Project
 
-internal fun Project.configureKotlinAndroid(
+internal fun configureKotlinAndroid(
     libraryExtension: LibraryExtension,
 ) {
     libraryExtension.apply {
         compileSdk {
-            version = release(37)
+            version = release(37) {
+                minorApiLevel = 2
+            }
         }
 
         defaultConfig {

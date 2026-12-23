@@ -13,8 +13,6 @@ dependencies {
 
     implementation(projects.feature.payment.api)
 
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-
     testImplementation(projects.core.testing)
     testImplementation(projects.core.model)
 }

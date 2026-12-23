@@ -34,7 +34,9 @@ plugins {
 android {
     namespace = "com.example.shine"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -175,9 +177,6 @@ dependencies {
     implementation(projects.feature.widget.impl)
     implementation(projects.feature.shortcut.api)
     implementation(projects.feature.shortcut.impl)
-
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics)
 
     implementation(libs.play.app.update)
     implementation(libs.play.app.update.ktx)

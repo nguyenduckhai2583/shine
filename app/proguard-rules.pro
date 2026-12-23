@@ -5,16 +5,6 @@
 # Keep annotations and generic signatures for reflection/serialization
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
-# Keep file names, line numbers, and custom exceptions for readable Firebase Crashlytics stack traces
+# Keep file names, line numbers, and readable exception names for Firebase Crashlytics stack traces
 -keepattributes SourceFile,LineNumberTable
--keep public class * extends java.lang.Exception
-
-# Kotlinx Serialization rules
--keepclassmembers class * {
-    @kotlinx.serialization.SerialName <fields>;
-}
-
-# Keep Glance ActionCallback zero-arg constructors invoked via reflection
--keep class * implements androidx.glance.appwidget.action.ActionCallback {
-    public <init>();
-}
+-keepnames public class * extends java.lang.Exception
