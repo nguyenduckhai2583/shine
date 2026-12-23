@@ -1,0 +1,201 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:PaymentRepositoryImpl.kt:PaymentRepositoryImpl$!purchase.isPending &amp;&amp; (productId != null) &amp;&amp; paymentEngine.needsFinalization(purchase) &amp;&amp; purchase.belongsToUser(userId)</ID>
+    <ID>ComplexCondition:SubscriptionPurchaseEngine.kt:!purchase.isPending &amp;&amp; !oldProductId.isNullOrBlank() &amp;&amp; purchase.token.isNotBlank() &amp;&amp; purchase.belongsToUser(obfuscatedUserId)</ID>
+    <ID>CompositionLocalAllowlist:BannerAd.kt:val LocalBannerAdState = staticCompositionLocalOf { BannerAdState() }</ID>
+    <ID>CompositionLocalAllowlist:SharedElementTransition.kt:/** * Provides the root [SharedTransitionScope] from `SharedTransitionLayout` down to feature screens * without coupling screen signatures to animation scopes. */ val LocalSharedTransitionScope = compositionLocalOf&lt;SharedTransitionScope?&gt; { null }</ID>
+    <ID>CyclomaticComplexMethod:AlarmScreen.kt:@Composable internal fun AlarmScreen</ID>
+    <ID>CyclomaticComplexMethod:AudioWaveformExtractor.kt:MediaCodecWaveformExtractor$private suspend fun decodePeaks: List&lt;Int&gt;</ID>
+    <ID>CyclomaticComplexMethod:CameraView.kt:@Composable fun CameraView</ID>
+    <ID>CyclomaticComplexMethod:ModuleGraphRenderer.kt:fun renderMermaidModuleGraph: String</ID>
+    <ID>EmptyFunctionBlock:SocketLifecycleManagerTest.kt:SocketLifecycleManagerTest.FakeSocketService${}</ID>
+    <ID>EmptyFunctionBlock:SocketServiceImplTest.kt:SocketServiceImplTest.FakeSocketClient${}</ID>
+    <ID>LambdaParameterEventTrailing:CameraPermissionDeniedWidget.kt:onAction: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmScreen.kt:onClearMessage: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:CameraScreen.kt:onInitialize: (Set&lt;CameraCaptureMode&gt;) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CameraView.kt:onAvailableLensesDetected: (List&lt;CameraLens&gt;) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CameraView.kt:onRecordingStopped: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:InAppUpdateOverlay.kt:onAppResumed: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:InAppUpdateOverlay.kt:onLaunchRequest: (InAppUpdateRequest, ActivityResultLauncher&lt;IntentSenderRequest&gt;) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:ProfileScreen.kt:onDismissError: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:ShineApp.kt:onDeepLinkConsumed: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:SignInScreen.kt:onEmailChange: (String) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:SignInScreen.kt:onPasswordChange: (String) -&gt; Unit</ID>
+    <ID>LongMethod:AudioWaveformExtractor.kt:MediaCodecWaveformExtractor$private suspend fun decodePeaks: List&lt;Int&gt;</ID>
+    <ID>LongMethod:ModuleGraphGuardrailConventionPlugin.kt:ModuleGraphGuardrailConventionPlugin$override fun apply</ID>
+    <ID>LongMethod:ProductDetailsMapperTest.kt:ProductDetailsMapperTest$@Test fun `toSubscriptionProductInfos groups by basePlan and extracts trial and price`</ID>
+    <ID>LoopWithTooManyJumpStatements:ModuleGraphRenderer.kt:for</ID>
+    <ID>MagicNumber:AlarmTimeCalculator.kt:AlarmTimeCalculator$23</ID>
+    <ID>MagicNumber:AlarmTimeCalculator.kt:AlarmTimeCalculator$59</ID>
+    <ID>MagicNumber:AlarmTimeCalculator.kt:AlarmTimeCalculator$60_000L</ID>
+    <ID>MagicNumber:AlarmTimeCalculator.kt:AlarmTimeCalculator$7L</ID>
+    <ID>MagicNumber:AudioRecorder.kt:AndroidAudioRecorder$128_000</ID>
+    <ID>MagicNumber:AudioRecorder.kt:AndroidAudioRecorder$44_100</ID>
+    <ID>MagicNumber:BenchmarkUtils.kt:10_000L</ID>
+    <ID>MagicNumber:BenchmarkUtils.kt:2_000L</ID>
+    <ID>MagicNumber:BenchmarkUtils.kt:5</ID>
+    <ID>MagicNumber:BenchmarkUtils.kt:5_000L</ID>
+    <ID>MagicNumber:CameraControls.kt:0xFF262626</ID>
+    <ID>MagicNumber:CameraControls.kt:0xFFE53935</ID>
+    <ID>MagicNumber:ChannelSyncScheduler.kt:23</ID>
+    <ID>MagicNumber:ChannelSyncScheduler.kt:59</ID>
+    <ID>MagicNumber:CollapsingTopAppBar.kt:0xFF1B4332</ID>
+    <ID>MagicNumber:CollapsingTopAppBar.kt:0xFF52B788</ID>
+    <ID>MagicNumber:HomeActions.kt:2_000L</ID>
+    <ID>MagicNumber:HomeActions.kt:3_000L</ID>
+    <ID>MagicNumber:HomeActions.kt:5_000L</ID>
+    <ID>MagicNumber:JvmLibraryConventionPlugin.kt:JvmLibraryConventionPlugin$17</ID>
+    <ID>MagicNumber:KotlinAndroid.kt:26</ID>
+    <ID>MagicNumber:KotlinAndroid.kt:37</ID>
+    <ID>MagicNumber:ModuleGraphRenderer.kt:EdgeStyle.API$3</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$20</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$30</ID>
+    <ID>MagicNumber:ScrollBenchmarks.kt:ScrollBenchmarks$5_000L</ID>
+    <ID>MagicNumber:TimeFormatter.kt:TimeFormatter$1000</ID>
+    <ID>MagicNumber:TimeFormatter.kt:TimeFormatter$3600</ID>
+    <ID>MagicNumber:TimeFormatter.kt:TimeFormatter$60</ID>
+    <ID>MagicNumber:TimeFormatter.kt:TimeFormatter$7</ID>
+    <ID>MagicNumber:TimeFormatter.kt:TimeFormatter$86400</ID>
+    <ID>MatchingDeclarationName:AlarmContract.kt:AlarmListNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:ApiResponse.kt:ApiErrorResponse</ID>
+    <ID>MatchingDeclarationName:AuthContract.kt:SignInNavKey : UnauthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:ConversationSettingsContract.kt:ConversationSettingsNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:MapContract.kt:MapNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:MediaPickerBottomSheet.kt:MediaPickerType</ID>
+    <ID>MatchingDeclarationName:PaymentContract.kt:PaymentNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:ProfileContract.kt:ProfileNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:ShareContract.kt:ShareNavKey : AuthenticatedNavKey</ID>
+    <ID>MatchingDeclarationName:WorkspaceContract.kt:WorkspaceListNavKey : SelectWorkspaceNavKey</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a", hour = 7, minute = 30, label = "Wake up", isEnabled = true, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a1", hour = 7, minute = 0, label = "Alarm", isEnabled = true, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a1", hour = 9, minute = 0, label = "Enabled Late", isEnabled = true, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a2", hour = 6, minute = 0, label = "Disabled", isEnabled = false, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "a3", hour = 7, minute = 0, label = "Enabled Early", isEnabled = true, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "b", hour = 8, minute = 0, label = "Standup", isEnabled = true, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmDaoTest.kt:AlarmDaoTest$alarmDao.upsertAlarm(AlarmEntity(id = "c", hour = 8, minute = 0, label = "Sync", isEnabled = false, repeatDaysBitmask = 0))</ID>
+    <ID>MaxLineLength:AlarmRepositoryImplTest.kt:AlarmRepositoryImplTest$val (alarmId) = repository.saveAlarm(Alarm(id = "alarm-1", hour = 7, minute = 0, isEnabled = false)).getOrThrow()</ID>
+    <ID>MaxLineLength:ChannelDao.kt:ChannelDao$@Query("SELECT * FROM channels WHERE workspaceId = :workspaceId ORDER BY createdAt DESC, lastActivityAt DESC LIMIT :limit")</ID>
+    <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "error-1", id = null, workspaceId = "ws-1", name = "Failed", syncStatus = SyncStatus.ERROR)</ID>
+    <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "new-synced", id = "new-synced", workspaceId = "ws-1", name = "Fresh", syncStatus = SyncStatus.SYNCED)</ID>
+    <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "old-synced", id = "old-synced", workspaceId = "ws-1", name = "Old", syncStatus = SyncStatus.SYNCED)</ID>
+    <ID>MaxLineLength:ChannelDaoTest.kt:ChannelDaoTest$ChannelEntity(localId = "pending-1", id = null, workspaceId = "ws-1", name = "Pending", syncStatus = SyncStatus.PENDING)</ID>
+    <ID>MaxLineLength:ChannelViewModelTest.kt:ChannelViewModelTest$testChannel(id = "3", name = "pending-eng", categoryName = "Engineering", syncStatus = SyncStatus.PENDING)</ID>
+    <ID>MaxLineLength:ChannelsGlanceWidget.kt:ChannelsGlanceWidget$channelRepository.getChannelsFlow(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)</ID>
+    <ID>MaxLineLength:ChannelsGlanceWidget.kt:ChannelsGlanceWidget$channelRepository.getRecentChannels(workspaceId = workspaceId, limit = WidgetConstants.MAX_WIDGET_CHANNELS)</ID>
+    <ID>MaxLineLength:CreateChannelDialog.kt:text = "Channel is where conversations happen around a topic. Use a name that’s easy to find and understand."</ID>
+    <ID>MaxLineLength:DataModule.kt:DataModule$abstract</ID>
+    <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d1", name = "Old", type = ConversationType.DIRECT, createdAt = 100L, lastActivityAt = null)</ID>
+    <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d2", name = "Newest", type = ConversationType.GROUP, createdAt = 50L, lastActivityAt = 900L)</ID>
+    <ID>MaxLineLength:DirectMessageDaoTest.kt:DirectMessageDaoTest$DirectMessageEntity(id = "d3", name = "CreatedSecond", type = ConversationType.DIRECT, createdAt = 400L, lastActivityAt = null)</ID>
+    <ID>MaxLineLength:HomeScreen.kt:icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.home_tab_dms)) }</ID>
+    <ID>MaxLineLength:HomeScreen.kt:icon = { Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_tab_settings)) }</ID>
+    <ID>MaxLineLength:ModuleGraphGuardrailConventionPlugin.kt:ModuleGraphGuardrailConventionPlugin$description = "Writes the module dependency graph in Mermaid format to a Markdown file (-Pmodule=..., -PincludeApp=true, -PincludeTests=true, -Poutput=...)."</ID>
+    <ID>MaxLineLength:ModuleGraphValidator.kt:add("${module.path} (${dep.configuration}) must not depend on another feature impl ${dep.targetPath}; depend on its :api module instead.")</ID>
+    <ID>MaxLineLength:ModuleGraphValidator.kt:add("${module.path} (${dep.configuration}) must not depend on core implementation module ${dep.targetPath} (allowed: $ALLOWED_FEATURE_API_CORE_DEPS).")</ID>
+    <ID>MaxLineLength:PaymentApiTest.kt:PaymentApiTest$server.enqueue(MockResponse(code = 200, body = """{"verified":true,"ownedProductIds":["shine_pro"],"balance":250}"""))</ID>
+    <ID>MaxLineLength:PaymentLifecycleManagerTest.kt:PaymentLifecycleManagerTest$fun</ID>
+    <ID>MaxLineLength:PaymentRepositoryImplTest.kt:PaymentRepositoryImplTest$fun</ID>
+    <ID>MaxLineLength:RetryInterceptor.kt:RetryInterceptor$"HTTP ${response.code} on ${request.url}. Retrying attempt ${attempt + 1}/$maxRetries after ${delayMs}ms"</ID>
+    <ID>MaxLineLength:SessionManager.kt:SessionManager$*</ID>
+    <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertFalse(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND, mimeType = "text/plain")))</ID>
+    <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertFalse(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND, mimeType = null)))</ID>
+    <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertFalse(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_VIEW, mimeType = "image/jpeg")))</ID>
+    <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertTrue(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND, mimeType = "image/png")))</ID>
+    <ID>MaxLineLength:ShareImageUriExtractorTest.kt:ShareImageUriExtractorTest$assertTrue(ShareImageUriExtractor.isImageShareRequest(createRequest(action = Intent.ACTION_SEND_MULTIPLE, mimeType = "image/*")))</ID>
+    <ID>MaxLineLength:ShareViewModelTest.kt:ShareViewModelTest$listOf("dm-7", "channel-7", "dm-6", "channel-6", "dm-5", "channel-5", "dm-4", "channel-4", "dm-3", "channel-3")</ID>
+    <ID>MaxLineLength:ShareViewModelTest.kt:ShareViewModelTest$testChannel(id = "c-err", name = "failed-channel", syncStatus = SyncStatus.ERROR, lastActivityAt = 999L)</ID>
+    <ID>MaxLineLength:TokenRefreshSchedulerTest.kt:TokenRefreshSchedulerTest$sessions.value = session(newToken, expireAtSeconds = testScheduler.currentTime / 1_000 + nextLifetimeSeconds)</ID>
+    <ID>MaxLineLength:VoiceRecordingStore.kt:LocalVoiceRecordingStore$displayName = "${VoiceRecorderConstants.RECORDING_DISPLAY_PREFIX} ${TimeFormatter.formatShortDateTime(lastModified)}"</ID>
+    <ID>ModifierMissing:ShineApp.kt:@Composable fun ShineApp</ID>
+    <ID>MultipleEmitters:ChannelDetailScreen.kt:@Composable private fun InfoRow</ID>
+    <ID>MultipleEmitters:DirectMessageDetailScreen.kt:@Composable private fun InfoRow</ID>
+    <ID>MultipleEmitters:RecorderControlBar.kt:@Composable private fun ActiveRecordingProgress</ID>
+    <ID>NestedBlockDepth:AudioWaveformExtractor.kt:MediaCodecWaveformExtractor$private suspend fun decodePeaks: List&lt;Int&gt;</ID>
+    <ID>NewLineAtEndOfFile:ExampleInstrumentedTest.kt:com.example.shine.ExampleInstrumentedTest.kt</ID>
+    <ID>NewLineAtEndOfFile:ExampleUnitTest.kt:com.example.shine.ExampleUnitTest.kt</ID>
+    <ID>ParameterNaming:CameraControls.kt:onModeSelected: (CameraCaptureMode) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraScreen.kt:onAvailableLensesDetected: (List&lt;CameraLens&gt;) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraScreen.kt:onMediaCaptured: (CapturedMedia) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraScreen.kt:onModeSelected: (CameraCaptureMode) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraScreen.kt:onRecordingStarted: () -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraScreen.kt:onRecordingStopped: () -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraView.kt:onAvailableLensesDetected: (List&lt;CameraLens&gt;) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraView.kt:onMediaCaptured: (CapturedMedia) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraView.kt:onModeSelected: (CameraCaptureMode) -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraView.kt:onRecordingStarted: () -&gt; Unit</ID>
+    <ID>ParameterNaming:CameraView.kt:onRecordingStopped: () -&gt; Unit</ID>
+    <ID>ParameterNaming:HomeScreen.kt:onTabSelected: (HomeTab) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:InAppUpdateOverlay.kt:onAppResumed: () -&gt; Unit</ID>
+    <ID>ParameterNaming:MediaPickerBottomSheet.kt:onMediaPicked: (Uri) -&gt; Unit</ID>
+    <ID>ParameterNaming:ProfileScreen.kt:onAvatarSelected: (Uri) -&gt; Unit</ID>
+    <ID>ParameterNaming:ShineApp.kt:onDeepLinkConsumed: () -&gt; Unit</ID>
+    <ID>PreviewAnnotationNaming:MultiDevicePreviews.kt:MultiDevicePreviews</ID>
+    <ID>ReturnCount:AlarmItemCard.kt:internal fun formatRepeatDays: UiText</ID>
+    <ID>ReturnCount:AppDeepLinkHandler.kt:AppDeepLinkHandler$fun handleIntent: DeepLinkResult?</ID>
+    <ID>ReturnCount:AppDeepLinkHandlerTest.kt:AppDeepLinkHandlerTest.&lt;no name provided&gt;$override fun matchRequest: MatchResult&lt;TestClipKey&gt;?</ID>
+    <ID>ReturnCount:AudioWaveformExtractor.kt:MediaCodecWaveformExtractor$private suspend fun decodePeaks: List&lt;Int&gt;</ID>
+    <ID>ReturnCount:AuthInterceptor.kt:AuthInterceptor$override fun intercept: Response</ID>
+    <ID>ReturnCount:BannerAd.kt:@Composable fun BannerAd</ID>
+    <ID>ReturnCount:BillingResultMapper.kt:internal fun BillingResult.toError: BillingError</ID>
+    <ID>ReturnCount:ChannelDirectShareMatcher.kt:ChannelDirectShareMatcher$override fun matchRequest: MatchResult&lt;ChannelDetailNavKey&gt;?</ID>
+    <ID>ReturnCount:ConnectivityManagerNetworkMonitor.kt:ConnectivityManagerNetworkMonitor$private fun isCurrentlyConnected: Boolean</ID>
+    <ID>ReturnCount:DefaultLocationClient.kt:DefaultLocationClient$@OptIn(ExperimentalCoroutinesApi::class) @SuppressLint("MissingPermission") override suspend fun getCurrentLocation: LocationResult</ID>
+    <ID>ReturnCount:DmDirectShareMatcher.kt:DmDirectShareMatcher$override fun matchRequest: MatchResult&lt;DirectMessageDetailNavKey&gt;?</ID>
+    <ID>ReturnCount:FakeAlarmRepository.kt:FakeAlarmRepository$override suspend fun toggleAlarm: Result&lt;Unit&gt;</ID>
+    <ID>ReturnCount:FakeAuthRepository.kt:FakeAuthRepository$override suspend fun signIn: Result&lt;SignInStatus&gt;</ID>
+    <ID>ReturnCount:FcmMessageParser.kt:FcmMessageParser$fun parse: FcmNotificationPayload?</ID>
+    <ID>ReturnCount:PaymentRepositoryImpl.kt:PaymentRepositoryImpl$private suspend fun handlePurchased</ID>
+    <ID>ReturnCount:PermissionState.kt:PermissionState$private fun resolve: PermissionStatus</ID>
+    <ID>ReturnCount:PlanixRemoteMediator.kt:PlanixRemoteMediator$override suspend fun load: MediatorResult</ID>
+    <ID>ReturnCount:PlayBillingClient.kt:DefaultPlayBillingClient$override suspend fun launchBillingFlow: Result&lt;Unit&gt;</ID>
+    <ID>ReturnCount:PlayBillingClient.kt:DefaultPlayBillingClient$override suspend fun queryPurchases: Result&lt;List&lt;ProductPurchase&gt;&gt;</ID>
+    <ID>ReturnCount:PlayBillingClient.kt:DefaultPlayBillingClient$private suspend fun queryProductDetails: Result&lt;List&lt;ProductDetails&gt;&gt;</ID>
+    <ID>ReturnCount:ProfileShortcutMatcher.kt:ProfileShortcutMatcher$override fun matchRequest: MatchResult&lt;ProfileNavKey&gt;?</ID>
+    <ID>ReturnCount:RetryInterceptor.kt:RetryInterceptor$private fun shouldRetry: Boolean</ID>
+    <ID>ReturnCount:SessionCryptoManager.kt:SessionCryptoManager$override fun decrypt: String</ID>
+    <ID>ReturnCount:ShareImageUriExtractor.kt:ShareImageUriExtractor$fun extractContentImageUris: List&lt;String&gt;</ID>
+    <ID>ReturnCount:ShareImageUriExtractor.kt:ShareImageUriExtractor$fun isImageShareRequest: Boolean</ID>
+    <ID>ReturnCount:ShareIntentMatcher.kt:ShareIntentMatcher$override fun matchRequest: MatchResult&lt;ShareNavKey&gt;?</ID>
+    <ID>ReturnCount:SocketEvent.kt:ConversationCreatedEvent.Companion$fun from: ConversationCreatedEvent?</ID>
+    <ID>ReturnCount:SocketEventDeduplicator.kt:SocketEventDeduplicatorImpl$override fun isDuplicate: Boolean</ID>
+    <ID>ReturnCount:SocketServiceImpl.kt:SocketServiceImpl$internal fun dispatchEvent</ID>
+    <ID>ReturnCount:SyncFcmTokenWorker.kt:SyncFcmTokenWorker$override suspend fun doWork: Result</ID>
+    <ID>SerialVersionUIDInSerializableClass:ModuleGraphValidator.kt:ExternalDependency : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:ModuleGraphValidator.kt:ModuleDependency : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:ModuleGraphValidator.kt:ModuleSnapshot : Serializable</ID>
+    <ID>StringShouldBeRawString:ModuleGraphGuardrailConventionPlugin.kt:PrintModuleGraphTask$"# $title\n\n```mermaid\n$diagram\n```\n"</ID>
+    <ID>StringShouldBeRawString:NotificationApiTest.kt:NotificationApiTest$"\"os\":\"ANDROID\""</ID>
+    <ID>StringShouldBeRawString:NotificationApiTest.kt:NotificationApiTest$"\"tokenType\":\"FCM\""</ID>
+    <ID>StringShouldBeRawString:NotificationApiTest.kt:NotificationApiTest$"\"token\":\"fcm_tok_123\""</ID>
+    <ID>StringShouldBeRawString:StorageUploaderTest.kt:StorageUploaderTest$"name=\"key\"\r\n\r\nuploads/avatar.png"</ID>
+    <ID>StringShouldBeRawString:StorageUploaderTest.kt:StorageUploaderTest$"name=\"policy\"\r\n\r\nsample_policy"</ID>
+    <ID>TooGenericExceptionCaught:AlarmRingingService.kt:AlarmRingingService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AudioRecorder.kt:AndroidAudioRecorder$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ConnectivityManagerNetworkMonitor.kt:ConnectivityManagerNetworkMonitor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ContentUriResolver.kt:ContentUriResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ConversationSocketMediator.kt:ConversationSocketMediator$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CoroutinesUtils.kt:e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DefaultLocationClient.kt:DefaultLocationClient$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ErrorMappingCallAdapterFactory.kt:ErrorMappingCallAdapterFactory.ErrorMappingCall$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlanixRemoteMediator.kt:PlanixRemoteMediator$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RemoteConfigRepositoryImpl.kt:RemoteConfigRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SocketIoClientImpl.kt:SocketIoClientImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SocketServiceImpl.kt:SocketServiceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:WorkspaceRepositoryImpl.kt:WorkspaceRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:SessionCleanerTest.kt:SessionCleanerTest$throw RuntimeException("Cleanup error")</ID>
+    <ID>TooGenericExceptionThrown:SessionPreloaderTest.kt:SessionPreloaderTest.&lt;no name provided&gt;$throw RuntimeException("Network error")</ID>
+    <ID>TooManyFunctions:AlarmRepository.kt:AlarmRepository</ID>
+    <ID>TooManyFunctions:AlarmRepositoryImpl.kt:AlarmRepositoryImpl : AlarmRepository</ID>
+    <ID>TooManyFunctions:ChannelDao.kt:ChannelDao</ID>
+    <ID>TooManyFunctions:DataModule.kt:DataModule</ID>
+    <ID>TooManyFunctions:FakeAlarmRepository.kt:FakeAlarmRepository : AlarmRepository</ID>
+    <ID>TooManyFunctions:FakeChannelRepository.kt:FakeChannelRepository : ChannelRepository</ID>
+    <ID>TooManyFunctions:NetworkModule.kt:NetworkModule</ID>
+    <ID>TooManyFunctions:SocketServiceImpl.kt:SocketServiceImpl : SocketService</ID>
+    <ID>TooManyFunctions:VoiceRecorderViewModel.kt:VoiceRecorderViewModel : ViewModel</ID>
+    <ID>WildcardImport:ExampleInstrumentedTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:ExampleUnitTest.kt:import org.junit.Assert.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

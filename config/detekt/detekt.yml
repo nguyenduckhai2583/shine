@@ -1,0 +1,28 @@
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotated: ['Composable']
+
+Compose:
+  active: true
+  ModifierMissing:
+    active: true
+  MultipleEmitters:
+    active: true
+  MutableParams:
+    active: true
+  ParameterOrder:
+    active: true
+  PreviewNaming:
+    active: true
+  PreviewPublic:
+    active: true
+  RememberMissing:
+    active: true
+  ViewModelForwarding:
+    active: true

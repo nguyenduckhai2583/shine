@@ -225,6 +225,14 @@ Shine/
 
 # Kiểm tra lint
 ./gradlew lintDebug :app:lintDevDebug
+
+# Kiểm tra code smells Kotlin & Compose (Detekt + compose-rules, dùng config/detekt/baseline.xml)
+./gradlew detekt
+./gradlew detektBaseline
+
+# Kiểm tra & tự động format code (Spotless + ktlint)
+./gradlew spotlessCheck
+./gradlew spotlessApply
 ```
 
 ---

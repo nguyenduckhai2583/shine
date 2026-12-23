@@ -34,6 +34,12 @@ jobs:
       - name: Check Module Graph Guardrail
         run: ./gradlew checkModuleGraph --stacktrace
 
+      - name: Check Formatting (Spotless)
+        run: ./gradlew spotlessCheck --stacktrace
+
+      - name: Run Detekt
+        run: ./gradlew detekt --stacktrace
+
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest :app:testDevDebugUnitTest --stacktrace
 
