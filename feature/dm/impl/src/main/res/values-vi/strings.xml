@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dm_bubble_channel_name">Thông báo chung</string>
+    <string name="dm_bubble_self_name">Bạn</string>
+    <string name="dm_bubble_opened_message">Đã mở cuộc trò chuyện trong bong bóng</string>
+    <string name="dm_bubble_pop_out_cd">Mở dưới dạng bong bóng</string>
+</resources>

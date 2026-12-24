@@ -1,15 +1,13 @@
 package com.example.shine.feature.notification
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.example.shine.core.common.permission.canPostNotifications
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
@@ -29,7 +27,7 @@ class NotificationHelper @Inject constructor(
         messageId: String? = null,
         contentIntent: Intent? = null,
     ) {
-        if (!canPostNotifications()) return
+        if (!context.canPostNotifications()) return
         if (title.isNullOrBlank() || body.isNullOrBlank()) return
 
         channelManager.ensureChannels()
@@ -65,17 +63,6 @@ class NotificationHelper @Inject constructor(
             }
 
         NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-    }
-
-    private fun canPostNotifications(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) return false
-        }
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
     private companion object {

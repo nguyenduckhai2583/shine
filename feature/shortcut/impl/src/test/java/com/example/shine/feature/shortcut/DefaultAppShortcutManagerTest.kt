@@ -2,6 +2,7 @@ package com.example.shine.feature.shortcut
 
 import android.app.Application
 import android.content.Context
+import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.navigation.deeplink.DeepLinkConfig
@@ -81,7 +82,7 @@ class DefaultAppShortcutManagerTest {
         val shortcuts = ShortcutManagerCompat.getDynamicShortcuts(context)
         assertEquals(
             setOf("share_channel_ch-1", "share_dm_dm-1", "share_channel_ch-2", "share_dm_dm-2"),
-            shortcuts.map { it.id }.toSet(),
+            shortcuts.asSequence().map { it.id }.toSet(),
         )
         assertTrue(shortcuts.all { ShortcutConstants.SHARE_TARGET_CATEGORY in it.categories.orEmpty() })
     }
@@ -101,6 +102,60 @@ class DefaultAppShortcutManagerTest {
 
         val ids = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
         assertEquals(listOf(ShortcutConstants.SHORTCUT_ID_RECENT_CHANNEL), ids)
+    }
+
+    @Test
+    fun ensureConversationShortcut_pushesLongLivedShortcutAndReturnsIdAndIcon() = runTest {
+        val (id, icon) = shortcutManager.ensureConversationShortcut(
+            ShareShortcutTarget(id = "dm-42", name = "Bob", type = ConversationType.DIRECT),
+        )
+
+        assertEquals("share_dm_dm-42", id)
+        assertTrue(icon != null)
+        val shortcuts = ShortcutManagerCompat.getShortcuts(
+            context,
+            ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or ShortcutManagerCompat.FLAG_MATCH_CACHED,
+        )
+        val shortcut = shortcuts.single { it.id == "share_dm_dm-42" }
+        assertEquals("Bob", shortcut.shortLabel.toString())
+        assertEquals("https://example.com/chat/direct-messages/dm-42", shortcut.intent.data.toString())
+        assertFalse(shortcut.isExcludedFromSurfaces(ShortcutInfoCompat.SURFACE_LAUNCHER))
+    }
+
+    @Test
+    fun ensureConversationShortcut_preservesExistingShareShortcutRankAndCategory() = runTest {
+        shortcutManager.updateShareShortcuts(
+            listOf(
+                ShareShortcutTarget(id = "ch-1", name = "general", type = ConversationType.CHANNEL),
+                ShareShortcutTarget(id = "dm-2", name = "Alice", type = ConversationType.DIRECT),
+            ),
+        )
+
+        shortcutManager.ensureConversationShortcut(
+            ShareShortcutTarget(id = "dm-2", name = "Alice", type = ConversationType.DIRECT),
+        )
+
+        val shortcut = ShortcutManagerCompat.getDynamicShortcuts(context).single { it.id == "share_dm_dm-2" }
+        assertEquals(2, shortcut.rank)
+        assertTrue(ShortcutConstants.SHARE_TARGET_CATEGORY in shortcut.categories.orEmpty())
+    }
+
+    @Test
+    fun updateShareShortcuts_doesNotRemoveBubbleOnlyConversationShortcut() = runTest {
+        shortcutManager.ensureConversationShortcut(
+            ShareShortcutTarget(id = "dm-99", name = "Charlie", type = ConversationType.DIRECT),
+        )
+
+        shortcutManager.updateShareShortcuts(
+            listOf(ShareShortcutTarget(id = "ch-1", name = "general", type = ConversationType.CHANNEL)),
+        )
+
+        val ids = ShortcutManagerCompat.getShortcuts(
+            context,
+            ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or ShortcutManagerCompat.FLAG_MATCH_CACHED,
+        ).map { it.id }
+        assertTrue("share_dm_dm-99" in ids)
+        assertTrue("share_channel_ch-1" in ids)
     }
 
     @Test

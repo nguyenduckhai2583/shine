@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
     implementation(projects.core.data)
+    implementation(projects.core.session)
     implementation(projects.core.navigation)
     implementation(projects.feature.home.api)
     implementation(projects.feature.channel.api)

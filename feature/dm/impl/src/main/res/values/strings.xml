@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dm_bubble_channel_name">General Notifications</string>
+    <string name="dm_bubble_self_name">You</string>
+    <string name="dm_bubble_opened_message">Conversation opened in bubble</string>
+    <string name="dm_bubble_pop_out_cd">Open as bubble</string>
+</resources>

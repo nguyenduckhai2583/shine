@@ -112,4 +112,15 @@ class NotificationHelperTest {
         assertNotNull(posted.contentIntent)
         assertEquals(launcherComponent, shadowOf(posted.contentIntent).savedIntent.component)
     }
+
+    @Test
+    fun ensureChannels_createsHighImportanceBubbleEnabledDefaultChannel() {
+        val channelManager = NotificationChannelManager(application)
+        channelManager.ensureChannels()
+
+        val channel = notificationManager.getNotificationChannel(channelManager.defaultChannelId)
+        assertNotNull(channel)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertTrue(channel.canBubble())
+    }
 }

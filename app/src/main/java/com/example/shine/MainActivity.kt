@@ -17,13 +17,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.shine.core.ads.AdConsentManager
 import com.example.shine.core.data.locale.AppLocaleManager
 import com.example.shine.core.designsystem.theme.ShineTheme
+import com.example.shine.core.designsystem.theme.ThemeSettings
+import com.example.shine.core.designsystem.theme.applyEdgeToEdge
+import com.example.shine.core.designsystem.theme.isSystemInDarkTheme
+import com.example.shine.core.designsystem.theme.toThemeSettings
 import com.example.shine.core.model.AuthState
 import com.example.shine.ui.navigation.AppViewModel
 import com.example.shine.ui.navigation.ShineApp
-import com.example.shine.ui.theme.ThemeSettings
-import com.example.shine.ui.theme.applyEdgeToEdge
-import com.example.shine.ui.theme.isSystemInDarkTheme
-import com.example.shine.ui.theme.toThemeSettings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

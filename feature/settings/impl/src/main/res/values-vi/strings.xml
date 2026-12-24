@@ -14,6 +14,9 @@
     <string name="settings_notifications_disabled">Thông báo đẩy đang tắt</string>
     <string name="settings_notifications_dialog_title">Cần quyền thông báo</string>
     <string name="settings_notifications_dialog_message">Quyền thông báo đã bị từ chối vĩnh viễn. Vui lòng mở cài đặt ứng dụng để bật thông báo.</string>
+    <string name="settings_bubbles_title">Bong bóng chat</string>
+    <string name="settings_bubbles_enabled">Bong bóng chat đang bật</string>
+    <string name="settings_bubbles_disabled">Bong bóng chat đang tắt</string>
     <string name="settings_language_title">Ngôn ngữ</string>
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
     <string name="settings_language_system">Mặc định hệ thống</string>

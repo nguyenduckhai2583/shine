@@ -14,6 +14,9 @@
     <string name="settings_notifications_disabled">Push notifications are disabled</string>
     <string name="settings_notifications_dialog_title">Notification permission required</string>
     <string name="settings_notifications_dialog_message">Notification permission was permanently denied. Please open app settings to enable notifications.</string>
+    <string name="settings_bubbles_title">Chat bubbles</string>
+    <string name="settings_bubbles_enabled">Chat bubbles are enabled</string>
+    <string name="settings_bubbles_disabled">Chat bubbles are disabled</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_dialog_title">Choose language</string>
     <string name="settings_language_system">System default</string>

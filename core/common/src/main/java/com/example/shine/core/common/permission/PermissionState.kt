@@ -2,6 +2,7 @@ package com.example.shine.core.common.permission
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -11,6 +12,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -22,9 +24,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.example.shine.core.common.util.NotificationConstants
 
 enum class AppPermission(
     val manifestPermissions: List<String>,
@@ -163,6 +167,55 @@ fun Context.openExactAlarmSettings() {
     val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
         data = Uri.fromParts("package", packageName, null)
         if (this@openExactAlarmSettings !is Activity) {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+    runCatching {
+        startActivity(intent)
+    }.onFailure {
+        openAppSettings()
+    }
+}
+
+fun Context.canPostNotifications(): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) return false
+    }
+    return NotificationManagerCompat.from(this).areNotificationsEnabled()
+}
+
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.Q)
+fun isBubblesSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+
+fun Context.isNotificationBubblesEnabled(): Boolean {
+    if (!isBubblesSupported()) return false
+    val notificationManager = getSystemService(NotificationManager::class.java)
+    val appAllowsBubbles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        notificationManager.bubblePreference != NotificationManager.BUBBLE_PREFERENCE_NONE
+    } else {
+        @Suppress("DEPRECATION")
+        notificationManager.areBubblesAllowed()
+    }
+    val channel = notificationManager.getNotificationChannel(NotificationConstants.DEFAULT_CHANNEL_ID)
+    val channelEnabled = (channel == null) || (channel.importance != NotificationManager.IMPORTANCE_NONE)
+    return appAllowsBubbles && channelEnabled
+}
+
+fun Context.canShowNotificationBubbles(): Boolean = canPostNotifications() && isNotificationBubblesEnabled()
+
+fun Context.openNotificationBubbleSettings() {
+    val action = if (canPostNotifications() && isBubblesSupported()) {
+        Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS
+    } else {
+        Settings.ACTION_APP_NOTIFICATION_SETTINGS
+    }
+    val intent = Intent(action).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        if (this@openNotificationBubbleSettings !is Activity) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }

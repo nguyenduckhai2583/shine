@@ -18,30 +18,66 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.common.util.TimeFormatter
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.ShineTheme
 import com.example.shine.core.model.ConversationType
 import com.example.shine.core.model.DirectMessage
+import com.example.shine.feature.dm.bubble.DmBubbleHelper
 
 @Composable
 fun DirectMessageDetailRoute(
     viewModel: DirectMessageDetailViewModel,
     modifier: Modifier = Modifier,
+    isInBubble: Boolean = false,
     onBack: (() -> Unit)? = null,
     onNavigateToSettings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var canShowBubble by remember(context, isInBubble) {
+        mutableStateOf(!isInBubble && DmBubbleHelper.canShowBubble(context))
+    }
+
+    if (!isInBubble) {
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            canShowBubble = DmBubbleHelper.canShowBubble(context)
+        }
+
+        LaunchedEffect(viewModel) {
+            viewModel.bubbleEvents.collect { (directMessage, shortcut, deepLinkHost, messageId) ->
+                DmBubbleHelper.showBubble(
+                    context = context,
+                    directMessage = directMessage,
+                    shortcut = shortcut,
+                    deepLinkHost = deepLinkHost,
+                    messageId = messageId,
+                )
+            }
+        }
+    }
+
     DirectMessageDetailScreen(
         uiState = uiState,
+        isInBubble = isInBubble,
         onBack = onBack,
+        onPopOutBubble = if (canShowBubble) viewModel::popOutAsBubble else null,
         modifier = modifier,
         onNavigateToSettings = onNavigateToSettings,
     )
@@ -51,7 +87,9 @@ fun DirectMessageDetailRoute(
 fun DirectMessageDetailScreen(
     uiState: DirectMessageDetailUiState,
     modifier: Modifier = Modifier,
+    isInBubble: Boolean = false,
     onBack: (() -> Unit)? = null,
+    onPopOutBubble: (() -> Unit)? = null,
     onNavigateToSettings: () -> Unit = {},
 ) {
     Scaffold(
@@ -64,11 +102,21 @@ fun DirectMessageDetailScreen(
                 },
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Conversation Settings",
-                        )
+                    if (!isInBubble) {
+                        if ((uiState is DirectMessageDetailUiState.Success) && (onPopOutBubble != null)) {
+                            IconButton(onClick = onPopOutBubble) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_dm_bubble),
+                                    contentDescription = stringResource(R.string.dm_bubble_pop_out_cd),
+                                )
+                            }
+                        }
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = "Conversation Settings",
+                            )
+                        }
                     }
                 },
             )
@@ -119,7 +167,7 @@ private fun DirectMessageInfo(directMessage: DirectMessage) {
 private fun InfoRow(label: String, value: String) {
     ListItem(
         overlineContent = { Text(label) },
-        headlineContent = { Text(value) },
+        content = { Text(value) },
     )
     HorizontalDivider()
 }

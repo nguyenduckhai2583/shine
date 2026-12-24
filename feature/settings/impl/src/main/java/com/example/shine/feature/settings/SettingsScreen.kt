@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Mic
@@ -39,21 +40,28 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
+import com.example.shine.core.common.permission.isBubblesSupported
+import com.example.shine.core.common.permission.isNotificationBubblesEnabled
+import com.example.shine.core.common.permission.openNotificationBubbleSettings
 import com.example.shine.core.common.permission.rememberPermissionState
 import com.example.shine.core.designsystem.component.PermissionSettingsDialog
 import com.example.shine.core.model.AppLanguage
@@ -317,6 +325,10 @@ fun SettingsContent(
             Text(stringResource(R.string.settings_notifications_title))
         }
 
+        if (isBubblesSupported()) {
+            ChatBubblesSettingItem(isNotificationsEnabled = isNotificationsEnabled)
+        }
+
         ListItem(
             modifier = Modifier.clickable { showLanguageDialog = true },
             leadingContent = {
@@ -488,6 +500,49 @@ private fun <T> OptionSelectionDialog(
             }
         },
     )
+}
+
+@Composable
+private fun ChatBubblesSettingItem(isNotificationsEnabled: Boolean) {
+    val context = LocalContext.current
+    var isBubblesEnabled by remember(context) { mutableStateOf(context.isNotificationBubblesEnabled()) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        isBubblesEnabled = context.isNotificationBubblesEnabled()
+    }
+
+    val isEnabled = isNotificationsEnabled && isBubblesEnabled
+    ListItem(
+        modifier = Modifier.clickable { context.openNotificationBubbleSettings() },
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Filled.ChatBubble,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
+        supportingContent = {
+            Text(
+                stringResource(
+                    if (isEnabled) {
+                        R.string.settings_bubbles_enabled
+                    } else {
+                        R.string.settings_bubbles_disabled
+                    },
+                ),
+            )
+        },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) {
+        Text(stringResource(R.string.settings_bubbles_title))
+    }
 }
 
 @Composable
