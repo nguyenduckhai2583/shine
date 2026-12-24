@@ -1,28 +1,23 @@
 package com.example.shine.feature.alarm.service
 
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.ServiceCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
 import com.example.shine.alarm.AlarmAudioPlayer
 import com.example.shine.alarm.AlarmConstants
 import com.example.shine.alarm.AlarmVibrator
-import com.example.shine.core.common.di.MainDispatcher
 import com.example.shine.core.common.util.suspendRunCatching
 import com.example.shine.core.data.repository.AlarmRepository
 import com.example.shine.feature.alarm.utils.AlarmServiceConstants
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,7 +25,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
-class AlarmRingingService : Service() {
+class AlarmRingingService : LifecycleService() {
 
     @Inject
     lateinit var notificationHelper: AlarmNotificationHelper
@@ -44,24 +39,13 @@ class AlarmRingingService : Service() {
     @Inject
     lateinit var alarmVibrator: AlarmVibrator
 
-    @Inject
-    @MainDispatcher
-    lateinit var mainDispatcher: CoroutineDispatcher
-
-    private var serviceScope: CoroutineScope? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var autoSnoozeJob: Job? = null
     private var handleTriggerJob: Job? = null
     private var currentAlarmId: String? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        serviceScope = CoroutineScope(SupervisorJob() + mainDispatcher)
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
         when (intent?.action) {
             AlarmServiceConstants.ACTION_START_RINGING -> startRinging(intent, startId)
             else -> stopSelf(startId)
@@ -111,7 +95,7 @@ class AlarmRingingService : Service() {
 
     private fun handleTrigger(alarmId: String, isSnooze: Boolean, startId: Int) {
         handleTriggerJob?.cancel()
-        handleTriggerJob = serviceScope?.launch {
+        handleTriggerJob = lifecycleScope.launch {
             val result = withContext(NonCancellable) {
                 suspendRunCatching { alarmRepository.handleAlarmTriggered(alarmId, isSnooze) }
             }
@@ -163,7 +147,7 @@ class AlarmRingingService : Service() {
      */
     private fun scheduleAutoSnooze(alarmId: String, startId: Int) {
         autoSnoozeJob?.cancel()
-        autoSnoozeJob = serviceScope?.launch {
+        autoSnoozeJob = lifecycleScope.launch {
             delay(AlarmServiceConstants.RINGING_TIMEOUT_MS.milliseconds)
             withContext(NonCancellable) {
                 alarmRepository.snoozeAlarm(alarmId)
@@ -182,8 +166,6 @@ class AlarmRingingService : Service() {
 
     override fun onDestroy() {
         stopRingingResources()
-        serviceScope?.cancel()
-        serviceScope = null
         currentAlarmId?.let { alarmRepository.clearAlarmRinging(it) }
         currentAlarmId = null
         super.onDestroy()

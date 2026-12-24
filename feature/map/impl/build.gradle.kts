@@ -14,9 +14,11 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
 
+    implementation(projects.feature.home.api)
     implementation(projects.feature.map.api)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.service)
     implementation(libs.maps.compose)
     implementation(libs.play.services.maps)
 

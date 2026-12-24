@@ -15,4 +15,10 @@
     <string name="location_notification_channel_description">Thông báo liên tục khi xem vị trí trực tiếp trên bản đồ</string>
     <string name="location_notification_title">Vị trí trực tiếp đang bật</string>
     <string name="location_notification_message">Shine đang sử dụng vị trí của bạn</string>
+    <string name="location_notification_summary">GPS trực tiếp</string>
+    <string name="location_notification_locating">Đang xác định vị trí của bạn…</string>
+    <string name="location_notification_coordinates_line">Tọa độ: %1$.6f, %2$.6f</string>
+    <string name="location_notification_accuracy_line">Độ chính xác: ±%1$d m</string>
+    <string name="location_notification_stop_action">Dừng</string>
+    <string name="map_enable_live_updates_button">Bật Live Updates</string>
 </resources>

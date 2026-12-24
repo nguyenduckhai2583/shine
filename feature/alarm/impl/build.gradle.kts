@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.feature.home.api)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.service)
 
     testImplementation(projects.core.testing)
     testImplementation(projects.core.model)

@@ -5,3 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object MapNavKey : AuthenticatedNavKey
+
+object MapDeepLinks {
+    const val ACTION_SHOW_MAP = "com.example.shine.map.ACTION_SHOW_MAP"
+}

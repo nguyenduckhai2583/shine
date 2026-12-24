@@ -45,11 +45,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shine.core.common.permission.AppPermission
 import com.example.shine.core.common.permission.PermissionStatus
 import com.example.shine.core.common.permission.rememberPermissionState
+import com.example.shine.core.common.util.canPostPromotedNotifications
 import com.example.shine.core.common.util.openLocationSettings
+import com.example.shine.core.common.util.openPromotedNotificationSettings
 import com.example.shine.core.designsystem.component.ShineTopAppBar
 import com.example.shine.core.designsystem.theme.MultiDevicePreviews
 import com.example.shine.core.designsystem.theme.ShineTheme
@@ -77,6 +81,11 @@ fun MapRoute(
     val locationPermissionState = rememberPermissionState(AppPermission.Location)
     val notificationPermissionState = rememberPermissionState(AppPermission.PostNotifications)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var canPostLiveUpdates by remember { mutableStateOf(context.canPostPromotedNotifications()) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        canPostLiveUpdates = context.canPostPromotedNotifications()
+    }
 
     LaunchedEffect(locationPermissionState.status) {
         val status = locationPermissionState.status
@@ -97,8 +106,10 @@ fun MapRoute(
 
     MapScreen(
         uiState = uiState,
+        showEnableLiveUpdates = !canPostLiveUpdates,
         onOpenAppSettings = locationPermissionState::openSettings,
         onOpenLocationSettings = { context.openLocationSettings() },
+        onOpenLiveUpdateSettings = { context.openPromotedNotificationSettings() },
         onBack = onBack,
         modifier = modifier,
     )
@@ -109,7 +120,9 @@ fun MapScreen(
     uiState: MapUiState,
     onOpenLocationSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    showEnableLiveUpdates: Boolean = false,
     onOpenAppSettings: () -> Unit = {},
+    onOpenLiveUpdateSettings: () -> Unit = {},
     onBack: (() -> Unit)? = null,
 ) {
     Scaffold(
@@ -154,6 +167,8 @@ fun MapScreen(
                 is MapUiState.Tracking -> {
                     MapBody(
                         userLocation = uiState.userLocation,
+                        showEnableLiveUpdates = showEnableLiveUpdates,
+                        onOpenLiveUpdateSettings = onOpenLiveUpdateSettings,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -165,6 +180,8 @@ fun MapScreen(
 @Composable
 private fun MapBody(
     userLocation: LocationData?,
+    showEnableLiveUpdates: Boolean,
+    onOpenLiveUpdateSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -252,7 +269,11 @@ private fun MapBody(
                 )
             }
 
-            LocationStatusCard(userLocation = userLocation)
+            LocationStatusCard(
+                userLocation = userLocation,
+                showEnableLiveUpdates = showEnableLiveUpdates,
+                onOpenLiveUpdateSettings = onOpenLiveUpdateSettings,
+            )
         }
     }
 }
@@ -320,6 +341,8 @@ private fun MapPermissionDeniedWidget(
 @Composable
 private fun LocationStatusCard(
     userLocation: LocationData?,
+    showEnableLiveUpdates: Boolean,
+    onOpenLiveUpdateSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
@@ -377,6 +400,17 @@ private fun LocationStatusCard(
                                     R.string.map_accuracy_format,
                                     accuracy.roundToInt(),
                                 ),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        },
+                    )
+                }
+                if (showEnableLiveUpdates) {
+                    AssistChip(
+                        onClick = onOpenLiveUpdateSettings,
+                        label = {
+                            Text(
+                                text = stringResource(R.string.map_enable_live_updates_button),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         },

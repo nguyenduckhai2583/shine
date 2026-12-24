@@ -15,4 +15,10 @@
     <string name="location_notification_channel_description">Ongoing notification while viewing live location on the map</string>
     <string name="location_notification_title">Live location active</string>
     <string name="location_notification_message">Shine is using your location</string>
+    <string name="location_notification_summary">Live GPS</string>
+    <string name="location_notification_locating">Locating your position…</string>
+    <string name="location_notification_coordinates_line">Coordinates: %1$.6f, %2$.6f</string>
+    <string name="location_notification_accuracy_line">Accuracy: ±%1$d m</string>
+    <string name="location_notification_stop_action">Stop</string>
+    <string name="map_enable_live_updates_button">Enable Live Updates</string>
 </resources>
