@@ -2,9 +2,8 @@ package com.example.shine.core.data.session
 
 import com.example.shine.core.data.repository.UserRepository
 import com.example.shine.core.session.SessionPreloadTask
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,11 +13,9 @@ class UserSessionPreloadTask @Inject constructor(
 ) : SessionPreloadTask {
 
     override suspend fun preload(workspaceId: String) {
-        supervisorScope {
-            awaitAll(
-                async { runCatching { userRepository.getProfile() } },
-                async { runCatching { userRepository.getChatUsers() } },
-            )
+        coroutineScope {
+            launch { userRepository.getProfile() }
+            launch { userRepository.getChatUsers() }
         }
     }
 }
