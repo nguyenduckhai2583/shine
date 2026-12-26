@@ -8,6 +8,13 @@
     <string name="settings_map_subtitle">View your current foreground location</string>
     <string name="settings_voice_recorder_title">Voice Recorder</string>
     <string name="settings_voice_recorder_subtitle">Record and play local voice memos</string>
+    <string name="settings_meeting_title">Meeting</string>
+    <string name="settings_meeting_subtitle">Join meeting room with Picture-in-Picture</string>
+    <string name="meeting_title">Meeting</string>
+    <string name="meeting_subtitle">2 participants</string>
+    <string name="meeting_cd_back">Back</string>
+    <string name="meeting_cd_enter_pip">Enter Picture-in-Picture</string>
+    <string name="meeting_cd_participant_avatar">Participant avatar</string>
     <string name="settings_section_account">Account</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_enabled">Push notifications are enabled</string>

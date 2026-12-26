@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -76,6 +77,7 @@ fun SettingsRoute(
     onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
     onVoiceRecorderClick: () -> Unit = {},
+    onMeetingClick: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -91,6 +93,7 @@ fun SettingsRoute(
         onAlarmClick = onAlarmClick,
         onMapClick = onMapClick,
         onVoiceRecorderClick = onVoiceRecorderClick,
+        onMeetingClick = onMeetingClick,
     )
 }
 
@@ -106,6 +109,7 @@ fun SettingsContent(
     onAlarmClick: () -> Unit = {},
     onMapClick: () -> Unit = {},
     onVoiceRecorderClick: () -> Unit = {},
+    onMeetingClick: () -> Unit = {},
 ) {
     var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(value = false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(value = false) }
@@ -283,6 +287,28 @@ fun SettingsContent(
             },
         ) {
             Text(stringResource(R.string.settings_voice_recorder_title))
+        }
+
+        ListItem(
+            modifier = Modifier.clickable(onClick = onMeetingClick),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Filled.Videocam,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            supportingContent = { Text(stringResource(R.string.settings_meeting_subtitle)) },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            Text(stringResource(R.string.settings_meeting_title))
         }
 
         HorizontalDivider()

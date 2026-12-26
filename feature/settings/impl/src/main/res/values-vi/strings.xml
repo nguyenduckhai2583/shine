@@ -8,6 +8,13 @@
     <string name="settings_map_subtitle">Xem vị trí hiện tại của bạn</string>
     <string name="settings_voice_recorder_title">Ghi âm</string>
     <string name="settings_voice_recorder_subtitle">Ghi âm và nghe lại các bản ghi cục bộ</string>
+    <string name="settings_meeting_title">Cuộc họp</string>
+    <string name="settings_meeting_subtitle">Phòng họp hỗ trợ hình trong hình (PiP)</string>
+    <string name="meeting_title">Cuộc họp</string>
+    <string name="meeting_subtitle">2 người tham gia</string>
+    <string name="meeting_cd_back">Quay lại</string>
+    <string name="meeting_cd_enter_pip">Thu nhỏ hình trong hình</string>
+    <string name="meeting_cd_participant_avatar">Ảnh đại diện người tham gia</string>
     <string name="settings_section_account">Tài khoản</string>
     <string name="settings_notifications_title">Thông báo</string>
     <string name="settings_notifications_enabled">Thông báo đẩy đang bật</string>
