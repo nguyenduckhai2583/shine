@@ -22,6 +22,7 @@ Hướng dẫn ngắn gọn cho các rule **không** tự động kiểm tra đ�
 - **Error handling:** Lỗi mạng/HTTP map thành `AppException(error, serverMessage)`; hiển thị qua `UiText` hoặc `errorMessage` trong `UiState`.
 - **Comments:** Giữ nguyên các comment giải thích nghiệp vụ hiện có.
 - **Inspection:** Sau khi sửa file Kotlin/Java (kể cả `test`, `androidTest`, `testFixtures`, `:core:testing`), chạy `studio_analyze_file` và xử lý hết `ERROR`/`WARNING`.
+- **Git & Spec/Plan:** Không tự động `git commit` khi user chưa yêu cầu. Các file spec/plan trong `docs/superpowers/` được gitignore và **không được chứa lệnh git** (`git add`, `git commit`, ...).
 
 ## 4. Testing Standards
 - **Fake-first:** Ưu tiên Fake từ `:core:testing` hoặc `testFixtures`; chỉ dùng Mockito cho Android/SDK boundary không thể fake gọn. Tránh `mockStatic` và reflection.

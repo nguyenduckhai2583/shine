@@ -4,4 +4,13 @@
     <string name="dm_bubble_self_name">You</string>
     <string name="dm_bubble_opened_message">Conversation opened in bubble</string>
     <string name="dm_bubble_pop_out_cd">Open as bubble</string>
+    <string name="dm_lock_topbar_title">Locked conversation</string>
+    <string name="dm_lock_title">Direct message locked</string>
+    <string name="dm_lock_subtitle">Unlock with biometrics or device PIN to view this conversation</string>
+    <string name="dm_lock_unlock_button">Unlock</string>
+    <string name="dm_lock_prompt_title">Unlock direct message</string>
+    <string name="dm_lock_prompt_subtitle">Verify your identity to view this conversation</string>
+    <string name="dm_lock_error_lockout">Too many failed attempts. Please wait or use your device PIN.</string>
+    <string name="dm_lock_error_lockout_permanent">Biometrics are locked. Unlock your device to continue.</string>
+    <string name="dm_lock_error_generic">Authentication failed. Please try again.</string>
 </resources>

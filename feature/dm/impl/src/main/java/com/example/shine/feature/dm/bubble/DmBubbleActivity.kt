@@ -16,6 +16,7 @@ import com.example.shine.core.designsystem.theme.ShineAppTheme
 import com.example.shine.core.model.AppTheme
 import com.example.shine.feature.dm.DirectMessageDetailRoute
 import com.example.shine.feature.dm.DirectMessageDetailViewModel
+import com.example.shine.feature.dm.lock.DmLockGate
 import com.example.shine.feature.shortcut.api.ShortcutConstants
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -44,20 +45,22 @@ class DmBubbleActivity : ComponentActivity() {
             val appTheme by themeRepository.appTheme.collectAsStateWithLifecycle(
                 initialValue = AppTheme.SYSTEM,
             )
-            val viewModel =
-                hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
-                    key = "$dmId:${messageId.orEmpty()}",
-                ) { factory ->
-                    factory.create(
-                        dmId = dmId,
-                        messageId = messageId,
+            ShineAppTheme(appTheme = appTheme) {
+                DmLockGate {
+                    val viewModel =
+                        hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
+                            key = "$dmId:${messageId.orEmpty()}",
+                        ) { factory ->
+                            factory.create(
+                                dmId = dmId,
+                                messageId = messageId,
+                            )
+                        }
+                    DirectMessageDetailRoute(
+                        viewModel = viewModel,
+                        isInBubble = true,
                     )
                 }
-            ShineAppTheme(appTheme = appTheme) {
-                DirectMessageDetailRoute(
-                    viewModel = viewModel,
-                    isInBubble = true,
-                )
             }
         }
     }

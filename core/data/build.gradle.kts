@@ -33,6 +33,7 @@ dependencies {
     implementation(projects.core.fcm)
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.biometric)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.room.runtime)
     implementation(libs.okhttp.logging.interceptor)

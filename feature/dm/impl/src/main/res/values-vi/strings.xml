@@ -4,4 +4,13 @@
     <string name="dm_bubble_self_name">Bạn</string>
     <string name="dm_bubble_opened_message">Đã mở cuộc trò chuyện trong bong bóng</string>
     <string name="dm_bubble_pop_out_cd">Mở dưới dạng bong bóng</string>
+    <string name="dm_lock_topbar_title">Cuộc trò chuyện đã khóa</string>
+    <string name="dm_lock_title">Tin nhắn trực tiếp đang khóa</string>
+    <string name="dm_lock_subtitle">Mở khóa bằng sinh trắc học hoặc mã PIN thiết bị để xem cuộc trò chuyện này</string>
+    <string name="dm_lock_unlock_button">Mở khóa</string>
+    <string name="dm_lock_prompt_title">Mở khóa tin nhắn trực tiếp</string>
+    <string name="dm_lock_prompt_subtitle">Xác nhận danh tính để xem cuộc trò chuyện này</string>
+    <string name="dm_lock_error_lockout">Thử quá nhiều lần. Vui lòng đợi hoặc dùng mã PIN thiết bị.</string>
+    <string name="dm_lock_error_lockout_permanent">Sinh trắc học đang bị khóa. Vui lòng mở khóa thiết bị để tiếp tục.</string>
+    <string name="dm_lock_error_generic">Xác thực thất bại. Vui lòng thử lại.</string>
 </resources>

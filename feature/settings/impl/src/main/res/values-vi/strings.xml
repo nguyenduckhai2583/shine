@@ -24,6 +24,17 @@
     <string name="settings_bubbles_title">Bong bóng chat</string>
     <string name="settings_bubbles_enabled">Bong bóng chat đang bật</string>
     <string name="settings_bubbles_disabled">Bong bóng chat đang tắt</string>
+    <string name="settings_dm_lock_title">Khóa tin nhắn trực tiếp (DM)</string>
+    <string name="settings_dm_lock_enabled">Yêu cầu sinh trắc học hoặc mã PIN máy khi xem DM</string>
+    <string name="settings_dm_lock_disabled">Đang tắt</string>
+    <string name="settings_dm_lock_not_enrolled">Thiết lập sinh trắc học hoặc khóa màn hình trong cài đặt</string>
+    <string name="settings_dm_lock_prompt_enable_title">Bật khóa tin nhắn DM</string>
+    <string name="settings_dm_lock_prompt_disable_title">Tắt khóa tin nhắn DM</string>
+    <string name="settings_dm_lock_prompt_subtitle">Xác nhận danh tính để thay đổi khóa DM</string>
+    <string name="settings_dm_lock_error_lockout">Thử quá nhiều lần. Vui lòng đợi hoặc dùng mã PIN thiết bị.</string>
+    <string name="settings_dm_lock_error_lockout_permanent">Sinh trắc học đang bị khóa. Vui lòng mở khóa thiết bị để tiếp tục.</string>
+    <string name="settings_dm_lock_error_generic">Xác thực thất bại. Vui lòng thử lại.</string>
+    <string name="settings_dm_lock_dialog_ok">OK</string>
     <string name="settings_language_title">Ngôn ngữ</string>
     <string name="settings_language_dialog_title">Chọn ngôn ngữ</string>
     <string name="settings_language_system">Mặc định hệ thống</string>

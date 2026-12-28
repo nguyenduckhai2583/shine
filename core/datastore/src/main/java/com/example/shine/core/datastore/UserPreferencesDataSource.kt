@@ -2,6 +2,7 @@ package com.example.shine.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.example.shine.core.datastore.di.UserPreferencesDataStore
@@ -47,6 +48,16 @@ class UserPreferencesDataSource @Inject constructor(
         }
     }
 
+    val isDmLockEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_DM_LOCK_ENABLED] ?: false
+    }
+
+    suspend fun setDmLockEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_DM_LOCK_ENABLED] = enabled
+        }
+    }
+
     private fun parseRecentChannelIds(raw: String?): List<String> = raw?.split(RECENT_CHANNELS_SEPARATOR)
         ?.filter(String::isNotBlank)
         .orEmpty()
@@ -55,6 +66,7 @@ class UserPreferencesDataSource @Inject constructor(
 
     private companion object {
         val KEY_APP_THEME = stringPreferencesKey("app_theme")
+        val KEY_DM_LOCK_ENABLED = booleanPreferencesKey("dm_lock_enabled")
         const val RECENT_CHANNELS_KEY_PREFIX = "recent_opened_channel_ids_"
         const val RECENT_CHANNELS_SEPARATOR = "\n"
         const val MAX_RECENT_CHANNELS = 5

@@ -20,6 +20,8 @@ dependencies {
     implementation(projects.feature.conversationSettings.api)
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.biometric.compose)
 
     testImplementation(projects.core.testing)
     testImplementation(testFixtures(projects.feature.shortcut.api))

@@ -1,6 +1,8 @@
 package com.example.shine.core.data.di
 
 import com.example.shine.core.common.startup.AppStartupTask
+import com.example.shine.core.data.lock.DefaultDmLockManager
+import com.example.shine.core.data.lock.DmLockManager
 import com.example.shine.core.data.payment.PaymentEventHandler
 import com.example.shine.core.data.payment.PaymentLifecycleManager
 import com.example.shine.core.data.repository.AlarmRepository
@@ -13,6 +15,8 @@ import com.example.shine.core.data.repository.ConversationSettingRepository
 import com.example.shine.core.data.repository.ConversationSettingRepositoryImpl
 import com.example.shine.core.data.repository.DirectMessageRepository
 import com.example.shine.core.data.repository.DirectMessageRepositoryImpl
+import com.example.shine.core.data.repository.DmLockRepository
+import com.example.shine.core.data.repository.DmLockRepositoryImpl
 import com.example.shine.core.data.repository.LocationRepository
 import com.example.shine.core.data.repository.LocationRepositoryImpl
 import com.example.shine.core.data.repository.NotificationRepository
@@ -29,6 +33,8 @@ import com.example.shine.core.data.repository.UserRepository
 import com.example.shine.core.data.repository.UserRepositoryImpl
 import com.example.shine.core.data.repository.WorkspaceRepository
 import com.example.shine.core.data.repository.WorkspaceRepositoryImpl
+import com.example.shine.core.data.security.AndroidBiometricAvailabilityChecker
+import com.example.shine.core.data.security.BiometricAvailabilityChecker
 import com.example.shine.core.data.session.ChannelSyncSessionPreloadTask
 import com.example.shine.core.data.session.DataSessionCleanupTask
 import com.example.shine.core.data.session.NotificationSessionPreloadTask
@@ -38,6 +44,8 @@ import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerChannelSyncScheduler
 import com.example.shine.core.data.sync.WorkManagerFcmTokenSyncScheduler
+import com.example.shine.core.data.time.ElapsedTimeProvider
+import com.example.shine.core.data.time.SystemElapsedTimeProvider
 import com.example.shine.core.session.SessionCleanupTask
 import com.example.shine.core.session.SessionPreloadTask
 import com.example.shine.core.socket.SocketMediator
@@ -69,6 +77,18 @@ abstract class DataModule {
 
     @Binds
     abstract fun bindDirectMessageRepository(impl: DirectMessageRepositoryImpl): DirectMessageRepository
+
+    @Binds
+    abstract fun bindDmLockRepository(impl: DmLockRepositoryImpl): DmLockRepository
+
+    @Binds
+    abstract fun bindDmLockManager(impl: DefaultDmLockManager): DmLockManager
+
+    @Binds
+    abstract fun bindBiometricAvailabilityChecker(impl: AndroidBiometricAvailabilityChecker): BiometricAvailabilityChecker
+
+    @Binds
+    abstract fun bindElapsedTimeProvider(impl: SystemElapsedTimeProvider): ElapsedTimeProvider
 
     @Binds
     abstract fun bindConversationSettingRepository(impl: ConversationSettingRepositoryImpl): ConversationSettingRepository
@@ -123,4 +143,8 @@ abstract class DataModule {
     @Binds
     @IntoSet
     internal abstract fun bindPaymentLifecycleStartupTask(impl: PaymentLifecycleManager): AppStartupTask
+
+    @Binds
+    @IntoSet
+    internal abstract fun bindDmLockStartupTask(impl: DefaultDmLockManager): AppStartupTask
 }

@@ -35,3 +35,7 @@ skills/
 # Graphify local output
 graphify-out/
 
+# Superpowers local specs, plans & scratch
+docs/superpowers/
+.superpowers/
+

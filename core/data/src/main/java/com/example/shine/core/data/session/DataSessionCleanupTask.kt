@@ -6,6 +6,7 @@ import com.example.shine.core.data.sync.ChannelSyncScheduler
 import com.example.shine.core.data.sync.FcmTokenSyncScheduler
 import com.example.shine.core.database.ShineDatabase
 import com.example.shine.core.database.di.InMemoryDatabase
+import com.example.shine.core.datastore.UserPreferencesDataSource
 import com.example.shine.core.session.SessionCleanupTask
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,6 +18,7 @@ class DataSessionCleanupTask @Inject constructor(
     private val channelSyncScheduler: ChannelSyncScheduler,
     private val fcmTokenSyncScheduler: FcmTokenSyncScheduler,
     private val alarmScheduler: AlarmScheduler,
+    private val userPreferences: UserPreferencesDataSource,
 ) : SessionCleanupTask {
 
     override suspend fun cleanUp() {
@@ -27,5 +29,6 @@ class DataSessionCleanupTask @Inject constructor(
         }
         database.clearAll()
         inMemoryDatabase.clearAll()
+        suspendRunCatching { userPreferences.setDmLockEnabled(false) }
     }
 }

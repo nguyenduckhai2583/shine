@@ -24,6 +24,8 @@ dependencies {
     implementation(projects.feature.shortcut.api)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.biometric.compose)
     implementation(libs.coil.compose)
 
     testImplementation(projects.core.testing)

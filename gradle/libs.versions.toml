@@ -7,6 +7,7 @@ hiltNavigationCompose = "1.4.0"
 coreKtx = "1.20.0"
 appcompat = "1.8.0"
 activityCompose = "1.13.1"
+biometric = "1.4.0"
 composeBom = "2026.12.00"
 lifecycle = "2.11.1"
 navigation3 = "1.2.2"
@@ -54,6 +55,8 @@ ktlint = "1.8.0"
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
+androidx-biometric-compose = { group = "androidx.biometric", name = "biometric-compose", version.ref = "biometric" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }

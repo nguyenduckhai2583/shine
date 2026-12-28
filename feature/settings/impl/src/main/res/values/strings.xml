@@ -24,6 +24,17 @@
     <string name="settings_bubbles_title">Chat bubbles</string>
     <string name="settings_bubbles_enabled">Chat bubbles are enabled</string>
     <string name="settings_bubbles_disabled">Chat bubbles are disabled</string>
+    <string name="settings_dm_lock_title">Lock DM messages</string>
+    <string name="settings_dm_lock_enabled">Require biometrics or device PIN to view DMs</string>
+    <string name="settings_dm_lock_disabled">Disabled</string>
+    <string name="settings_dm_lock_not_enrolled">Set up biometrics or screen lock in device settings</string>
+    <string name="settings_dm_lock_prompt_enable_title">Enable DM lock</string>
+    <string name="settings_dm_lock_prompt_disable_title">Disable DM lock</string>
+    <string name="settings_dm_lock_prompt_subtitle">Verify your identity to update DM lock</string>
+    <string name="settings_dm_lock_error_lockout">Too many failed attempts. Please wait or use your device PIN.</string>
+    <string name="settings_dm_lock_error_lockout_permanent">Biometrics are locked. Unlock your device to continue.</string>
+    <string name="settings_dm_lock_error_generic">Authentication failed. Please try again.</string>
+    <string name="settings_dm_lock_dialog_ok">OK</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_dialog_title">Choose language</string>
     <string name="settings_language_system">System default</string>

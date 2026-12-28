@@ -15,6 +15,7 @@ import com.example.shine.feature.dm.DirectMessageDetailRoute
 import com.example.shine.feature.dm.DirectMessageDetailViewModel
 import com.example.shine.feature.dm.DmsRoute
 import com.example.shine.feature.dm.api.DirectMessageDetailNavKey
+import com.example.shine.feature.dm.lock.DmLockGate
 import com.example.shine.feature.home.HomeTab
 import com.example.shine.feature.home.api.HomeNavKey
 import com.example.shine.feature.home.api.HomeTabContentProvider
@@ -39,25 +40,28 @@ object DmNavigationModule {
         entry<DirectMessageDetailNavKey>(
             metadata = ListDetailSceneStrategy.detailPane(),
         ) { key ->
-            val viewModel =
-                hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
-                    creationCallback = { factory ->
-                        factory.create(
-                            dmId = key.dmId,
-                            messageId = key.messageId,
-                            shareImageUris = key.shareImageUris,
+            val onBack = rememberDetailOnBack(navigator)
+            DmLockGate(onBack = onBack) {
+                val viewModel =
+                    hiltViewModel<DirectMessageDetailViewModel, DirectMessageDetailViewModel.Factory>(
+                        creationCallback = { factory ->
+                            factory.create(
+                                dmId = key.dmId,
+                                messageId = key.messageId,
+                                shareImageUris = key.shareImageUris,
+                            )
+                        },
+                    )
+                DirectMessageDetailRoute(
+                    viewModel = viewModel,
+                    onBack = onBack,
+                    onNavigateToSettings = {
+                        navigator.navigate(
+                            ConversationSettingsNavKey(key.dmId, ConversationType.DM),
                         )
                     },
                 )
-            DirectMessageDetailRoute(
-                viewModel = viewModel,
-                onBack = rememberDetailOnBack(navigator),
-                onNavigateToSettings = {
-                    navigator.navigate(
-                        ConversationSettingsNavKey(key.dmId, ConversationType.DM),
-                    )
-                },
-            )
+            }
         }
     }
 
