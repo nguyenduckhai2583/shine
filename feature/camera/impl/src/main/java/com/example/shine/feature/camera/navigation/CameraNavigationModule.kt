@@ -7,6 +7,7 @@ import com.example.shine.core.navigation.entryProviderInstaller
 import com.example.shine.feature.camera.CameraRoute
 import com.example.shine.feature.camera.CameraViewModel
 import com.example.shine.feature.camera.CaptureMediaPreviewRoute
+import com.example.shine.feature.camera.CaptureMediaPreviewViewModel
 import com.example.shine.feature.camera.api.CameraCaptureNavKey
 import com.example.shine.feature.camera.api.CaptureMediaPreviewNavKey
 import dagger.Module
@@ -23,16 +24,16 @@ object CameraNavigationModule {
     @Provides
     @IntoSet
     fun provideCameraEntries(): EntryProviderInstaller = entryProviderInstaller { navigator ->
-        entry<CameraCaptureNavKey> { key ->
+        entry<CameraCaptureNavKey> { (resultKey, modes) ->
             val viewModel = hiltViewModel<CameraViewModel>()
             CameraRoute(
                 viewModel = viewModel,
-                allowedModes = key.modes.toSet(),
+                allowedModes = modes.toSet(),
                 onMediaCaptured = { media ->
                     navigator.navigate(
                         CaptureMediaPreviewNavKey(
                             media = media,
-                            resultKey = key.resultKey,
+                            resultKey = resultKey,
                         ),
                     )
                 },
@@ -40,16 +41,20 @@ object CameraNavigationModule {
             )
         }
 
-        entry<CaptureMediaPreviewNavKey> { key ->
+        entry<CaptureMediaPreviewNavKey> { (media, resultKey) ->
             val resultBus = LocalResultEventBus.current
+            val viewModel =
+                hiltViewModel<CaptureMediaPreviewViewModel, CaptureMediaPreviewViewModel.Factory> {
+                    it.create(media)
+                }
             CaptureMediaPreviewRoute(
-                media = key.media,
+                viewModel = viewModel,
                 onRetake = { navigator.pop() },
                 onConfirm = { confirmedMedia ->
-                    if (key.resultKey.isNotBlank()) {
-                        resultBus.sendResult(key.resultKey, confirmedMedia.uri)
+                    if (resultKey.isNotBlank()) {
+                        resultBus.sendResult(resultKey, confirmedMedia.uri)
                     }
-                    navigator.removeAll { it is CaptureMediaPreviewNavKey || it is CameraCaptureNavKey }
+                    navigator.removeAll { (it is CaptureMediaPreviewNavKey) || (it is CameraCaptureNavKey) }
                 },
             )
         }

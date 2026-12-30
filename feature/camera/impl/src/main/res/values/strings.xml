@@ -10,4 +10,6 @@
     <string name="camera_use">Use</string>
     <string name="camera_use_photo">Use Photo</string>
     <string name="camera_use_video">Use Video</string>
+    <string name="camera_play">Play</string>
+    <string name="camera_pause">Pause</string>
 </resources>

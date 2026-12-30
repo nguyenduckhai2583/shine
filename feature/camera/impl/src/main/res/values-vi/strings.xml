@@ -10,4 +10,6 @@
     <string name="camera_use">Dùng</string>
     <string name="camera_use_photo">Dùng ảnh</string>
     <string name="camera_use_video">Dùng video</string>
+    <string name="camera_play">Phát</string>
+    <string name="camera_pause">Tạm dừng</string>
 </resources>
